@@ -10,7 +10,10 @@ right ⌘  →  t            opens Terminal
 
 Inspired by [LeaderKey](https://github.com/mikker/LeaderKey) by Mikkel Malmberg. LeadKey is a from-scratch rewrite with:
 
-- **A lone modifier as the leader.** Tap right ⌘, right ⌥, fn or any single modifier on its own. Using the key normally (⌘C, ⌘V…) still works and never opens LeadKey. A double tap is optional. You can also use a regular shortcut such as ⌃Space.
+- **A lone modifier as the leader**, such as right ⌘, right ⌥ or fn, in two styles:
+  - **Tap:** tap the modifier on its own, then type in the panel. Using the key normally (⌘C, ⌘V…) never opens LeadKey. A double tap is optional.
+  - **Hold:** hold the modifier and type the sequence while holding it. Let go to keep the panel open and finish there.
+  - A regular shortcut such as ⌃Space also works.
 - **A native macOS 26 look.** Liquid Glass panel, standard Settings window, menu bar extra.
 - **A YAML config that reloads live.** Save the file and the panel picks up the change immediately. Problems are listed in Settings with the path to each.
 
@@ -72,7 +75,15 @@ open "leadkey://navigate?keys=o&execute=false"  # just open the "o" group
 
 ## Permissions
 
-Modifier-tap mode needs **Input Monitoring** (System Settings › Privacy & Security). LeadKey uses a listen-only event tap: it sees key presses but can't change or block them. Shortcut mode needs no permission.
+macOS only lets an app see keys pressed in other apps if you allow it. Each mode needs the least it can:
+
+| Mode | Permission | Why |
+| --- | --- | --- |
+| Tap | Input Monitoring | A listen-only event tap watches for a lone modifier tap. It can't change or block keys, and the panel then takes keyboard focus for the rest of the sequence. |
+| Hold | Accessibility | The keys you type while holding go to the app in front, so LeadKey has to swallow them with an active event tap. Only keys in your config are taken; anything else passes through as a normal shortcut. Nothing is taken while a password field is focused. |
+| Shortcut | none | A standard system hotkey. |
+
+The permission is only asked for when you pick the mode that needs it.
 
 ## Development
 

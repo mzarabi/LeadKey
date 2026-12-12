@@ -9,23 +9,29 @@ struct TriggerSettingsView: View {
         Form {
             Section {
                 Picker("Leader key", selection: $preferences.triggerMode) {
-                    Text("Tap a modifier").tag(TriggerMode.modifierTap)
+                    Text("Tap").tag(TriggerMode.modifierTap)
+                    Text("Hold").tag(TriggerMode.modifierHold)
                     Text("Shortcut").tag(TriggerMode.shortcut)
                 }
                 .pickerStyle(.segmented)
+            } footer: {
+                Text(modeDescription)
+                    .font(.caption).foregroundStyle(.secondary)
             }
 
             switch preferences.triggerMode {
-            case .modifierTap:
+            case .modifierTap, .modifierHold:
                 Section {
                     Picker("Modifier", selection: $preferences.modifierKey) {
                         ForEach(ModifierKey.allCases) { key in
                             Text(key.displayName).tag(key)
                         }
                     }
-                    Toggle("Require a double tap", isOn: $preferences.doubleTap)
+                    if preferences.triggerMode == .modifierTap {
+                        Toggle("Require a double tap", isOn: $preferences.doubleTap)
+                    }
                 } footer: {
-                    Text("Press and release the key on its own. Using it in a shortcut, like ⌘C, won't open LeadKey.")
+                    Text(modifierFootnote)
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 permissionSection
@@ -40,19 +46,37 @@ struct TriggerSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 500, height: 340)
+        .frame(width: 500, height: 420)
         .onAppear { trigger.refreshAccess() }
+    }
+
+    private var modeDescription: String {
+        switch preferences.triggerMode {
+        case .modifierTap: "Tap the modifier on its own, then type the keys in the panel."
+        case .modifierHold: "Hold the modifier and type the keys while holding it. Let go to keep the panel open."
+        case .shortcut: "Press a key combination, then type the keys in the panel."
+        }
+    }
+
+    private var modifierFootnote: String {
+        switch preferences.triggerMode {
+        case .modifierHold:
+            "While you hold it, keys in your config are taken by LeadKey instead of the app in front. Other keys work as normal shortcuts."
+        default:
+            "Using the key in a shortcut, like ⌘C, won't open LeadKey."
+        }
     }
 
     @ViewBuilder
     private var permissionSection: some View {
+        let name = preferences.triggerMode.permissionName ?? ""
         Section("Permission") {
-            if trigger.hasInputMonitoringAccess {
-                Label("Input Monitoring is allowed", systemImage: "checkmark.circle.fill")
+            if trigger.hasPermission {
+                Label("\(name) is allowed", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             } else {
                 Label {
-                    Text("LeadKey needs Input Monitoring to notice a modifier tap. It only listens for key presses and never changes them.")
+                    Text(permissionReason)
                 } icon: {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
                 }
@@ -63,6 +87,15 @@ struct TriggerSettingsView: View {
                     Button("Open Privacy & Security…") { trigger.requestAccess() }
                 }
             }
+        }
+    }
+
+    private var permissionReason: String {
+        switch preferences.triggerMode {
+        case .modifierHold:
+            "LeadKey needs Accessibility to take the keys you type while holding the leader, so the app in front doesn't get them."
+        default:
+            "LeadKey needs Input Monitoring to notice a modifier tap. It only watches key presses and never changes them."
         }
     }
 }
