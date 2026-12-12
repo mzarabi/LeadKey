@@ -36,8 +36,8 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
+    /// Tap and shortcut modes: show the pill with keyboard focus.
     func show() {
-        state.isPill = false
         state.leaderSymbol = preferences.triggerMode == .shortcut
             ? "command" : preferences.modifierKey.symbolName
         reset()
@@ -45,12 +45,10 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.makeKeyAndOrderFront(nil)
     }
 
-    /// Hold mode: shows the small group pill without taking keyboard focus (keys arrive through
-    /// the event tap) and without resetting the path typed so far.
-    private func showPill() {
-        state.isPill = true
+    /// Hold mode: show without taking keyboard focus (keys arrive through the event tap) and
+    /// without resetting the path typed so far.
+    private func showPassive() {
         state.leaderSymbol = preferences.modifierKey.symbolName
-        cheatsheetTask?.cancel()
         position()
         panel.orderFrontRegardless()
     }
@@ -65,21 +63,30 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     private func reset() {
         state.pathKeys = []
-        state.showCheatsheet = preferences.cheatsheetMode == .always
+        state.showCheatsheet = false
         scheduleCheatsheet()
     }
 
+    /// Opens the cheatsheet for the current level after the configured pause, unless it's
+    /// already open (then it just follows navigation) or turned off (then only ? opens it).
     private func scheduleCheatsheet() {
         cheatsheetTask?.cancel()
-        guard preferences.cheatsheetMode == .afterDelay else { return }
+        guard preferences.cheatsheetAfterPause, !state.showCheatsheet else { return }
         let delay = preferences.cheatsheetDelay
         cheatsheetTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(delay))
             guard !Task.isCancelled, let self else { return }
+            if !self.isVisible {
+                // Hold mode at the top level: nothing is on screen until now.
+                guard self.isHolding else { return }
+                self.showPassive()
+            }
             withAnimation(.smooth(duration: 0.2)) { self.state.showCheatsheet = true }
         }
     }
 
+    /// Pins the panel window to the chosen corner or edge and aligns the content there, so the
+    /// pill and the cheatsheet grow away from that spot.
     private func position() {
         let mouse = NSEvent.mouseLocation
         let screen: NSScreen? = switch preferences.panelScreen {
@@ -88,19 +95,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
         guard let visible = (screen ?? NSScreen.main)?.visibleFrame else { return }
         let size = Self.panelSize
-
-        guard state.isPill else {
-            // Content is top-aligned in the panel, so anchor the panel's top about a fifth down the screen.
-            state.alignment = .top
-            let top = visible.maxY - visible.height * 0.18
-            let origin = NSPoint(x: visible.midX - size.width / 2, y: top - size.height)
-            panel.setFrame(NSRect(origin: origin, size: size), display: false)
-            return
-        }
-
-        // Hold-mode pill: pin the panel to the chosen corner or edge and align the content there,
-        // so the pill (and the cheatsheet, if opened) grows away from that spot.
-        let corner = preferences.pillPosition
+        let corner = preferences.panelPosition
         state.alignment = Alignment(
             horizontal: corner.isLeft ? .leading : corner.isRight ? .trailing : .center,
             vertical: corner.isTop ? .top : .bottom
@@ -114,17 +109,6 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     private func handle(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-
-        switch event.keyCode {
-        case 53: // Escape
-            hide()
-            return true
-        case 51: // Delete
-            if state.pathKeys.isEmpty { hide() } else { state.pathKeys.removeLast() }
-            return true
-        default:
-            break
-        }
 
         if flags.contains(.command) {
             switch event.charactersIgnoringModifiers {
@@ -150,7 +134,12 @@ final class PanelController: NSObject, NSWindowDelegate {
             hide()
             return true
         case 51: // Delete
-            if state.pathKeys.isEmpty { hide() } else { state.pathKeys.removeLast() }
+            if state.pathKeys.isEmpty {
+                hide()
+            } else {
+                state.pathKeys.removeLast()
+                scheduleCheatsheet()
+            }
             return true
         default:
             break
@@ -196,6 +185,8 @@ final class PanelController: NSObject, NSWindowDelegate {
                 node.allActions.forEach { ActionRunner.run($0) }
             } else {
                 withAnimation(.smooth(duration: 0.15)) { state.pathKeys.append(key) }
+                // Open cheatsheet follows along; otherwise it appears after a pause in this group.
+                scheduleCheatsheet()
             }
         case .action(let action):
             guard execute else { return true }
@@ -245,6 +236,8 @@ extension PanelController: HoldModeDelegate {
             state.showCheatsheet = false
         }
         isHolding = true
+        // Keep holding and the cheatsheet for the top level appears after the pause.
+        scheduleCheatsheet()
     }
 
     func holdCanHandle(_ press: KeyPress) -> Bool {
@@ -257,32 +250,38 @@ extension PanelController: HoldModeDelegate {
         return state.items.contains { $0.key == key } || key == "?"
     }
 
-    /// Like Tinycast: nothing is shown at the top level. Entering a group (or pressing ?) shows
+    /// Nothing is shown at the top level until the pause. Entering a group (or pressing ?) shows
     /// the pill; running an action resets to the top so another key can follow while still holding.
     func holdKey(_ press: KeyPress) {
         handleKey(keyCode: press.keyCode, characters: holdCharacters(press), modifiers: holdModifiers(press))
         isHolding = true // The trigger is still down even if the key closed the panel.
 
         if !state.pathKeys.isEmpty || state.showCheatsheet {
-            if !isVisible { showPill() }
+            if !isVisible { showPassive() }
         } else if isVisible {
-            // Backspaced out to the top level.
+            // Backspaced out to the top level: hide the pill, wait for the pause again.
             hide()
             isHolding = true
+            scheduleCheatsheet()
         }
     }
 
-    /// Releasing the leader inside a group hands the pill keyboard focus, so the sequence can be
-    /// finished without holding.
+    /// Releasing the leader with something on screen hands it keyboard focus, so the sequence
+    /// can be finished without holding. With nothing on screen, the hold just ends.
     func holdReleased(keysPressed: Int) {
         guard isHolding else { return }
         isHolding = false
-        if isVisible { panel.makeKeyAndOrderFront(nil) }
+        if isVisible {
+            panel.makeKeyAndOrderFront(nil)
+        } else {
+            cheatsheetTask?.cancel()
+        }
     }
 
     func holdCancelled() {
         guard isHolding else { return }
         isHolding = false
+        cheatsheetTask?.cancel()
         if isVisible, !panel.isKeyWindow { hide() }
     }
 }

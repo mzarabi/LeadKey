@@ -11,12 +11,13 @@ right ⌘  →  t            opens Terminal
 Inspired by [LeaderKey](https://github.com/mikker/LeaderKey) by Mikkel Malmberg. LeadKey is a from-scratch rewrite with:
 
 - **A lone modifier as the leader**, such as right ⌘, right ⌥ or fn, in two styles:
-  - **Tap:** tap the modifier on its own, then type in the panel. Using the key normally (⌘C, ⌘V…) never opens LeadKey. A double tap is optional.
-  - **Hold:** hold the modifier and type the sequence while holding it. Nothing appears at the top level; inside a group a small pill shows where you are, and you can let go and keep typing.
+  - **Tap:** tap the modifier on its own, then type the keys. Using the key normally (⌘C, ⌘V…) never opens LeadKey. A double tap is optional.
+  - **Hold:** hold the modifier and type the sequence while holding it. Inside a group you can let go and keep typing.
   - A regular shortcut such as ⌃Space also works.
-- **A native macOS 26 look.** Liquid Glass panel, standard Settings window, menu bar extra.
+- **Out of the way until you need it.** A small pill in the corner of your choice shows where you are (⌘ › Open). Pause, and a cheatsheet shows what you can press at that level; it can be turned off, and `?` always opens it.
+- **A native macOS 26 look.** Liquid Glass pill and cheatsheet, standard Settings window, menu bar extra.
 - **A visual key editor.** Settings › Keys shows the tree with keycaps and app icons. Add items and groups, pick apps from a searchable list, and drag to reorder or move items between groups.
-- **A YAML config that reloads live.** The editor writes `config.yaml`, and hand edits work too: save the file and the panel picks up the change immediately. Problems are listed in Settings with the path to each.
+- **A YAML config that reloads live.** The editor writes `config.yaml`, and hand edits work too: save the file and LeadKey picks up the change immediately. Problems are listed in Settings with the path to each.
 
 ## Config
 
@@ -51,15 +52,15 @@ Edit keys in Settings › Keys, or by hand in `~/.config/leadkey/config.yaml`. S
 
 Each item has a single-character `key` (case-sensitive) and exactly one of `app`, `url`, `command`, `folder` or `group`. `label` and `icon` are optional.
 
-## In the panel
+## While LeadKey is open
 
 | Key | Does |
 | --- | --- |
 | item key | Run the action, or open the group |
-| ⌥ + key | Run the action in the background and keep the panel open |
+| ⌥ + key | Run the action in the background and keep LeadKey open |
 | ⌃ + group key | Run every action in the group |
 | ⌫ | Go back one level |
-| ? | Show or hide all keys with labels |
+| ? | Show or hide the cheatsheet |
 | esc | Close |
 | ⌘ , | Settings |
 
@@ -80,7 +81,7 @@ macOS only lets an app see keys pressed in other apps if you allow it. Each mode
 
 | Mode | Permission | Why |
 | --- | --- | --- |
-| Tap | Input Monitoring | A listen-only event tap watches for a lone modifier tap. It can't change or block keys, and the panel then takes keyboard focus for the rest of the sequence. |
+| Tap | Input Monitoring | A listen-only event tap watches for a lone modifier tap. It can't change or block keys, and LeadKey then takes keyboard focus for the rest of the sequence. |
 | Hold | Accessibility | The keys you type while holding go to the app in front, so LeadKey has to swallow them with an active event tap. Only keys in your config are taken; anything else passes through as a normal shortcut. Nothing is taken while a password field is focused. |
 | Shortcut | none | A standard system hotkey. |
 

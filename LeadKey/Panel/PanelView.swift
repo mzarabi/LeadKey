@@ -5,14 +5,14 @@ struct PanelView: View {
 
     var body: some View {
         Group {
-            if state.isPill && !state.showCheatsheet { pill } else { card }
+            if state.showCheatsheet { cheatsheet } else { pill }
         }
         .modifier(Shake(progress: CGFloat(state.rejectCount)))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: state.alignment)
         .padding(.vertical, 12)
     }
 
-    /// Hold mode: just the breadcrumbs in a capsule.
+    /// Where you are: the leader symbol and the groups entered so far.
     private var pill: some View {
         Breadcrumbs(symbol: state.leaderSymbol, path: state.path)
             .padding(.leading, 6)
@@ -23,32 +23,21 @@ struct PanelView: View {
             .padding(24)
     }
 
-    private var card: some View {
+    /// Everything you can press at the current level.
+    private var cheatsheet: some View {
         VStack(alignment: .leading, spacing: 0) {
             Breadcrumbs(symbol: state.leaderSymbol, path: state.path)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-
-            if state.showCheatsheet {
-                Divider().padding(.horizontal, 8)
-                Cheatsheet(items: state.items)
-                    .padding(10)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-            } else if !state.items.isEmpty {
-                KeyStrip(items: state.items)
-                    .padding(.horizontal, 14)
-                    .padding(.bottom, 10)
-            }
+            Divider().padding(.horizontal, 8)
+            Cheatsheet(items: state.items)
+                .padding(10)
         }
-        .frame(width: state.showCheatsheet ? cheatsheetWidth : nil, alignment: .leading)
-        .frame(minWidth: 220, alignment: .leading)
+        .frame(width: state.items.count > 8 ? 600 : 340, alignment: .leading)
         .glassEffect(.regular, in: .rect(cornerRadius: 20))
         .shadow(color: .black.opacity(0.15), radius: 20, y: 8)
         .padding(24)
-    }
-
-    private var cheatsheetWidth: CGFloat {
-        state.items.count > 8 ? 600 : 340
+        .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: state.alignment.unitPoint)))
     }
 }
 
@@ -81,27 +70,6 @@ private struct Breadcrumbs: View {
         }
         .font(.system(size: 14))
         .lineLimit(1)
-    }
-}
-
-/// Compact row of the keys available at this level.
-private struct KeyStrip: View {
-    let items: [Node]
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(items.prefix(16)) { node in
-                KeyCap(key: node.key, emphasized: node.isGroup)
-            }
-            if items.count > 16 {
-                Text("…").foregroundStyle(.secondary)
-            }
-            Text("?")
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundStyle(.tertiary)
-                .padding(.leading, 8)
-                .help("Press ? to show all keys")
-        }
     }
 }
 
@@ -180,5 +148,14 @@ private struct Shake: GeometryEffect {
 
     nonisolated func effectValue(size: CGSize) -> ProjectionTransform {
         ProjectionTransform(CGAffineTransform(translationX: 5 * sin(progress * .pi * 4), y: 0))
+    }
+}
+
+private extension Alignment {
+    var unitPoint: UnitPoint {
+        UnitPoint(
+            x: horizontal == .leading ? 0 : horizontal == .trailing ? 1 : 0.5,
+            y: vertical == .top ? 0 : vertical == .bottom ? 1 : 0.5
+        )
     }
 }
