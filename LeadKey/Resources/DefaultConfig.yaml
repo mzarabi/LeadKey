@@ -1,0 +1,66 @@
+# LeadKey config
+#
+# Tap your leader key, then type the keys below.
+# Each item needs a single-character `key` and exactly one of:
+#   app:     path to an .app, or a bundle identifier (com.apple.Safari)
+#   url:     any URL (https://…, raycast://…, x-apple.systempreferences:…)
+#   command: a shell command, run with your login shell
+#   folder:  a folder to open in Finder (~ is expanded)
+#   group:   a nested list of items
+# Optional: `label` (display name) and `icon` (an SF Symbol name or an image path).
+#
+# In the panel: ⌥ + key runs an action and keeps the panel open,
+# ⌃ + key on a group runs everything in it, ⌫ goes back, ? shows all keys.
+# This file reloads automatically when you save it.
+
+- key: t
+  app: /System/Applications/Utilities/Terminal.app
+
+- key: f
+  app: /System/Library/CoreServices/Finder.app
+
+- key: o
+  label: Open
+  group:
+    - key: s
+      app: /Applications/Safari.app
+    - key: m
+      app: /System/Applications/Messages.app
+    - key: n
+      app: /System/Applications/Notes.app
+    - key: c
+      app: /System/Applications/Calendar.app
+
+- key: w
+  label: Web
+  icon: globe
+  group:
+    - key: g
+      url: https://github.com
+      label: GitHub
+    - key: m
+      url: https://mail.google.com
+      label: Mail
+
+- key: d
+  label: Folders
+  icon: folder
+  group:
+    - key: d
+      folder: ~/Downloads
+    - key: r
+      folder: ~/Repos
+    - key: c
+      folder: ~/.config/leadkey
+      label: LeadKey config
+
+- key: s
+  label: System
+  icon: gearshape
+  group:
+    - key: l
+      command: pmset displaysleepnow
+      label: Lock screen
+    - key: d
+      command: osascript -e 'tell app "System Events" to tell appearance preferences to set dark mode to not dark mode'
+      label: Toggle dark mode

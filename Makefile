@@ -5,13 +5,13 @@ APP = build/Build/Products/Debug/LeadKey.app
 .PHONY: generate build test run clean
 
 generate:
-	xcodegen generate -q
+	@xcodegen generate -q
 
 build: generate
-	$(XCB) build 2>&1 | grep -E "error:|warning:|\*\* BUILD" | grep -v SourcePackages || true
+	@$(XCB) build 2>&1 | grep -E "error:|warning:|\*\* BUILD" | grep -v -e SourcePackages -e iOSSimulator || true
 
 test: generate
-	$(XCB) test 2>&1 | grep -E "error:|✔|✘|\*\* TEST" | grep -v SourcePackages || true
+	@$(XCB) test 2>&1 | grep -E "error:|✔|✘|\*\* TEST" | grep -v -e SourcePackages -e iOSSimulator || true
 
 run: build
 	-pkill -x LeadKey
