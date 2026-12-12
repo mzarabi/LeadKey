@@ -14,9 +14,11 @@ struct GeneralSettingsView: View {
                 if let loginItemError {
                     Text(loginItemError).font(.caption).foregroundStyle(.red)
                 }
-                Toggle("Show in menu bar", isOn: $preferences.showMenuBarIcon)
+                Picker("Show LeadKey in", selection: $preferences.appVisibility) {
+                    ForEach(AppVisibility.allCases) { Text($0.title).tag($0) }
+                }
             } footer: {
-                if !preferences.showMenuBarIcon {
+                if preferences.appVisibility == .hidden {
                     Text("Open LeadKey again from Finder or Spotlight to get back to Settings.")
                         .font(.caption).foregroundStyle(.secondary)
                 }

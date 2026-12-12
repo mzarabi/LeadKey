@@ -27,6 +27,8 @@ final class AppModel {
         trigger.holdDelegate = panel
         applyTriggerPreferences()
         observeTriggerPreferences()
+        applyDockVisibility()
+        observeDockVisibility()
     }
 
     func showSettings(tab: SettingsTab? = nil) {
@@ -59,6 +61,37 @@ final class AppModel {
             panel.show()
             for key in keys {
                 guard panel.press(key, execute: execute) else { break }
+            }
+        }
+    }
+
+    // MARK: Dock
+
+    /// The app is an `LSUIElement`, so it starts without a Dock icon. Switching policy while
+    /// Settings is open hides the window as the app deactivates, so bring it back.
+    private func applyDockVisibility() {
+        let policy: NSApplication.ActivationPolicy = preferences.appVisibility.showsDock ? .regular : .accessory
+        if NSApp.activationPolicy() != policy {
+            NSApp.setActivationPolicy(policy)
+            if settingsWindow.window?.isVisible == true {
+                NSApp.activate()
+                settingsWindow.window?.makeKeyAndOrderFront(nil)
+            }
+        }
+        // The menu bar icon turns into a warning for these; with only a Dock icon, badge it.
+        let warning = config.hasProblems || trigger.needsPermission
+        NSApp.dockTile.badgeLabel = policy == .regular && warning ? "!" : nil
+    }
+
+    private func observeDockVisibility() {
+        withObservationTracking {
+            _ = preferences.appVisibility
+            _ = config.hasProblems
+            _ = trigger.needsPermission
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.applyDockVisibility()
+                self?.observeDockVisibility()
             }
         }
     }

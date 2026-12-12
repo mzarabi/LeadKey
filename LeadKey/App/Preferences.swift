@@ -27,6 +27,33 @@ nonisolated enum PanelPosition: String, CaseIterable, Identifiable, Sendable {
     var isRight: Bool { self == .topRight || self == .bottomRight }
 }
 
+/// Where LeadKey shows itself besides the panel: the menu bar, the Dock, both or neither.
+nonisolated enum AppVisibility: String, CaseIterable, Identifiable, Sendable {
+    case menuBar, menuBarAndDock, dock, hidden
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .menuBar: "Menu bar only"
+        case .menuBarAndDock: "Menu bar and Dock"
+        case .dock: "Dock only"
+        case .hidden: "Neither"
+        }
+    }
+
+    var showsMenuBar: Bool { self == .menuBar || self == .menuBarAndDock }
+    var showsDock: Bool { self == .dock || self == .menuBarAndDock }
+
+    init(menuBar: Bool, dock: Bool) {
+        self = switch (menuBar, dock) {
+        case (true, true): .menuBarAndDock
+        case (true, false): .menuBar
+        case (false, true): .dock
+        case (false, false): .hidden
+        }
+    }
+}
+
 nonisolated enum ReactivateBehavior: String, CaseIterable, Identifiable, Sendable {
     case hide, reset
     var id: String { rawValue }
@@ -45,8 +72,15 @@ final class Preferences {
     var cheatsheetDelay: Double { didSet { defaults.set(cheatsheetDelay, forKey: Keys.cheatsheetDelay) } }
     var reactivateBehavior: ReactivateBehavior { didSet { defaults.set(reactivateBehavior.rawValue, forKey: Keys.reactivate) } }
     var panelPosition: PanelPosition { didSet { defaults.set(panelPosition.rawValue, forKey: Keys.panelPosition) } }
-    var showMenuBarIcon: Bool { didSet { defaults.set(showMenuBarIcon, forKey: Keys.showMenuBarIcon) } }
+    var appVisibility: AppVisibility { didSet { defaults.set(appVisibility.rawValue, forKey: Keys.appVisibility) } }
     var configPath: String { didSet { defaults.set(configPath, forKey: Keys.configPath) } }
+
+    /// The menu bar half of `appVisibility`, for `MenuBarExtra(isInserted:)`. Removing the icon
+    /// by ⌘-dragging it out of the menu bar sets this to `false`.
+    var showsMenuBar: Bool {
+        get { appVisibility.showsMenuBar }
+        set { appVisibility = AppVisibility(menuBar: newValue, dock: appVisibility.showsDock) }
+    }
 
     var configURL: URL { URL(filePath: (configPath as NSString).expandingTildeInPath) }
 
@@ -60,7 +94,10 @@ final class Preferences {
         cheatsheetDelay = defaults.object(forKey: Keys.cheatsheetDelay) as? Double ?? 0.8
         reactivateBehavior = defaults.string(forKey: Keys.reactivate).flatMap(ReactivateBehavior.init) ?? .hide
         panelPosition = defaults.string(forKey: Keys.panelPosition).flatMap(PanelPosition.init) ?? .bottomRight
-        showMenuBarIcon = defaults.object(forKey: Keys.showMenuBarIcon) as? Bool ?? true
+        // Before `appVisibility` there was only a menu bar toggle, and no Dock icon.
+        let legacyMenuBar = defaults.object(forKey: Keys.legacyShowMenuBarIcon) as? Bool ?? true
+        appVisibility = defaults.string(forKey: Keys.appVisibility).flatMap(AppVisibility.init)
+            ?? AppVisibility(menuBar: legacyMenuBar, dock: false)
         configPath = defaults.string(forKey: Keys.configPath) ?? Self.defaultConfigPath
     }
 
@@ -75,7 +112,8 @@ final class Preferences {
         static let cheatsheetDelay = "cheatsheetDelay"
         static let reactivate = "reactivateBehavior"
         static let panelPosition = "panelPosition"
-        static let showMenuBarIcon = "showMenuBarIcon"
+        static let appVisibility = "appVisibility"
+        static let legacyShowMenuBarIcon = "showMenuBarIcon"
         static let configPath = "configPath"
     }
 }
