@@ -88,10 +88,26 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
         guard let visible = (screen ?? NSScreen.main)?.visibleFrame else { return }
         let size = Self.panelSize
-        // Content is top-aligned in the panel, so anchor the panel's top about a fifth down the screen.
-        let top = visible.maxY - visible.height * 0.18
-        let origin = NSPoint(x: visible.midX - size.width / 2, y: top - size.height)
-        panel.setFrame(NSRect(origin: origin, size: size), display: false)
+
+        guard state.isPill else {
+            // Content is top-aligned in the panel, so anchor the panel's top about a fifth down the screen.
+            state.alignment = .top
+            let top = visible.maxY - visible.height * 0.18
+            let origin = NSPoint(x: visible.midX - size.width / 2, y: top - size.height)
+            panel.setFrame(NSRect(origin: origin, size: size), display: false)
+            return
+        }
+
+        // Hold-mode pill: pin the panel to the chosen corner or edge and align the content there,
+        // so the pill (and the cheatsheet, if opened) grows away from that spot.
+        let corner = preferences.pillPosition
+        state.alignment = Alignment(
+            horizontal: corner.isLeft ? .leading : corner.isRight ? .trailing : .center,
+            vertical: corner.isTop ? .top : .bottom
+        )
+        let x = corner.isLeft ? visible.minX : corner.isRight ? visible.maxX - size.width : visible.midX - size.width / 2
+        let y = corner.isTop ? visible.maxY - size.height : visible.minY
+        panel.setFrame(NSRect(origin: NSPoint(x: x, y: y), size: size), display: false)
     }
 
     // MARK: Keys
