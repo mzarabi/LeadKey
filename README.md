@@ -15,7 +15,7 @@ Features:
   - **Hold:** hold the modifier and type the sequence while holding it. Inside a group you can let go and keep typing.
   - A regular shortcut such as ⌃Space also works.
 - **Out of the way until you need it.** A small pill in the corner of your choice shows where you are (⌘ › Open). Pause, and a cheatsheet shows what you can press at that level; it can be turned off, and `?` always opens it.
-- **A native macOS 26 look.** Liquid Glass pill and cheatsheet, standard Settings window, menu bar extra.
+- **A native macOS 26 look.** Liquid Glass pill and cheatsheet, standard Settings window. Show LeadKey in the menu bar, the Dock, both or neither.
 - **A visual key editor.** Settings › Keys shows the tree with keycaps and app icons. Add items and groups, pick apps from a searchable list, and drag to reorder or move items between groups.
 - **A YAML config that reloads live.** The editor writes `config.yaml`, and hand edits work too: save the file and LeadKey picks up the change immediately. Problems are listed in Settings with the path to each.
 

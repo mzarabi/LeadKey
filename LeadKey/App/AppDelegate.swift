@@ -17,4 +17,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.showSettings()
         return true
     }
+
+    /// Right-clicking the Dock icon offers the same shortcuts as the menu bar menu.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        for (title, action) in [
+            ("Open LeadKey", #selector(openPanel)),
+            ("Edit Keys…", #selector(editKeys)),
+            ("Reload Config", #selector(reloadConfig)),
+        ] {
+            menu.addItem(withTitle: title, action: action, keyEquivalent: "").target = self
+        }
+        return menu
+    }
+
+    @objc private func openPanel() { model.panel.show() }
+    @objc private func editKeys() { model.showSettings(tab: .keys) }
+    @objc private func reloadConfig() { model.reload() }
 }

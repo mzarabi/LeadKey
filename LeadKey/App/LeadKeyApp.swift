@@ -7,7 +7,7 @@ struct LeadKeyApp: App {
     var body: some Scene {
         @Bindable var preferences = appDelegate.model.preferences
 
-        MenuBarExtra(isInserted: $preferences.showMenuBarIcon) {
+        MenuBarExtra(isInserted: $preferences.showsMenuBar) {
             MenuContent(model: appDelegate.model)
         } label: {
             MenuBarLabel(model: appDelegate.model)

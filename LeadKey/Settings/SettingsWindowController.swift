@@ -45,14 +45,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     func show(tab: SettingsTab? = nil) {
         if let tab { tabs.selectedTabViewItemIndex = tab.rawValue }
         guard let window else { return }
-        // Show a Dock icon while Settings is open, like a normal app window.
-        NSApp.setActivationPolicy(.regular)
         if !window.isVisible { window.center() }
         showWindow(nil)
         NSApp.activate()
-    }
-
-    func windowWillClose(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory)
     }
 }
