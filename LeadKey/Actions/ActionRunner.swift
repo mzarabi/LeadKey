@@ -4,7 +4,9 @@ import AppKit
 enum ActionRunner {
     /// - Parameter activate: `false` opens apps and URLs in the background (used for sticky mode,
     ///   so the panel keeps focus).
-    static func run(_ action: Action, activate: Bool = true) {
+    /// - Parameter sameApp: when set, an app that's already in front is hidden or has its
+    ///   windows cycled instead (see `AppToggle`). Only applies when `activate` is `true`.
+    static func run(_ action: Action, activate: Bool = true, sameApp: SameAppBehavior? = nil) {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = activate
 
@@ -12,6 +14,9 @@ enum ActionRunner {
         case .app:
             guard let url = AppResolver.url(for: action.value) else {
                 Notifier.post(title: "App not found", body: action.value)
+                return
+            }
+            if activate, let sameApp, AppToggle.perform(appAt: url, behavior: sameApp) {
                 return
             }
             NSWorkspace.shared.openApplication(at: url, configuration: configuration)

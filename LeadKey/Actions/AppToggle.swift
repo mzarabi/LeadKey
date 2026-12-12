@@ -1,0 +1,82 @@
+import AppKit
+import ApplicationServices
+
+/// What pressing an app key should do, given the app's current state.
+nonisolated enum AppToggleStep: Equatable, Sendable {
+    /// Launch the app, or bring it forward (which also unhides it).
+    case open
+    case hide
+    /// Bring the app's next window forward.
+    case cycle
+}
+
+/// The rcmd-style "press the same key again" behavior for app keys: hide the app or cycle its
+/// windows when it's already in front.
+enum AppToggle {
+    /// - Parameters:
+    ///   - isFrontmost: the app is running and in front.
+    ///   - windowCount: its standard, non-minimized windows.
+    ///   - canCycle: LeadKey has Accessibility, which raising a window needs.
+    nonisolated static func step(
+        isFrontmost: Bool,
+        windowCount: Int,
+        canCycle: Bool,
+        behavior: SameAppBehavior
+    ) -> AppToggleStep {
+        guard isFrontmost else { return .open }
+        let cycles = canCycle && windowCount >= 2
+        switch behavior {
+        case .hide: return .hide
+        case .cycleWindows: return cycles ? .cycle : .open
+        case .cycleOrHide: return cycles ? .cycle : .hide
+        }
+    }
+
+    /// Hides, cycles or opens the app at `url`. Returns `false` when the caller should open it
+    /// the usual way.
+    static func perform(appAt url: URL, behavior: SameAppBehavior) -> Bool {
+        guard
+            let bundleID = Bundle(url: url)?.bundleIdentifier,
+            let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first
+        else { return false }
+
+        let isFrontmost = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == bundleID
+        let canCycle = AXIsProcessTrusted()
+        let windows = isFrontmost && canCycle ? windows(of: app) : []
+
+        switch step(isFrontmost: isFrontmost, windowCount: windows.count, canCycle: canCycle, behavior: behavior) {
+        case .open:
+            return false
+        case .hide:
+            app.hide()
+        case .cycle:
+            // The list is front to back, so raising the backmost each time visits every window.
+            guard let window = windows.last else { return false }
+            AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
+            AXUIElementPerformAction(window, kAXRaiseAction as CFString)
+            app.activate()
+        }
+        return true
+    }
+
+    /// The app's standard windows that aren't minimized, front to back.
+    private static func windows(of app: NSRunningApplication) -> [AXUIElement] {
+        let element = AXUIElementCreateApplication(app.processIdentifier)
+        var value: CFTypeRef?
+        guard
+            AXUIElementCopyAttributeValue(element, kAXWindowsAttribute as CFString, &value) == .success,
+            let windows = value as? [AXUIElement]
+        else { return [] }
+
+        return windows.filter { window in
+            attribute(window, kAXSubroleAttribute) as? String == kAXStandardWindowSubrole as String
+                && attribute(window, kAXMinimizedAttribute) as? Bool != true
+        }
+    }
+
+    private static func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success else { return nil }
+        return value
+    }
+}
