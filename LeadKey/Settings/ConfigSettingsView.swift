@@ -75,7 +75,6 @@ struct ConfigSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 500, height: 420)
     }
 
     private func chooseFile() {

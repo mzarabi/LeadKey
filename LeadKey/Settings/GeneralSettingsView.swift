@@ -55,24 +55,8 @@ struct GeneralSettingsView: View {
                 Text("Wait after the leader key, or inside a group, and the cheatsheet shows what you can press there. Press ? any time to show or hide it.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-
-            Section {
-                Toggle("Use US key positions", isOn: $preferences.forceUSLayout)
-            } footer: {
-                Text("Match keys by their position on a US keyboard, whatever input source is active.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-
-            Section("While LeadKey is open") {
-                LabeledContent("⌥ + key", value: "Run, keep LeadKey open")
-                LabeledContent("⌃ + group key", value: "Run everything in the group")
-                LabeledContent("⌫", value: "Go back")
-                LabeledContent("?", value: "Show or hide the cheatsheet")
-                LabeledContent("⌘ ,", value: "Settings")
-            }
         }
         .formStyle(.grouped)
-        .frame(width: 500, height: 680)
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {

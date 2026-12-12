@@ -12,7 +12,7 @@ XCB = xcodebuild -scheme LeadKey -destination 'platform=macOS' -derivedDataPath 
 APP = build/Build/Products/Debug/LeadKey.app
 FILTER = grep -v -e SourcePackages -e iOSSimulator || true
 
-.PHONY: generate build test run clean
+.PHONY: generate build test run install clean
 
 generate:
 	@xcodegen generate -q
@@ -26,6 +26,16 @@ test: generate
 run: build
 	@pkill -x LeadKey || true
 	@open $(APP)
+
+# Release build copied to /Applications, replacing (and relaunching) any running copy.
+install: generate
+	@$(XCB) -configuration Release build 2>&1 | grep -E "error:|\*\* BUILD" | $(FILTER)
+	@osascript -e 'quit app "LeadKey"' 2>/dev/null || true
+	@while pgrep -xq LeadKey; do sleep 0.2; done
+	@rm -rf /Applications/LeadKey.app
+	@ditto build/Build/Products/Release/LeadKey.app /Applications/LeadKey.app
+	@echo "Installed to /Applications/LeadKey.app"
+	@open /Applications/LeadKey.app
 
 clean:
 	rm -rf build LeadKey.xcodeproj

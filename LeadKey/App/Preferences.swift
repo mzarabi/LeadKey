@@ -45,7 +45,6 @@ final class Preferences {
     var cheatsheetDelay: Double { didSet { defaults.set(cheatsheetDelay, forKey: Keys.cheatsheetDelay) } }
     var reactivateBehavior: ReactivateBehavior { didSet { defaults.set(reactivateBehavior.rawValue, forKey: Keys.reactivate) } }
     var panelPosition: PanelPosition { didSet { defaults.set(panelPosition.rawValue, forKey: Keys.panelPosition) } }
-    var forceUSLayout: Bool { didSet { defaults.set(forceUSLayout, forKey: Keys.forceUSLayout) } }
     var showMenuBarIcon: Bool { didSet { defaults.set(showMenuBarIcon, forKey: Keys.showMenuBarIcon) } }
     var configPath: String { didSet { defaults.set(configPath, forKey: Keys.configPath) } }
 
@@ -61,7 +60,6 @@ final class Preferences {
         cheatsheetDelay = defaults.object(forKey: Keys.cheatsheetDelay) as? Double ?? 0.8
         reactivateBehavior = defaults.string(forKey: Keys.reactivate).flatMap(ReactivateBehavior.init) ?? .hide
         panelPosition = defaults.string(forKey: Keys.panelPosition).flatMap(PanelPosition.init) ?? .bottomRight
-        forceUSLayout = defaults.bool(forKey: Keys.forceUSLayout)
         showMenuBarIcon = defaults.object(forKey: Keys.showMenuBarIcon) as? Bool ?? true
         configPath = defaults.string(forKey: Keys.configPath) ?? Self.defaultConfigPath
     }
@@ -77,7 +75,6 @@ final class Preferences {
         static let cheatsheetDelay = "cheatsheetDelay"
         static let reactivate = "reactivateBehavior"
         static let panelPosition = "panelPosition"
-        static let forceUSLayout = "forceUSLayout"
         static let showMenuBarIcon = "showMenuBarIcon"
         static let configPath = "configPath"
     }

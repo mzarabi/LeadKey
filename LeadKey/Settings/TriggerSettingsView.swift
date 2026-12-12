@@ -46,7 +46,6 @@ struct TriggerSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 500, height: 420)
         .onAppear { trigger.refreshAccess() }
     }
 
