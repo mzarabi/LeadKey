@@ -1,27 +1,73 @@
-# LeadKey
+<p align="center">
+  <img src="LeadKey/Resources/Assets.xcassets/AppIcon.appiconset/icon_256x256@1x.png" width="128" height="128" alt="LeadKey icon">
+</p>
 
-A keyboard launcher for macOS. Tap a leader key, then type a short sequence to open apps, URLs and folders, or run shell commands.
+<h1 align="center">LeadKey</h1>
+
+<p align="center">
+  <strong>Your whole Mac, two keystrokes away.</strong><br>
+  Hold a key, type a letter, let go. LeadKey opens apps, sites, folders and scripts faster than you can reach for the mouse, and finds everything else as you type.
+</p>
+
+<p align="center">macOS 26+ · Swift &amp; SwiftUI · MIT</p>
+
+<!-- demo.gif goes here -->
+
+---
+
+## How it feels
 
 ```
-right ⌘  →  o  →  m      opens Messages
-right ⌘  →  w  →  g      opens github.com
-right ⌘  →  t            opens Terminal
+hold ⌘   t         release   →  Terminal
+hold ⌘   o  m      release   →  Messages
+hold ⌘   team      release   →  Microsoft Teams   (no key needed, found by search)
 ```
 
-Features:
+Prefer not to hold? Tap the leader on its own and type the same keys.
 
-- **A lone modifier as the leader**, such as right ⌘, right ⌥ or fn, in two styles:
-  - **Tap:** tap the modifier on its own, then type the keys. Using the key normally (⌘C, ⌘V…) never opens LeadKey. A double tap is optional.
-  - **Hold:** hold the modifier, type, and let go. A key sequence runs its action on release; anything else is a fuzzy search over your config and installed apps, so holding and typing `team` opens Microsoft Teams. End on a group and you can let go and keep typing.
-  - A regular shortcut such as ⌃Space also works.
-- **Out of the way until you need it.** A small pill in the corner of your choice shows where you are (⌘ › Open). Pause, and a cheatsheet shows what you can press at that level; it can be turned off, and `?` always opens it.
-- **A native macOS 26 look.** Liquid Glass pill and cheatsheet, standard Settings window. Show LeadKey in the menu bar, the Dock, both or neither.
-- **A visual key editor.** Settings › Keys shows the tree with keycaps and app icons. Add items and groups, pick apps from a searchable list, and drag to reorder or move items between groups.
-- **A YAML config that reloads live.** The editor writes `config.yaml`, and hand edits work too: save the file and LeadKey picks up the change immediately. Problems are listed in Settings with the path to each.
+## Why LeadKey
 
-## Config
+**One key for everything.**
+Use a modifier you barely touch, like right ⌘, right ⌥ or fn, as your leader. Pressed on its own it opens LeadKey. Combined with another key it does what it always did, so ⌘C and ⌘V keep working.
 
-Edit keys in Settings › Keys, or by hand in `~/.config/leadkey/config.yaml`. Saving from Settings rewrites the file without comments; if it had any, the previous version is first saved next to it as `config.yaml.bak`. The location can be changed in Settings › Config. A starter file is created on first launch.
+**Type to find anything.**
+Hold the leader and start typing a name. LeadKey fuzzy-searches your keys and every installed app, so `team`, `mst` or `ms teams` all find Microsoft Teams. It learns which result you pick for what you type and ranks it higher next time. Use ↑↓ to choose another result, then let go to open it.
+
+**Press again to hide or cycle.**
+If the app is already in front, its key hides it or brings its next window forward. One key launches the app, switches to it and puts it away again.
+
+**Stays out of your way.**
+A quick press shows no window at all: the app just opens. Keep holding and a Liquid Glass pill appears in the corner you choose. Pause and the cheatsheet or the search results fade in. Let go and they're gone.
+
+**Edit visually or in YAML.**
+Build your keys in a drag-and-drop editor with keycaps and app icons. Or edit `config.yaml` directly: it reloads the moment you save, and any problems are listed with the exact item at fault.
+
+**Native and private.**
+Built in Swift and SwiftUI for macOS 26. LeadKey makes no network connections. It asks only for the one permission the trigger mode you choose needs, and takes nothing while a password field is focused.
+
+## Get started
+
+1. **Install.** Build from source; you need Xcode 26 and XcodeGen:
+   ```sh
+   brew install xcodegen
+   git clone https://github.com/mzarabi/LeadKey.git && cd LeadKey
+   make install          # builds a Release copy into /Applications and launches it
+   ```
+2. **Pick your leader** in Settings › Trigger: a lone modifier tap, a hold, or a regular shortcut.
+3. **Grant the permission** it asks for. Only Tap and Hold need one.
+4. **Try it.** Press the leader and then `?` to see every key. A starter config with Terminal, Finder, Safari and friends is ready on first launch.
+
+## Three ways to trigger
+
+| Mode | How it works | Best for | Permission |
+| --- | --- | --- | --- |
+| **Tap** (default) | Tap the leader on its own, then type the keys. Double tap is optional. | Long sequences, typing at your own pace | Input Monitoring |
+| **Hold** | Hold the leader, type, let go. A sequence runs its key; anything else is a search. | Speed, and searching apps that have no key | Accessibility |
+| **Shortcut** | A regular hotkey such as ⌃Space, then type the keys. | No permissions at all | none |
+
+## Make it yours
+
+Edit keys in **Settings › Keys**, or by hand in `~/.config/leadkey/config.yaml`.
 
 ```yaml
 - key: t
@@ -50,9 +96,26 @@ Edit keys in Settings › Keys, or by hand in `~/.config/leadkey/config.yaml`. S
   label: Lock screen
 ```
 
-Each item has a single-character `key` (case-sensitive) and exactly one of `app`, `url`, `command`, `folder` or `group`. `label` and `icon` are optional.
+- Each item has a single-character `key` (case-sensitive) and exactly one of `app`, `url`, `command`, `folder` or `group`. `label` and `icon` are optional.
+- Saving from Settings rewrites the file without comments. If it had comments, the old version is first kept as `config.yaml.bak`.
+- The file's location can be changed in Settings › Config.
 
-## While LeadKey is open
+## Keyboard reference
+
+**While holding the leader**
+
+| Key | Does |
+| --- | --- |
+| item keys, then release | Run that item |
+| any other typing, then release | Open the highlighted search result |
+| ↑ ↓ / Tab | Choose a different search result |
+| ⌥ on the last key | Run the item in the background |
+| ⌃ on a group key | Run everything in the group |
+| ⌫ | Delete the last key |
+| ? | Show or hide the cheatsheet |
+| esc | Cancel |
+
+**While the panel is open** (tap and shortcut modes)
 
 | Key | Does |
 | --- | --- |
@@ -64,7 +127,7 @@ Each item has a single-character `key` (case-sensitive) and exactly one of `app`
 | esc | Close |
 | ⌘ , | Settings |
 
-## URL scheme
+## Automate it
 
 ```sh
 open leadkey://activate
@@ -75,19 +138,17 @@ open "leadkey://navigate?keys=o,m"              # run o → m
 open "leadkey://navigate?keys=o&execute=false"  # just open the "o" group
 ```
 
-## Permissions
+## Privacy & permissions
 
-macOS only lets an app see keys pressed in other apps if you allow it. Each mode needs the least it can:
+macOS only lets an app see keys pressed in other apps if you allow it. LeadKey asks for the least each mode needs, and only when you choose that mode.
 
-| Mode | Permission | Why |
-| --- | --- | --- |
-| Tap | Input Monitoring | A listen-only event tap watches for a lone modifier tap. It can't change or block keys, and LeadKey then takes keyboard focus for the rest of the sequence. |
-| Hold | Accessibility | The keys you type while holding go to the app in front, so LeadKey has to swallow them with an active event tap. While you hold the leader, letters, digits and symbols are taken for sequences and search; keys without text (arrows, Return, F-keys) and shortcuts with the other ⌘ pass through. Nothing is taken while a password field is focused. |
-| Shortcut | none | A standard system hotkey. |
+- **Tap: Input Monitoring.** A listen-only event tap watches for a lone tap of the modifier. It can't change or block keys. LeadKey then takes keyboard focus for the rest of the sequence.
+- **Hold: Accessibility.** While you hold the leader, the keys you type would go to the app in front, so LeadKey takes them with an active event tap. Only letters, digits and symbols are taken. Arrows, Return, F-keys and shortcuts with the other ⌘ pass through, and nothing is taken while a password field is focused. Cycling an app's windows also uses Accessibility.
+- **Shortcut: nothing.** It's a standard system hotkey.
 
-The permission is only asked for when you pick the mode that needs it.
+Search history, settings and your config all stay on your Mac.
 
-## Development
+## Build from source
 
 Requirements: macOS 26+, Xcode 26+, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
@@ -102,15 +163,18 @@ make generate   # just regenerate LeadKey.xcodeproj from project.yml
 - macOS ties Input Monitoring to the app's code signature, and ad-hoc signatures change on every build. To avoid granting access again after each build, sign with a stable certificate: create a gitignored `Local.mk` containing `SIGN_IDENTITY = <your certificate name>`.
 - The app icon is generated by `swift scripts/make-icon.swift`.
 
-### Layout
-
 ```
 LeadKey/
   App/        entry point, AppModel (wiring), Preferences, URL scheme
-  Trigger/    ModifierTapDetector (pure state machine), EventTapMonitor, TriggerManager
+  Trigger/    ModifierTapDetector and ModifierHoldSession (pure state machines), EventTapMonitor, TriggerManager
   Config/     YAML parser + validation, ConfigStore, FileWatcher
   Panel/      NSPanel + SwiftUI views, key handling
-  Actions/    ActionRunner (apps, URLs, folders, shell commands), notifications
+  Search/     fuzzy matcher, search index, learned history
+  Actions/    ActionRunner (apps, URLs, folders, shell commands), app hide/cycle, notifications
   Settings/   Settings window and tabs
-LeadKeyTests/ Swift Testing tests for the parser, tap detector and URL scheme
+LeadKeyTests/ Swift Testing tests for the parser, triggers, search and URL scheme
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 Marcus Zarabi
