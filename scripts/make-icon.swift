@@ -29,32 +29,46 @@ func render(pixels: Int) -> Data {
     NSGraphicsContext.restoreGraphicsState()
     shape.addClip()
 
-    let gradient = NSGradient(colors: [
-        NSColor(red: 0.36, green: 0.42, blue: 1.00, alpha: 1),
-        NSColor(red: 0.55, green: 0.27, blue: 0.93, alpha: 1),
-    ])!
-    gradient.draw(in: rect, angle: -60)
+    // Everything below is laid out on a 1024 grid with y pointing down, like the design file.
+    let cg = NSGraphicsContext.current!.cgContext
+    cg.translateBy(x: 0, y: size)
+    cg.scaleBy(x: size / 1024, y: -size / 1024)
 
-    // Soft highlight across the top.
-    let highlight = NSGradient(colors: [NSColor.white.withAlphaComponent(0.22), NSColor.white.withAlphaComponent(0)])!
-    highlight.draw(in: CGRect(x: rect.minX, y: rect.midY, width: rect.width, height: rect.height / 2), angle: -90)
+    // Flat near-white tile.
+    cg.setFillColor(CGColor(srgbRed: 0xF7 / 255, green: 0xF7 / 255, blue: 0xF9 / 255, alpha: 1))
+    cg.fill(CGRect(x: 0, y: 0, width: 1024, height: 1024))
 
-    // The ⌘ glyph with a key-press chevron, like "leader then keys".
-    let config = NSImage.SymbolConfiguration(pointSize: size * 0.34, weight: .semibold)
-        .applying(.init(paletteColors: [.white]))
-    if let symbol = NSImage(systemSymbolName: "command", accessibilityDescription: nil)?
-        .withSymbolConfiguration(config) {
-        let s = symbol.size
-        let origin = CGPoint(x: (size - s.width) / 2 - size * 0.05, y: (size - s.height) / 2 + size * 0.02)
-        symbol.draw(in: CGRect(origin: origin, size: s))
+    // A flat graphite keycap.
+    cg.addPath(CGPath(roundedRect: CGRect(x: 242, y: 242, width: 540, height: 540), cornerWidth: 120, cornerHeight: 120, transform: nil))
+    cg.setFillColor(CGColor(srgbRed: 0x2C / 255, green: 0x2D / 255, blue: 0x33 / 255, alpha: 1))
+    cg.fillPath()
+
+    // The ⌘ glyph: a square whose sides run out into four loops.
+    let glyph = CGMutablePath()
+    for v: CGFloat in [-90, 90] {
+        glyph.move(to: CGPoint(x: -160, y: v)); glyph.addLine(to: CGPoint(x: 160, y: v))
+        glyph.move(to: CGPoint(x: v, y: -160)); glyph.addLine(to: CGPoint(x: v, y: 160))
     }
-    let chevronConfig = NSImage.SymbolConfiguration(pointSize: size * 0.16, weight: .heavy)
-        .applying(.init(paletteColors: [NSColor.white.withAlphaComponent(0.75)]))
-    if let chevron = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil)?
-        .withSymbolConfiguration(chevronConfig) {
-        let s = chevron.size
-        chevron.draw(in: CGRect(x: size * 0.71 - s.width / 2, y: (size - s.height) / 2 + size * 0.02, width: s.width, height: s.height))
+    for (cx, cy): (CGFloat, CGFloat) in [(160, 160), (-160, -160), (160, -160), (-160, 160)] {
+        // Each loop is three quarters of a circle; the quarter facing the middle is left open.
+        let start = atan2(-cy, -cx) + .pi / 4
+        let center = CGPoint(x: cx, y: cy)
+        glyph.move(to: CGPoint(x: cx + 70 * cos(start), y: cy + 70 * sin(start)))
+        glyph.addArc(center: center, radius: 70, startAngle: start, endAngle: start + .pi * 1.5, clockwise: false)
     }
+    cg.saveGState()
+    cg.translateBy(x: 512, y: 512)
+    cg.scaleBy(x: 0.64, y: 0.64)
+    cg.addPath(glyph)
+    cg.setStrokeColor(.white)
+    cg.setLineWidth(72)
+    cg.setLineCap(.round)
+    cg.strokePath()
+    cg.restoreGState()
+
+    // The orange "leader" light in the key's corner.
+    cg.setFillColor(CGColor(srgbRed: 1, green: 0x7A / 255, blue: 0x3D / 255, alpha: 1))
+    cg.fillEllipse(in: CGRect(x: 700 - 26, y: 324 - 26, width: 52, height: 52))
 
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!

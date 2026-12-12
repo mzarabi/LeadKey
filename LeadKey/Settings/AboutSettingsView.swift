@@ -22,11 +22,7 @@ struct AboutSettingsView: View {
             Text("Tap a key, type a sequence, get where you're going.")
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
-            Link("Inspired by LeaderKey by Mikkel Malmberg", destination: URL(string: "https://github.com/mikker/LeaderKey")!)
-                .font(.callout)
-                .padding(.top, 8)
         }
         .padding(32)
-        .frame(width: 500)
     }
 }

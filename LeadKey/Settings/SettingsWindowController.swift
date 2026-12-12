@@ -32,7 +32,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     required init?(coder: NSCoder) { fatalError() }
 
     private func addTab(_ title: String, symbol: String, _ view: some View) {
-        let host = NSHostingController(rootView: view)
+        // Every tab gets the same size so the window does not jump when switching tabs.
+        let host = NSHostingController(rootView: view.frame(width: 580, height: 560))
         host.sizingOptions = .preferredContentSize
         host.title = title
         let item = NSTabViewItem(viewController: host)

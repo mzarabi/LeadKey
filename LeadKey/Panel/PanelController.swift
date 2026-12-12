@@ -145,7 +145,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             break
         }
 
-        guard let key = character(keyCode: keyCode, characters: characters, shift: modifiers.contains(.shift)) else {
+        guard let key = character(characters) else {
             return false
         }
 
@@ -158,10 +158,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         return true
     }
 
-    private func character(keyCode: UInt16, characters: String?, shift: Bool) -> String? {
-        if preferences.forceUSLayout, let char = USKeyLayout.character(for: keyCode, shift: shift) {
-            return char
-        }
+    private func character(_ characters: String?) -> String? {
         guard let characters, characters.count == 1 else { return nil }
         return characters
     }
@@ -243,8 +240,7 @@ extension PanelController: HoldModeDelegate {
     func holdCanHandle(_ press: KeyPress) -> Bool {
         guard isHolding else { return false }
         if press.keyCode == 53 || press.keyCode == 51 { return isVisible }
-        let shift = holdModifiers(press).contains(.shift)
-        guard let key = character(keyCode: press.keyCode, characters: holdCharacters(press), shift: shift) else {
+        guard let key = character(holdCharacters(press)) else {
             return false
         }
         return state.items.contains { $0.key == key } || key == "?"

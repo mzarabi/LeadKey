@@ -8,7 +8,7 @@ right ⌘  →  w  →  g      opens github.com
 right ⌘  →  t            opens Terminal
 ```
 
-Inspired by [LeaderKey](https://github.com/mikker/LeaderKey) by Mikkel Malmberg. LeadKey is a from-scratch rewrite with:
+Features:
 
 - **A lone modifier as the leader**, such as right ⌘, right ⌥ or fn, in two styles:
   - **Tap:** tap the modifier on its own, then type the keys. Using the key normally (⌘C, ⌘V…) never opens LeadKey. A double tap is optional.
@@ -94,6 +94,7 @@ Requirements: macOS 26+, Xcode 26+, [XcodeGen](https://github.com/yonaskolb/Xcod
 ```sh
 make test       # generate the project and run unit tests
 make run        # build and launch
+make install    # Release build into /Applications, then launch it
 make generate   # just regenerate LeadKey.xcodeproj from project.yml
 ```
 

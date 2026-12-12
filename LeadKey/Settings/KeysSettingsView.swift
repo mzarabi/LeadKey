@@ -81,7 +81,6 @@ struct KeysSettingsView: View {
             .padding(.top, 12)
         }
         .padding(20)
-        .frame(width: 580, height: 560)
         .sheet(item: $editing) { request in
             NodeEditorView(request: request) { node in
                 save(node, for: request)
