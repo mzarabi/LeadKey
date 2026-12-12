@@ -30,8 +30,6 @@ nonisolated enum TriggerMode: String, CaseIterable, Identifiable, Sendable {
 protocol HoldModeDelegate: AnyObject {
     /// The trigger went down: start fresh (or close an open panel).
     func holdArmed()
-    /// The trigger has been held for a moment with no keys yet.
-    func holdShowPanel()
     func holdCanHandle(_ press: KeyPress) -> Bool
     func holdKey(_ press: KeyPress)
     func holdReleased(keysPressed: Int)
@@ -52,11 +50,7 @@ final class TriggerManager {
     @ObservationIgnored private let monitor = EventTapMonitor()
     @ObservationIgnored private var tapDetector = ModifierTapDetector(key: .rightCommand)
     @ObservationIgnored private var holdSession = ModifierHoldSession(key: .rightCommand)
-    @ObservationIgnored private var showPanelTask: Task<Void, Never>?
     @ObservationIgnored private var permissionPoll: Task<Void, Never>?
-
-    /// Delay before a held trigger shows the panel. Quick shortcuts like ⌘C never get there.
-    static let holdShowDelay: Duration = .milliseconds(200)
 
     var needsPermission: Bool { mode.permissionName != nil && !hasPermission }
 
@@ -112,29 +106,14 @@ final class TriggerManager {
                 break
             case .armed:
                 delegate?.holdArmed()
-                scheduleShowPanel()
             case .key(let press):
-                showPanelTask?.cancel()
                 delegate?.holdKey(press)
             case .released(let count):
-                showPanelTask?.cancel()
                 delegate?.holdReleased(keysPressed: count)
             case .cancel:
-                showPanelTask?.cancel()
                 delegate?.holdCancelled()
             }
             return decision.consume
-        }
-    }
-
-    private func scheduleShowPanel() {
-        showPanelTask?.cancel()
-        showPanelTask = Task { [weak self] in
-            try? await Task.sleep(for: Self.holdShowDelay)
-            guard !Task.isCancelled, let self,
-                  self.holdSession.isHeld, self.holdSession.isActive, self.holdSession.keysPressed == 0
-            else { return }
-            self.holdDelegate?.holdShowPanel()
         }
     }
 
@@ -213,7 +192,6 @@ final class TriggerManager {
     private func stopTap() {
         permissionPoll?.cancel()
         permissionPoll = nil
-        showPanelTask?.cancel()
         monitor.stop()
         isTapRunning = false
     }

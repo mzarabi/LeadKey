@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 enum SettingsTab: Int, CaseIterable {
-    case general, trigger, config, about
+    case general, keys, trigger, config, about
 }
 
 /// A standard toolbar-tab Settings window. It's managed from AppKit so it can be opened from
@@ -22,6 +22,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         window.delegate = self
 
         addTab("General", symbol: "gearshape", GeneralSettingsView(preferences: model.preferences))
+        addTab("Keys", symbol: "keyboard", KeysSettingsView(model: model))
         addTab("Leader Key", symbol: "command", TriggerSettingsView(preferences: model.preferences, trigger: model.trigger))
         addTab("Config", symbol: "doc.text", ConfigSettingsView(model: model))
         addTab("About", symbol: "info.circle", AboutSettingsView())

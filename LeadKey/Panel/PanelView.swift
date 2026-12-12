@@ -5,12 +5,25 @@ struct PanelView: View {
 
     var body: some View {
         VStack {
-            card
+            Group {
+                if state.isPill && !state.showCheatsheet { pill } else { card }
+            }
                 .modifier(Shake(progress: CGFloat(state.rejectCount)))
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.top, 12)
+    }
+
+    /// Hold mode: just the breadcrumbs in a capsule.
+    private var pill: some View {
+        Breadcrumbs(symbol: state.leaderSymbol, path: state.path)
+            .padding(.leading, 6)
+            .padding(.trailing, 14)
+            .padding(.vertical, 6)
+            .glassEffect(.regular, in: .capsule)
+            .shadow(color: .black.opacity(0.15), radius: 16, y: 6)
+            .padding(24)
     }
 
     private var card: some View {

@@ -12,14 +12,15 @@ Inspired by [LeaderKey](https://github.com/mikker/LeaderKey) by Mikkel Malmberg.
 
 - **A lone modifier as the leader**, such as right ⌘, right ⌥ or fn, in two styles:
   - **Tap:** tap the modifier on its own, then type in the panel. Using the key normally (⌘C, ⌘V…) never opens LeadKey. A double tap is optional.
-  - **Hold:** hold the modifier and type the sequence while holding it. Let go to keep the panel open and finish there.
+  - **Hold:** hold the modifier and type the sequence while holding it. Nothing appears at the top level; inside a group a small pill shows where you are, and you can let go and keep typing.
   - A regular shortcut such as ⌃Space also works.
 - **A native macOS 26 look.** Liquid Glass panel, standard Settings window, menu bar extra.
-- **A YAML config that reloads live.** Save the file and the panel picks up the change immediately. Problems are listed in Settings with the path to each.
+- **A visual key editor.** Settings › Keys shows the tree with keycaps and app icons. Add items and groups, pick apps from a searchable list, and drag to reorder or move items between groups.
+- **A YAML config that reloads live.** The editor writes `config.yaml`, and hand edits work too: save the file and the panel picks up the change immediately. Problems are listed in Settings with the path to each.
 
 ## Config
 
-LeadKey reads `~/.config/leadkey/config.yaml`. The location can be changed in Settings › Config. A starter file is created on first launch.
+Edit keys in Settings › Keys, or by hand in `~/.config/leadkey/config.yaml`. Saving from Settings rewrites the file, so comments in it are not kept. The location can be changed in Settings › Config. A starter file is created on first launch.
 
 ```yaml
 - key: t

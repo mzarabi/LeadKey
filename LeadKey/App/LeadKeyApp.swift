@@ -42,6 +42,7 @@ private struct MenuContent: View {
         }
 
         Button("Open LeadKey") { model.panel.show() }
+        Button("Edit Keys…") { model.showSettings(tab: .keys) }
         Button("Settings…") { model.showSettings() }
             .keyboardShortcut(",")
 

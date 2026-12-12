@@ -37,27 +37,30 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     func show() {
-        prepareToShow()
-        panel.makeKeyAndOrderFront(nil)
-    }
-
-    /// Shows the panel without taking keyboard focus (hold mode: keys arrive through the event tap).
-    private func showPassive() {
-        prepareToShow()
-        panel.orderFrontRegardless()
-    }
-
-    private func prepareToShow() {
+        state.isPill = false
         state.leaderSymbol = preferences.triggerMode == .shortcut
             ? "command" : preferences.modifierKey.symbolName
         reset()
         position()
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    /// Hold mode: shows the small group pill without taking keyboard focus (keys arrive through
+    /// the event tap) and without resetting the path typed so far.
+    private func showPill() {
+        state.isPill = true
+        state.leaderSymbol = preferences.modifierKey.symbolName
+        cheatsheetTask?.cancel()
+        position()
+        panel.orderFrontRegardless()
     }
 
     func hide() {
         cheatsheetTask?.cancel()
         isHolding = false
         panel.orderOut(nil)
+        state.pathKeys = []
+        state.showCheatsheet = false
     }
 
     private func reset() {
@@ -223,13 +226,9 @@ extension PanelController: HoldModeDelegate {
             }
         } else {
             state.pathKeys = []
+            state.showCheatsheet = false
         }
         isHolding = true
-    }
-
-    func holdShowPanel() {
-        guard isHolding, !isVisible else { return }
-        showPassive()
     }
 
     func holdCanHandle(_ press: KeyPress) -> Bool {
@@ -242,14 +241,23 @@ extension PanelController: HoldModeDelegate {
         return state.items.contains { $0.key == key } || key == "?"
     }
 
+    /// Like Tinycast: nothing is shown at the top level. Entering a group (or pressing ?) shows
+    /// the pill; running an action resets to the top so another key can follow while still holding.
     func holdKey(_ press: KeyPress) {
-        if !isVisible { showPassive() }
-        isHolding = true
         handleKey(keyCode: press.keyCode, characters: holdCharacters(press), modifiers: holdModifiers(press))
+        isHolding = true // The trigger is still down even if the key closed the panel.
+
+        if !state.pathKeys.isEmpty || state.showCheatsheet {
+            if !isVisible { showPill() }
+        } else if isVisible {
+            // Backspaced out to the top level.
+            hide()
+            isHolding = true
+        }
     }
 
-    /// Releasing the leader with the panel still open (in a group, or before typing anything)
-    /// hands the panel keyboard focus so the sequence can be finished without holding.
+    /// Releasing the leader inside a group hands the pill keyboard focus, so the sequence can be
+    /// finished without holding.
     func holdReleased(keysPressed: Int) {
         guard isHolding else { return }
         isHolding = false
