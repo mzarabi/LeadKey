@@ -29,7 +29,7 @@ nonisolated enum KeyEvent: Sendable {
 nonisolated struct ModifierHoldSession: Sendable {
     enum Effect: Equatable, Sendable {
         case none
-        /// Trigger went down on its own. The caller may show the panel after a short delay.
+        /// Trigger went down on its own: a new sequence starts.
         case armed
         /// A key to run in the panel.
         case key(KeyPress)

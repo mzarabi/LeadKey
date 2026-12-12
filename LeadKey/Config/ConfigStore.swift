@@ -48,6 +48,15 @@ final class ConfigStore {
         lastLoaded = .now
     }
 
+    /// Writes the tree to the YAML file. The file watcher reloads it afterwards, which is a no-op.
+    func save(_ newNodes: [Node]) throws {
+        let text = try ConfigWriter.yaml(for: newNodes)
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        nodes = newNodes
+        issues = []
+        loadError = nil
+    }
+
     func revealInFinder() {
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
