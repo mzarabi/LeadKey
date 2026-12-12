@@ -25,7 +25,13 @@ final class PanelController: NSObject, NSWindowDelegate {
         self.preferences = preferences
     }
 
-    var isVisible: Bool { panel.isVisible }
+    /// On screen and not on its way out. A panel that's fading out counts as hidden, so
+    /// showing it again just reverses the fade.
+    var isVisible: Bool { panel.isVisible && !isFadingOut }
+
+    private var isFadingOut = false
+    /// Bumped on every present and hide, so a pending order-out from an earlier hide is skipped.
+    private var presentation = 0
 
     /// Called when the leader key fires.
     func toggle() {
@@ -41,27 +47,66 @@ final class PanelController: NSObject, NSWindowDelegate {
         state.leaderSymbol = preferences.triggerMode == .shortcut
             ? "command" : preferences.modifierKey.symbolName
         reset()
-        position()
-        panel.makeKeyAndOrderFront(nil)
+        present(key: true)
     }
 
     /// Hold mode: show without taking keyboard focus (keys arrive through the event tap) and
     /// without resetting the path typed so far.
     private func showPassive() {
         state.leaderSymbol = preferences.modifierKey.symbolName
-        position()
-        panel.orderFrontRegardless()
+        present(key: false)
     }
 
+    /// Orders the window in, then springs the content in on the next turn so the insertion
+    /// is actually drawn. Showing again mid-fade-out reverses the fade in place.
+    private func present(key: Bool) {
+        presentation += 1
+        let wasFading = isFadingOut
+        isFadingOut = false
+        if !panel.isVisible || !wasFading { position() }
+        if key { panel.makeKeyAndOrderFront(nil) } else { panel.orderFrontRegardless() }
+        guard !state.isShown || wasFading else { return }
+
+        let current = presentation
+        let springIn = { [weak self] in
+            guard let self, self.presentation == current else { return }
+            withAnimation(.spring(duration: 0.22, bounce: 0.15)) { self.state.isShown = true }
+        }
+        if wasFading { springIn() } else { DispatchQueue.main.async(execute: springIn) }
+    }
+
+    /// Fades the content out, then orders the window out and clears what it showed. Clearing
+    /// afterwards keeps the content from reflowing while it fades.
     func hide() {
         cheatsheetTask?.cancel()
         isHolding = false
-        panel.orderOut(nil)
+        typed = []
+        guard panel.isVisible, !isFadingOut else {
+            if !panel.isVisible { clearContent() }
+            return
+        }
+        isFadingOut = true
+        presentation += 1
+        let current = presentation
+        withAnimation(.easeOut(duration: 0.12)) { state.isShown = false }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.13) { [weak self] in
+            guard let self, self.presentation == current else { return }
+            self.isFadingOut = false
+            self.panel.orderOut(nil)
+            self.clearContent()
+        }
+    }
+
+    private func clearContent() {
+        state.isShown = false
         state.pathKeys = []
         state.showCheatsheet = false
+        state.query = ""
     }
 
     private func reset() {
+        state.query = ""
+        typed = []
         state.pathKeys = []
         state.showCheatsheet = false
         scheduleCheatsheet()
@@ -108,6 +153,8 @@ final class PanelController: NSObject, NSWindowDelegate {
     // MARK: Keys
 
     private func handle(_ event: NSEvent) -> Bool {
+        // Keys typed during the fade-out belong to nothing.
+        guard !isFadingOut else { return true }
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
 
         if flags.contains(.command) {
@@ -199,8 +246,14 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     // MARK: Hold mode
 
+    private static let selectionKeys: Set<UInt16> = [125, 126, 48]
+
     /// True from the moment the hold-mode trigger goes down until the hold ends.
     private var isHolding = false
+    /// Keys typed during this hold. They run (or search) when the leader is released.
+    private var typed: [String] = []
+    /// Modifiers on the last typed key: ⌥ runs in the background, ⌃ runs a whole group.
+    private var lastModifiers: NSEvent.ModifierFlags = []
 
     /// Modifiers on a held key, minus the trigger itself (so holding ⌥ as the leader isn't "sticky").
     private func holdModifiers(_ press: KeyPress) -> NSEvent.ModifierFlags {
@@ -231,46 +284,152 @@ extension PanelController: HoldModeDelegate {
         } else {
             state.pathKeys = []
             state.showCheatsheet = false
+            state.query = ""
+            typed = []
         }
         isHolding = true
+        AppCatalog.shared.load()
         // Keep holding and the cheatsheet for the top level appears after the pause.
         scheduleCheatsheet()
     }
 
+    /// While holding, every printable key is ours: it's either part of a key sequence or a
+    /// search. Keys without text (arrows, F-keys, Return, Tab) pass through and end the hold.
     func holdCanHandle(_ press: KeyPress) -> Bool {
         guard isHolding else { return false }
-        if press.keyCode == 53 || press.keyCode == 51 { return isVisible }
-        guard let key = character(holdCharacters(press)) else {
-            return false
+        if press.keyCode == 53 || press.keyCode == 51 { return isVisible || !typed.isEmpty }
+        // ↓ ↑ Tab choose a search result; otherwise they pass through.
+        if Self.selectionKeys.contains(press.keyCode) { return state.isSearching && isVisible }
+        guard let key = character(holdCharacters(press)) else { return false }
+        return key.unicodeScalars.allSatisfy { scalar in
+            !scalar.properties.generalCategory.isControlOrPrivateUse
         }
-        return state.items.contains { $0.key == key } || key == "?"
     }
 
-    /// Nothing is shown at the top level until the pause. Entering a group (or pressing ?) shows
-    /// the pill; running an action resets to the top so another key can follow while still holding.
+    /// Collects the key; nothing runs until the leader is released. The pill shows the group
+    /// path, or the search and its results once the keys stop being a path.
     func holdKey(_ press: KeyPress) {
-        handleKey(keyCode: press.keyCode, characters: holdCharacters(press), modifiers: holdModifiers(press))
-        isHolding = true // The trigger is still down even if the key closed the panel.
+        switch press.keyCode {
+        case 125, 126, 48: // ↓ ↑ Tab
+            let back = press.keyCode == 126 || (press.keyCode == 48 && press.hasShift)
+            state.selectedIndex = PanelState.step(
+                state.selectedIndex, by: back ? -1 : 1, count: state.results.count
+            )
+            return
+        case 53: // Escape
+            hide()
+            return
+        case 51: // Delete
+            if typed.isEmpty {
+                hide()
+                isHolding = true
+                return
+            }
+            typed.removeLast()
+        default:
+            guard let key = character(holdCharacters(press)) else { return }
+            // ? opens the cheatsheet unless it's bound here or part of a search.
+            if key == "?", !state.isSearching, !state.items.contains(where: { $0.key == "?" }) {
+                withAnimation(.smooth(duration: 0.2)) { state.showCheatsheet.toggle() }
+                if state.showCheatsheet, !isVisible { showPassive() }
+                return
+            }
+            typed.append(key)
+            lastModifiers = holdModifiers(press)
+        }
+        showTyped()
+    }
+
+    private func showTyped() {
+        switch HoldResolution.resolve(typed, nodes: state.config.nodes) {
+        case .empty:
+            state.query = ""
+            state.pathKeys = []
+        case .group(let keys):
+            state.query = ""
+            withAnimation(.smooth(duration: 0.15)) { state.pathKeys = keys }
+        case .action(_, let path):
+            state.query = ""
+            state.pathKeys = Array(path.dropLast())
+        case .search(let query):
+            state.showCheatsheet = false
+            state.query = query
+            // A quick type-and-release needs no UI; the results appear if you keep holding.
+            if !isVisible { scheduleSearchPanel() }
+            return
+        }
 
         if !state.pathKeys.isEmpty || state.showCheatsheet {
             if !isVisible { showPassive() }
-        } else if isVisible {
-            // Backspaced out to the top level: hide the pill, wait for the pause again.
-            hide()
-            isHolding = true
+            if !state.isSearching { scheduleCheatsheet() }
+        } else {
+            // Back at the top level: hide the pill, wait for the pause again.
+            if isVisible {
+                hide()
+                isHolding = true
+            }
             scheduleCheatsheet()
         }
     }
 
-    /// Releasing the leader with something on screen hands it keyboard focus, so the sequence
-    /// can be finished without holding. With nothing on screen, the hold just ends.
+    /// Shows the search results after the cheatsheet pause, counted from the last key typed.
+    private func scheduleSearchPanel() {
+        cheatsheetTask?.cancel()
+        let delay = preferences.searchDelay
+        guard delay > 0 else { return showPassive() }
+        cheatsheetTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled, let self, self.isHolding, self.state.isSearching else { return }
+            withAnimation(.smooth(duration: 0.2)) { self.showPassive() }
+        }
+    }
+
+    /// Releasing the leader runs what was typed: the bound action, or the top search result.
+    /// Ending on a group hands the pill keyboard focus so the sequence can be finished.
     func holdReleased(keysPressed: Int) {
         guard isHolding else { return }
         isHolding = false
-        if isVisible {
-            panel.makeKeyAndOrderFront(nil)
-        } else {
-            cheatsheetTask?.cancel()
+        cheatsheetTask?.cancel()
+        let modifiers = lastModifiers
+
+        switch HoldResolution.resolve(typed, nodes: state.config.nodes) {
+        case .empty:
+            // Nothing typed: the cheatsheet was only a peek, so letting go closes it.
+            hide()
+
+        case .group(let keys):
+            if modifiers.contains(.control) {
+                state.pathKeys = Array(keys.dropLast())
+                press(keys[keys.count - 1], modifiers: modifiers)
+            } else {
+                typed = []
+                if !isVisible { showPassive() }
+                panel.makeKeyAndOrderFront(nil)
+            }
+
+        case .action(let node, _):
+            hide()
+            guard let action = node.action else { return }
+            if modifiers.contains(.option) {
+                ActionRunner.run(action, activate: false)
+            } else {
+                ActionRunner.run(action, sameApp: preferences.sameAppBehavior)
+            }
+
+        case .search:
+            guard let result = state.selectedResult, let action = result.action else {
+                guard isVisible else { return hide() }
+                withAnimation(.linear(duration: 0.3)) { state.rejectCount += 1 }
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(0.4))
+                    guard let self, !self.isHolding else { return }
+                    self.hide()
+                }
+                return
+            }
+            SearchHistory.shared.record(query: state.query, itemKey: result.itemKey)
+            hide()
+            ActionRunner.run(action, sameApp: preferences.sameAppBehavior)
         }
     }
 
@@ -278,6 +437,14 @@ extension PanelController: HoldModeDelegate {
         guard isHolding else { return }
         isHolding = false
         cheatsheetTask?.cancel()
+        typed = []
+        state.query = ""
         if isVisible, !panel.isKeyWindow { hide() }
+    }
+}
+
+private extension Unicode.GeneralCategory {
+    var isControlOrPrivateUse: Bool {
+        self == .control || self == .privateUse || self == .format || self == .unassigned
     }
 }

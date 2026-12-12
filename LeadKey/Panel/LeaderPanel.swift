@@ -22,7 +22,8 @@ final class LeaderPanel: NSPanel {
         hidesOnDeactivate = false
         isMovable = false
         isReleasedWhenClosed = false
-        animationBehavior = .utilityWindow
+        // PanelView animates its content in and out; a window fade on top would double it.
+        animationBehavior = .none
     }
 
     override var canBecomeKey: Bool { true }

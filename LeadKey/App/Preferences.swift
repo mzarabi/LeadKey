@@ -85,6 +85,8 @@ final class Preferences {
     var cheatsheetAfterPause: Bool { didSet { defaults.set(cheatsheetAfterPause, forKey: Keys.cheatsheetAfterPause) } }
     var cheatsheetDelay: Double { didSet { defaults.set(cheatsheetDelay, forKey: Keys.cheatsheetDelay) } }
     var reactivateBehavior: ReactivateBehavior { didSet { defaults.set(reactivateBehavior.rawValue, forKey: Keys.reactivate) } }
+    /// Hold-mode search: how long after the last key the results appear.
+    var searchDelay: Double { didSet { defaults.set(searchDelay, forKey: Keys.searchDelay) } }
     var sameAppBehavior: SameAppBehavior { didSet { defaults.set(sameAppBehavior.rawValue, forKey: Keys.sameApp) } }
     var panelPosition: PanelPosition { didSet { defaults.set(panelPosition.rawValue, forKey: Keys.panelPosition) } }
     var appVisibility: AppVisibility { didSet { defaults.set(appVisibility.rawValue, forKey: Keys.appVisibility) } }
@@ -108,6 +110,7 @@ final class Preferences {
         cheatsheetAfterPause = defaults.object(forKey: Keys.cheatsheetAfterPause) as? Bool ?? true
         cheatsheetDelay = defaults.object(forKey: Keys.cheatsheetDelay) as? Double ?? 0.8
         reactivateBehavior = defaults.string(forKey: Keys.reactivate).flatMap(ReactivateBehavior.init) ?? .hide
+        searchDelay = defaults.object(forKey: Keys.searchDelay) as? Double ?? 0.8
         sameAppBehavior = defaults.string(forKey: Keys.sameApp).flatMap(SameAppBehavior.init) ?? .cycleOrHide
         panelPosition = defaults.string(forKey: Keys.panelPosition).flatMap(PanelPosition.init) ?? .bottomRight
         // Before `appVisibility` there was only a menu bar toggle, and no Dock icon.
@@ -128,6 +131,7 @@ final class Preferences {
         static let cheatsheetDelay = "cheatsheetDelay"
         static let reactivate = "reactivateBehavior"
         static let sameApp = "sameAppBehavior"
+        static let searchDelay = "searchDelay"
         static let panelPosition = "panelPosition"
         static let appVisibility = "appVisibility"
         static let legacyShowMenuBarIcon = "showMenuBarIcon"

@@ -16,6 +16,47 @@ final class PanelState {
     var rejectCount = 0
     /// Symbol for the leader key, shown at the start of the breadcrumbs.
     var leaderSymbol = "command"
+    /// Hold-type-release search: what's been typed once it stopped being a path in the tree.
+    var query = "" {
+        didSet { if query != oldValue { selectedIndex = 0 } }
+    }
+    /// The highlighted search result, moved with ↑↓ or Tab. It runs on release.
+    var selectedIndex = 0
+
+    var isSearching: Bool { !query.isEmpty }
+
+    /// Drives the content's appear/disappear transition. The window is ordered in before this
+    /// turns on and ordered out after it turns off, so both directions are visible.
+    var isShown = false
+
+    enum Mode: Hashable { case pill, cheatsheet, search }
+
+    /// Which view the panel shows; switching animates.
+    var mode: Mode {
+        isSearching ? .search : showCheatsheet ? .cheatsheet : .pill
+    }
+
+    var selectedResult: SearchResult? {
+        let results = results
+        return results.indices.contains(selectedIndex) ? results[selectedIndex] : results.first
+    }
+
+    /// Moves a selection by `delta`, wrapping around both ends.
+    nonisolated static func step(_ index: Int, by delta: Int, count: Int) -> Int {
+        guard count > 0 else { return 0 }
+        return ((index + delta) % count + count) % count
+    }
+
+    /// Best matches for `query`; the first one runs when the leader is released.
+    var results: [SearchResult] {
+        guard isSearching else { return [] }
+        return SearchIndex.results(
+            for: query,
+            nodes: config.nodes,
+            apps: AppCatalog.shared.apps,
+            boosts: SearchHistory.shared.boosts(for: query)
+        )
+    }
 
     init(config: ConfigStore) {
         self.config = config

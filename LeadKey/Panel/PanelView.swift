@@ -2,25 +2,104 @@ import SwiftUI
 
 struct PanelView: View {
     let state: PanelState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Group {
-            if state.showCheatsheet { cheatsheet } else { pill }
+        ZStack(alignment: state.alignment) {
+            if state.isShown {
+                Group {
+                    switch state.mode {
+                    case .search: search
+                    case .cheatsheet: cheatsheet
+                    case .pill: pill
+                    }
+                }
+                .animation(.smooth(duration: 0.18), value: state.mode)
+                .modifier(Shake(progress: CGFloat(state.rejectCount)))
+                .transition(appearance)
+            }
         }
-        .modifier(Shake(progress: CGFloat(state.rejectCount)))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: state.alignment)
         .padding(.vertical, 12)
+    }
+
+    /// Panel in and out: springs in from its corner, sliding a little away from the screen edge,
+    /// and fades out quickly. Only fades with Reduce Motion.
+    private var appearance: AnyTransition {
+        guard !reduceMotion else { return .opacity }
+        let anchor = state.alignment.unitPoint
+        let slide: CGFloat = state.alignment.vertical == .top ? -8 : 8
+        return .asymmetric(
+            insertion: .opacity
+                .combined(with: .scale(scale: 0.94, anchor: anchor))
+                .combined(with: .offset(y: slide)),
+            removal: .opacity.combined(with: .scale(scale: 0.97, anchor: anchor))
+        )
+    }
+
+    /// Switching between the pill, cheatsheet and search.
+    private var swap: AnyTransition {
+        reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: state.alignment.unitPoint))
     }
 
     /// Where you are: the leader symbol and the groups entered so far.
     private var pill: some View {
         Breadcrumbs(symbol: state.leaderSymbol, path: state.path)
-            .padding(.leading, 6)
-            .padding(.trailing, 14)
-            .padding(.vertical, 6)
+            .padding(.leading, 9)
+            .padding(.trailing, 18)
+            .padding(.vertical, 9)
             .glassEffect(.regular, in: .capsule)
             .shadow(color: .black.opacity(0.15), radius: 16, y: 6)
             .padding(24)
+            .transition(swap)
+    }
+
+    /// Hold-type-release search: the query and the best matches. The first runs on release.
+    private var search: some View {
+        let results = state.results
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Image(systemName: state.leaderSymbol)
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(width: 26, height: 24)
+                    .background(.tint.opacity(0.2), in: .rect(cornerRadius: 6))
+                    .foregroundStyle(.tint)
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                Text(state.query)
+                    .fontWeight(.medium)
+                    .lineLimit(1)
+            }
+            .font(.system(size: 14))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            Divider().padding(.horizontal, 8)
+            if results.isEmpty {
+                Text("No matches")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+            } else {
+                VStack(spacing: 2) {
+                    ForEach(Array(results.enumerated()), id: \.element.id) { index, result in
+                        ResultRow(result: result, isSelected: index == state.selectedIndex)
+                    }
+                }
+                .padding(8)
+                if results.count > 1 {
+                    Text("↑↓ to choose · release to open")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 8)
+                }
+            }
+        }
+        .frame(width: 360, alignment: .leading)
+        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .shadow(color: .black.opacity(0.15), radius: 20, y: 8)
+        .padding(24)
+        .transition(swap)
     }
 
     /// Everything you can press at the current level.
@@ -37,7 +116,7 @@ struct PanelView: View {
         .glassEffect(.regular, in: .rect(cornerRadius: 20))
         .shadow(color: .black.opacity(0.15), radius: 20, y: 8)
         .padding(24)
-        .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: state.alignment.unitPoint)))
+        .transition(swap)
     }
 }
 
@@ -117,6 +196,36 @@ private struct ItemRow: View {
         .padding(.horizontal, 6)
         .padding(.vertical, 5)
         .contentShape(.rect)
+    }
+}
+
+private struct ResultRow: View {
+    let result: SearchResult
+    let isSelected: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            NodeIcon(node: result.node)
+                .frame(width: 22, height: 22)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(result.title)
+                    .lineLimit(1)
+                Text(result.subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            if isSelected {
+                Image(systemName: "return")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .font(.system(size: 13))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(isSelected ? AnyShapeStyle(.tint.opacity(0.15)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 8))
     }
 }
 
