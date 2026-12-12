@@ -21,7 +21,7 @@ Features:
 
 ## Config
 
-Edit keys in Settings › Keys, or by hand in `~/.config/leadkey/config.yaml`. Saving from Settings rewrites the file, so comments in it are not kept. The location can be changed in Settings › Config. A starter file is created on first launch.
+Edit keys in Settings › Keys, or by hand in `~/.config/leadkey/config.yaml`. Saving from Settings rewrites the file without comments; if it had any, the previous version is first saved next to it as `config.yaml.bak`. The location can be changed in Settings › Config. A starter file is created on first launch.
 
 ```yaml
 - key: t
@@ -46,7 +46,7 @@ Edit keys in Settings › Keys, or by hand in `~/.config/leadkey/config.yaml`. S
     - { key: d, folder: ~/Downloads }
 
 - key: l
-  command: pmset displaysleepnow     # runs in your login shell
+  command: pmset displaysleepnow     # runs in your shell, with your login environment
   label: Lock screen
 ```
 

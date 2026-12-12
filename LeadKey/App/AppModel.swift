@@ -20,6 +20,7 @@ final class AppModel {
     func start() {
         // Load the config before the trigger can fire, so the first panel is never empty.
         config.start()
+        ShellEnvironment.shared.refresh()
 
         panel.onOpenSettings = { [weak self] in self?.showSettings() }
         trigger.onTrigger = { [weak self] in self?.panel.toggle() }
@@ -37,6 +38,12 @@ final class AppModel {
         config.setURL(preferences.configURL)
     }
 
+    /// A manual reload: the config, and the shell environment in case a profile changed.
+    func reload() {
+        config.reload()
+        ShellEnvironment.shared.refresh()
+    }
+
     func handle(_ url: URL) {
         guard let command = URLCommand(url: url) else { return }
         switch command {
@@ -45,7 +52,7 @@ final class AppModel {
         case .hide:
             panel.hide()
         case .reload:
-            config.reload()
+            reload()
         case .settings:
             showSettings()
         case .navigate(let keys, let execute):
