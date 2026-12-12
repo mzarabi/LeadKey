@@ -10,8 +10,6 @@ final class PanelState {
     /// while the panel is open never leaves stale data on screen.
     var pathKeys: [String] = []
     var showCheatsheet = false
-    /// Hold mode shows only a small pill naming the current group, like Tinycast.
-    var isPill = false
     /// Where content sits inside the (larger, transparent) panel window.
     var alignment: Alignment = .top
     /// Bumped on an unknown key to trigger a shake.

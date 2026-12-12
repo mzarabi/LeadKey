@@ -6,8 +6,8 @@ nonisolated enum PanelScreen: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
 }
 
-/// Where the hold-mode pill sits on screen.
-nonisolated enum PillPosition: String, CaseIterable, Identifiable, Sendable {
+/// Where the pill and cheatsheet sit on screen.
+nonisolated enum PanelPosition: String, CaseIterable, Identifiable, Sendable {
     case topLeft, topCenter, topRight, bottomLeft, bottomCenter, bottomRight
     var id: String { rawValue }
 
@@ -27,11 +27,6 @@ nonisolated enum PillPosition: String, CaseIterable, Identifiable, Sendable {
     var isRight: Bool { self == .topRight || self == .bottomRight }
 }
 
-nonisolated enum CheatsheetMode: String, CaseIterable, Identifiable, Sendable {
-    case afterDelay, always, onRequest
-    var id: String { rawValue }
-}
-
 nonisolated enum ReactivateBehavior: String, CaseIterable, Identifiable, Sendable {
     case hide, reset
     var id: String { rawValue }
@@ -46,10 +41,10 @@ final class Preferences {
     var modifierKey: ModifierKey { didSet { defaults.set(modifierKey.rawValue, forKey: Keys.modifierKey) } }
     var doubleTap: Bool { didSet { defaults.set(doubleTap, forKey: Keys.doubleTap) } }
     var panelScreen: PanelScreen { didSet { defaults.set(panelScreen.rawValue, forKey: Keys.panelScreen) } }
-    var cheatsheetMode: CheatsheetMode { didSet { defaults.set(cheatsheetMode.rawValue, forKey: Keys.cheatsheetMode) } }
+    var cheatsheetAfterPause: Bool { didSet { defaults.set(cheatsheetAfterPause, forKey: Keys.cheatsheetAfterPause) } }
     var cheatsheetDelay: Double { didSet { defaults.set(cheatsheetDelay, forKey: Keys.cheatsheetDelay) } }
     var reactivateBehavior: ReactivateBehavior { didSet { defaults.set(reactivateBehavior.rawValue, forKey: Keys.reactivate) } }
-    var pillPosition: PillPosition { didSet { defaults.set(pillPosition.rawValue, forKey: Keys.pillPosition) } }
+    var panelPosition: PanelPosition { didSet { defaults.set(panelPosition.rawValue, forKey: Keys.panelPosition) } }
     var forceUSLayout: Bool { didSet { defaults.set(forceUSLayout, forKey: Keys.forceUSLayout) } }
     var showMenuBarIcon: Bool { didSet { defaults.set(showMenuBarIcon, forKey: Keys.showMenuBarIcon) } }
     var configPath: String { didSet { defaults.set(configPath, forKey: Keys.configPath) } }
@@ -62,10 +57,10 @@ final class Preferences {
         modifierKey = defaults.string(forKey: Keys.modifierKey).flatMap(ModifierKey.init) ?? .rightCommand
         doubleTap = defaults.bool(forKey: Keys.doubleTap)
         panelScreen = defaults.string(forKey: Keys.panelScreen).flatMap(PanelScreen.init) ?? .mouse
-        cheatsheetMode = defaults.string(forKey: Keys.cheatsheetMode).flatMap(CheatsheetMode.init) ?? .afterDelay
+        cheatsheetAfterPause = defaults.object(forKey: Keys.cheatsheetAfterPause) as? Bool ?? true
         cheatsheetDelay = defaults.object(forKey: Keys.cheatsheetDelay) as? Double ?? 0.8
         reactivateBehavior = defaults.string(forKey: Keys.reactivate).flatMap(ReactivateBehavior.init) ?? .hide
-        pillPosition = defaults.string(forKey: Keys.pillPosition).flatMap(PillPosition.init) ?? .bottomRight
+        panelPosition = defaults.string(forKey: Keys.panelPosition).flatMap(PanelPosition.init) ?? .bottomRight
         forceUSLayout = defaults.bool(forKey: Keys.forceUSLayout)
         showMenuBarIcon = defaults.object(forKey: Keys.showMenuBarIcon) as? Bool ?? true
         configPath = defaults.string(forKey: Keys.configPath) ?? Self.defaultConfigPath
@@ -78,10 +73,10 @@ final class Preferences {
         static let modifierKey = "modifierKey"
         static let doubleTap = "doubleTap"
         static let panelScreen = "panelScreen"
-        static let cheatsheetMode = "cheatsheetMode"
+        static let cheatsheetAfterPause = "cheatsheetAfterPause"
         static let cheatsheetDelay = "cheatsheetDelay"
         static let reactivate = "reactivateBehavior"
-        static let pillPosition = "pillPosition"
+        static let panelPosition = "panelPosition"
         static let forceUSLayout = "forceUSLayout"
         static let showMenuBarIcon = "showMenuBarIcon"
         static let configPath = "configPath"

@@ -22,17 +22,19 @@ struct GeneralSettingsView: View {
                 }
             }
 
-            Section("Panel") {
-                Picker("Show on", selection: $preferences.panelScreen) {
+            Section("Where") {
+                Picker("Position", selection: $preferences.panelPosition) {
+                    ForEach(PanelPosition.allCases) { Text($0.title).tag($0) }
+                }
+                Picker("Screen", selection: $preferences.panelScreen) {
                     Text("Screen with the pointer").tag(PanelScreen.mouse)
                     Text("Primary screen").tag(PanelScreen.primary)
                 }
-                Picker("Show all keys", selection: $preferences.cheatsheetMode) {
-                    Text("After a pause").tag(CheatsheetMode.afterDelay)
-                    Text("Always").tag(CheatsheetMode.always)
-                    Text("Only when pressing ?").tag(CheatsheetMode.onRequest)
-                }
-                if preferences.cheatsheetMode == .afterDelay {
+            }
+
+            Section {
+                Toggle("Show cheatsheet after a pause", isOn: $preferences.cheatsheetAfterPause)
+                if preferences.cheatsheetAfterPause {
                     LabeledContent("Pause") {
                         HStack {
                             Slider(value: $preferences.cheatsheetDelay, in: 0.2...3, step: 0.1)
@@ -43,10 +45,15 @@ struct GeneralSettingsView: View {
                         }
                     }
                 }
-                Picker("Leader key while open", selection: $preferences.reactivateBehavior) {
-                    Text("Closes the panel").tag(ReactivateBehavior.hide)
+                Picker("Leader key again", selection: $preferences.reactivateBehavior) {
+                    Text("Closes LeadKey").tag(ReactivateBehavior.hide)
                     Text("Goes back to the top").tag(ReactivateBehavior.reset)
                 }
+            } header: {
+                Text("Cheatsheet")
+            } footer: {
+                Text("Wait after the leader key, or inside a group, and the cheatsheet shows what you can press there. Press ? any time to show or hide it.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
 
             Section {
@@ -56,16 +63,16 @@ struct GeneralSettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
-            Section("In the panel") {
-                LabeledContent("⌥ + key", value: "Run, keep the panel open")
+            Section("While LeadKey is open") {
+                LabeledContent("⌥ + key", value: "Run, keep LeadKey open")
                 LabeledContent("⌃ + group key", value: "Run everything in the group")
                 LabeledContent("⌫", value: "Go back")
-                LabeledContent("?", value: "Show all keys")
+                LabeledContent("?", value: "Show or hide the cheatsheet")
                 LabeledContent("⌘ ,", value: "Settings")
             }
         }
         .formStyle(.grouped)
-        .frame(width: 500, height: 600)
+        .frame(width: 500, height: 680)
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {

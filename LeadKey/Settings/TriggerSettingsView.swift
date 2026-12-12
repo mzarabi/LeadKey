@@ -29,10 +29,6 @@ struct TriggerSettingsView: View {
                     }
                     if preferences.triggerMode == .modifierTap {
                         Toggle("Require a double tap", isOn: $preferences.doubleTap)
-                    } else {
-                        Picker("Pill position", selection: $preferences.pillPosition) {
-                            ForEach(PillPosition.allCases) { Text($0.title).tag($0) }
-                        }
                     }
                 } footer: {
                     Text(modifierFootnote)
@@ -56,9 +52,9 @@ struct TriggerSettingsView: View {
 
     private var modeDescription: String {
         switch preferences.triggerMode {
-        case .modifierTap: "Tap the modifier on its own, then type the keys in the panel."
+        case .modifierTap: "Tap the modifier on its own, then type the keys."
         case .modifierHold: "Hold the modifier and type the keys while holding it. Inside a group, a small pill shows where you are, and you can let go and keep typing."
-        case .shortcut: "Press a key combination, then type the keys in the panel."
+        case .shortcut: "Press a key combination, then type the keys."
         }
     }
 
