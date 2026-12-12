@@ -69,13 +69,19 @@ nonisolated func expandTilde(_ path: String) -> String {
     (path as NSString).expandingTildeInPath
 }
 
-/// Runs shell commands through the user's login shell so `PATH` from their shell profile applies.
+/// Runs shell commands in the user's shell with their login environment, so `PATH` from their
+/// shell profile applies. The environment comes from `ShellEnvironment` when it's ready, which
+/// skips loading the profile each time; otherwise a login shell is started.
 nonisolated enum CommandRunner {
     static func run(_ command: String) {
         let process = Process()
-        let shell = ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
-        process.executableURL = URL(filePath: shell)
-        process.arguments = ["-l", "-c", command]
+        process.executableURL = URL(filePath: ShellEnvironment.shell)
+        if let environment = ShellEnvironment.shared.environment {
+            process.arguments = ["-c", command]
+            process.environment = environment
+        } else {
+            process.arguments = ["-l", "-c", command]
+        }
         process.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = FileHandle.nullDevice

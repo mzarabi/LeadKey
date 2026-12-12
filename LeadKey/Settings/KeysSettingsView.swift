@@ -26,6 +26,9 @@ struct KeysSettingsView: View {
                     systemImage: "exclamationmark.triangle.fill", tint: .yellow
                 )
             }
+            if config.commentsBackedUp {
+                backupBanner
+            }
 
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 1) {
@@ -168,6 +171,26 @@ struct KeysSettingsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
         .background(tint.opacity(0.1), in: .rect(cornerRadius: 8))
+        .padding(.bottom, 10)
+    }
+
+    private var backupBanner: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "doc.badge.clock").foregroundStyle(.blue)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Comments in \(config.url.lastPathComponent) were removed").fontWeight(.medium)
+                Text("Saving from here can't keep them. The previous version is saved as \(config.backupURL.lastPathComponent).")
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(3)
+            }
+            Spacer(minLength: 8)
+            Button("Reveal") { config.revealBackupInFinder() }
+                .controlSize(.small)
+            Button("Dismiss", systemImage: "xmark") { config.commentsBackedUp = false }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+        }
+        .padding(10)
+        .background(Color.blue.opacity(0.1), in: .rect(cornerRadius: 8))
         .padding(.bottom, 10)
     }
 }

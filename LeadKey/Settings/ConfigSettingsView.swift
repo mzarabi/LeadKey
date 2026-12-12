@@ -64,7 +64,7 @@ struct ConfigSettingsView: View {
                 HStack {
                     Text("Status")
                     Spacer()
-                    Button("Reload", systemImage: "arrow.clockwise") { config.reload() }
+                    Button("Reload", systemImage: "arrow.clockwise") { model.reload() }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.borderless)
                         .help("Reload config")

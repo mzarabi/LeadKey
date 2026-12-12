@@ -31,6 +31,7 @@ final class ConfigStore {
     func setURL(_ newURL: URL) {
         guard newURL != url else { return }
         url = newURL
+        commentsBackedUp = false
         start()
     }
 
@@ -48,9 +49,22 @@ final class ConfigStore {
         lastLoaded = .now
     }
 
+    /// Set when a save copied a commented file to `backupURL`, until dismissed.
+    var commentsBackedUp = false
+
+    /// Where the file is copied before a save would drop its comments: `config.yaml.bak`.
+    var backupURL: URL { url.appendingPathExtension("bak") }
+
     /// Writes the tree to the YAML file. The file watcher reloads it afterwards, which is a no-op.
+    /// The writer can't keep comments, so if the file has any it's first copied to `backupURL`.
+    /// After the save the file has none, so later saves leave that backup alone.
     func save(_ newNodes: [Node]) throws {
         let text = try ConfigWriter.yaml(for: newNodes)
+        if let current = try? String(contentsOf: url, encoding: .utf8),
+           ConfigWriter.hasUserComments(current) {
+            try current.write(to: backupURL, atomically: true, encoding: .utf8)
+            commentsBackedUp = true
+        }
         try text.write(to: url, atomically: true, encoding: .utf8)
         nodes = newNodes
         issues = []
@@ -59,6 +73,10 @@ final class ConfigStore {
 
     func revealInFinder() {
         NSWorkspace.shared.activateFileViewerSelecting([url])
+    }
+
+    func revealBackupInFinder() {
+        NSWorkspace.shared.activateFileViewerSelecting([backupURL])
     }
 
     func openInEditor() {

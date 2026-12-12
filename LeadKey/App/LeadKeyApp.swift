@@ -48,7 +48,7 @@ private struct MenuContent: View {
 
         Divider()
 
-        Button("Reload Config") { model.config.reload() }
+        Button("Reload Config") { model.reload() }
             .keyboardShortcut("r")
         Button("Open Config in Editor") { model.config.openInEditor() }
         Button("Reveal Config in Finder") { model.config.revealInFinder() }
