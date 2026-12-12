@@ -40,6 +40,17 @@ nonisolated enum ModifierKey: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Device-independent `CGEventFlags` bit for this kind of modifier (either side).
+    var independentFlag: UInt64 {
+        switch self {
+        case .rightCommand, .leftCommand: 0x0010_0000
+        case .rightOption, .leftOption: 0x0008_0000
+        case .rightControl, .leftControl: 0x0004_0000
+        case .rightShift, .leftShift: 0x0002_0000
+        case .function: 0x0080_0000
+        }
+    }
+
     static let allDeviceFlags: UInt64 = allCases.reduce(0) { $0 | $1.deviceFlag }
 
     var displayName: String {

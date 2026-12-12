@@ -23,6 +23,7 @@ final class AppModel {
 
         panel.onOpenSettings = { [weak self] in self?.showSettings() }
         trigger.onTrigger = { [weak self] in self?.panel.toggle() }
+        trigger.holdDelegate = panel
         applyTriggerPreferences()
         observeTriggerPreferences()
     }

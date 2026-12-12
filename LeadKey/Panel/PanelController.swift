@@ -37,15 +37,26 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     func show() {
-        state.leaderSymbol = preferences.triggerMode == .modifierTap
-            ? preferences.modifierKey.symbolName : "command"
+        prepareToShow()
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    /// Shows the panel without taking keyboard focus (hold mode: keys arrive through the event tap).
+    private func showPassive() {
+        prepareToShow()
+        panel.orderFrontRegardless()
+    }
+
+    private func prepareToShow() {
+        state.leaderSymbol = preferences.triggerMode == .shortcut
+            ? "command" : preferences.modifierKey.symbolName
         reset()
         position()
-        panel.makeKeyAndOrderFront(nil)
     }
 
     func hide() {
         cheatsheetTask?.cancel()
+        isHolding = false
         panel.orderOut(nil)
     }
 
@@ -109,23 +120,42 @@ final class PanelController: NSObject, NSWindowDelegate {
             return true
         }
 
-        guard let key = character(for: event, shift: flags.contains(.shift)) else { return false }
+        return handleKey(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers, modifiers: flags)
+    }
+
+    /// Keys shared by the focused panel and hold mode: Esc, ⌫, ? and item keys.
+    @discardableResult
+    private func handleKey(keyCode: UInt16, characters: String?, modifiers: NSEvent.ModifierFlags) -> Bool {
+        switch keyCode {
+        case 53: // Escape
+            hide()
+            return true
+        case 51: // Delete
+            if state.pathKeys.isEmpty { hide() } else { state.pathKeys.removeLast() }
+            return true
+        default:
+            break
+        }
+
+        guard let key = character(keyCode: keyCode, characters: characters, shift: modifiers.contains(.shift)) else {
+            return false
+        }
 
         if key == "?", !state.items.contains(where: { $0.key == "?" }) {
             withAnimation(.smooth(duration: 0.2)) { state.showCheatsheet.toggle() }
             return true
         }
 
-        press(key, modifiers: flags)
+        press(key, modifiers: modifiers)
         return true
     }
 
-    private func character(for event: NSEvent, shift: Bool) -> String? {
-        if preferences.forceUSLayout, let char = USKeyLayout.character(for: event.keyCode, shift: shift) {
+    private func character(keyCode: UInt16, characters: String?, shift: Bool) -> String? {
+        if preferences.forceUSLayout, let char = USKeyLayout.character(for: keyCode, shift: shift) {
             return char
         }
-        guard let chars = event.charactersIgnoringModifiers, chars.count == 1 else { return nil }
-        return chars
+        guard let characters, characters.count == 1 else { return nil }
+        return characters
     }
 
     /// Handles one key in the current group.
@@ -160,9 +190,75 @@ final class PanelController: NSObject, NSWindowDelegate {
         return true
     }
 
+    // MARK: Hold mode
+
+    /// True from the moment the hold-mode trigger goes down until the hold ends.
+    private var isHolding = false
+
+    /// Modifiers on a held key, minus the trigger itself (so holding ⌥ as the leader isn't "sticky").
+    private func holdModifiers(_ press: KeyPress) -> NSEvent.ModifierFlags {
+        let trigger = preferences.modifierKey.independentFlag
+        return NSEvent.ModifierFlags(rawValue: UInt(press.flags & ~trigger))
+            .intersection(.deviceIndependentFlagsMask)
+    }
+
+    private func holdCharacters(_ press: KeyPress) -> String? {
+        // With Shift as the leader every key would arrive uppercase.
+        preferences.modifierKey.independentFlag == 0x0002_0000 ? press.characters?.lowercased() : press.characters
+    }
+
     // MARK: NSWindowDelegate
 
     func windowDidResignKey(_ notification: Notification) {
         hide()
+    }
+}
+
+extension PanelController: HoldModeDelegate {
+    func holdArmed() {
+        if isVisible {
+            switch preferences.reactivateBehavior {
+            case .hide: hide()
+            case .reset: reset()
+            }
+        } else {
+            state.pathKeys = []
+        }
+        isHolding = true
+    }
+
+    func holdShowPanel() {
+        guard isHolding, !isVisible else { return }
+        showPassive()
+    }
+
+    func holdCanHandle(_ press: KeyPress) -> Bool {
+        guard isHolding else { return false }
+        if press.keyCode == 53 || press.keyCode == 51 { return isVisible }
+        let shift = holdModifiers(press).contains(.shift)
+        guard let key = character(keyCode: press.keyCode, characters: holdCharacters(press), shift: shift) else {
+            return false
+        }
+        return state.items.contains { $0.key == key } || key == "?"
+    }
+
+    func holdKey(_ press: KeyPress) {
+        if !isVisible { showPassive() }
+        isHolding = true
+        handleKey(keyCode: press.keyCode, characters: holdCharacters(press), modifiers: holdModifiers(press))
+    }
+
+    /// Releasing the leader with the panel still open (in a group, or before typing anything)
+    /// hands the panel keyboard focus so the sequence can be finished without holding.
+    func holdReleased(keysPressed: Int) {
+        guard isHolding else { return }
+        isHolding = false
+        if isVisible { panel.makeKeyAndOrderFront(nil) }
+    }
+
+    func holdCancelled() {
+        guard isHolding else { return }
+        isHolding = false
+        if isVisible, !panel.isKeyWindow { hide() }
     }
 }

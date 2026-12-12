@@ -1,30 +1,39 @@
 import AppKit
+import Carbon.HIToolbox
 import CoreGraphics
 
-/// A listen-only `CGEventTap` for modifier, key-down and mouse-down events.
+/// A session-level `CGEventTap` for modifier, key and mouse-down events.
 ///
-/// Listen-only taps need **Input Monitoring** permission (not Accessibility) and can't change or
-/// swallow events, so the leader modifier keeps working normally in other apps.
+/// - `.listenOnly` (tap mode) can only watch. It needs **Input Monitoring**.
+/// - `.active` (hold mode) can swallow events by returning `true` from `onEvent`. It needs
+///   **Accessibility**.
 final class EventTapMonitor {
-    var onEvent: ((ModifierTapDetector.Event) -> Void)?
+    enum Mode { case listenOnly, active }
+
+    /// Return `true` to swallow the event (only honored in `.active` mode).
+    var onEvent: ((KeyEvent) -> Bool)?
 
     private var tap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
+    private(set) var mode: Mode = .listenOnly
 
     var isRunning: Bool { tap != nil }
 
-    /// Returns `false` if the tap couldn't be created, which almost always means no permission yet.
+    /// Returns `false` if the tap couldn't be created.
     @discardableResult
-    func start() -> Bool {
-        if isRunning { return true }
+    func start(mode: Mode) -> Bool {
+        if isRunning, self.mode == mode { return true }
+        stop()
+        self.mode = mode
 
-        let types: [CGEventType] = [.flagsChanged, .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown]
+        var types: [CGEventType] = [.flagsChanged, .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown]
+        if mode == .active { types.append(.keyUp) }
         let mask = types.reduce(CGEventMask(0)) { $0 | (1 << $1.rawValue) }
 
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
-            options: .listenOnly,
+            options: mode == .active ? .defaultTap : .listenOnly,
             eventsOfInterest: mask,
             callback: eventTapCallback,
             userInfo: Unmanaged.passUnretained(self).toOpaque()
@@ -56,13 +65,16 @@ final class EventTapMonitor {
         stop()
     }
 
-    fileprivate func handle(_ event: TapEvent) {
+    /// Returns `true` to swallow the event.
+    fileprivate func handle(_ event: TapEvent) -> Bool {
         switch event {
         case .disabled:
             // The system turns off taps it thinks are slow. Turn it back on.
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            return false
         case .input(let input):
-            onEvent?(input)
+            let consume = onEvent?(input) ?? false
+            return mode == .active && consume
         }
     }
 }
@@ -70,18 +82,30 @@ final class EventTapMonitor {
 /// Plain-value copy of what we need from a `CGEvent`, so nothing non-Sendable crosses actors.
 private enum TapEvent: Sendable {
     case disabled
-    case input(ModifierTapDetector.Event)
+    case input(KeyEvent)
 
     nonisolated init?(type: CGEventType, event: CGEvent) {
         let now = ProcessInfo.processInfo.systemUptime
+        let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             self = .disabled
         case .flagsChanged:
-            let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
             self = .input(.flagsChanged(keyCode: keyCode, flags: event.flags.rawValue, time: now))
         case .keyDown:
-            self = .input(.keyDown(time: now))
+            let press = KeyPress(
+                keyCode: keyCode,
+                flags: event.flags.rawValue,
+                characters: NSEvent(cgEvent: event)?.charactersIgnoringModifiers
+            )
+            self = .input(.keyDown(
+                press,
+                isRepeat: event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
+                secureInput: IsSecureEventInputEnabled(),
+                time: now
+            ))
+        case .keyUp:
+            self = .input(.keyUp(keyCode: keyCode))
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             self = .input(.mouseDown(time: now))
         default:
@@ -96,12 +120,13 @@ nonisolated private func eventTapCallback(
     event: CGEvent,
     refcon: UnsafeMutableRawPointer?
 ) -> Unmanaged<CGEvent>? {
-    if let refcon, let tapEvent = TapEvent(type: type, event: event) {
-        let monitor = Unmanaged<EventTapMonitor>.fromOpaque(refcon).takeUnretainedValue()
-        // The tap's run loop source is on the main run loop.
-        MainActor.assumeIsolated {
-            monitor.handle(tapEvent)
-        }
+    guard let refcon, let tapEvent = TapEvent(type: type, event: event) else {
+        return Unmanaged.passUnretained(event)
     }
-    return Unmanaged.passUnretained(event)
+    let monitor = Unmanaged<EventTapMonitor>.fromOpaque(refcon).takeUnretainedValue()
+    // The tap's run loop source is on the main run loop.
+    let consume = MainActor.assumeIsolated {
+        monitor.handle(tapEvent)
+    }
+    return consume ? nil : Unmanaged.passUnretained(event)
 }
