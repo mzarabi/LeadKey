@@ -59,6 +59,20 @@ nonisolated enum ReactivateBehavior: String, CaseIterable, Identifiable, Sendabl
     var id: String { rawValue }
 }
 
+/// What an app key does when that app is already in front.
+nonisolated enum SameAppBehavior: String, CaseIterable, Identifiable, Sendable {
+    case hide, cycleWindows, cycleOrHide
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .hide: "Hide the app"
+        case .cycleWindows: "Cycle its windows"
+        case .cycleOrHide: "Cycle windows, hide if only one"
+        }
+    }
+}
+
 /// User settings, persisted to `UserDefaults`.
 @Observable
 final class Preferences {
@@ -71,6 +85,7 @@ final class Preferences {
     var cheatsheetAfterPause: Bool { didSet { defaults.set(cheatsheetAfterPause, forKey: Keys.cheatsheetAfterPause) } }
     var cheatsheetDelay: Double { didSet { defaults.set(cheatsheetDelay, forKey: Keys.cheatsheetDelay) } }
     var reactivateBehavior: ReactivateBehavior { didSet { defaults.set(reactivateBehavior.rawValue, forKey: Keys.reactivate) } }
+    var sameAppBehavior: SameAppBehavior { didSet { defaults.set(sameAppBehavior.rawValue, forKey: Keys.sameApp) } }
     var panelPosition: PanelPosition { didSet { defaults.set(panelPosition.rawValue, forKey: Keys.panelPosition) } }
     var appVisibility: AppVisibility { didSet { defaults.set(appVisibility.rawValue, forKey: Keys.appVisibility) } }
     var configPath: String { didSet { defaults.set(configPath, forKey: Keys.configPath) } }
@@ -93,6 +108,7 @@ final class Preferences {
         cheatsheetAfterPause = defaults.object(forKey: Keys.cheatsheetAfterPause) as? Bool ?? true
         cheatsheetDelay = defaults.object(forKey: Keys.cheatsheetDelay) as? Double ?? 0.8
         reactivateBehavior = defaults.string(forKey: Keys.reactivate).flatMap(ReactivateBehavior.init) ?? .hide
+        sameAppBehavior = defaults.string(forKey: Keys.sameApp).flatMap(SameAppBehavior.init) ?? .cycleOrHide
         panelPosition = defaults.string(forKey: Keys.panelPosition).flatMap(PanelPosition.init) ?? .bottomRight
         // Before `appVisibility` there was only a menu bar toggle, and no Dock icon.
         let legacyMenuBar = defaults.object(forKey: Keys.legacyShowMenuBarIcon) as? Bool ?? true
@@ -111,6 +127,7 @@ final class Preferences {
         static let cheatsheetAfterPause = "cheatsheetAfterPause"
         static let cheatsheetDelay = "cheatsheetDelay"
         static let reactivate = "reactivateBehavior"
+        static let sameApp = "sameAppBehavior"
         static let panelPosition = "panelPosition"
         static let appVisibility = "appVisibility"
         static let legacyShowMenuBarIcon = "showMenuBarIcon"

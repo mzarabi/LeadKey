@@ -35,6 +35,17 @@ struct GeneralSettingsView: View {
             }
 
             Section {
+                Picker("App key when the app is in front", selection: $preferences.sameAppBehavior) {
+                    ForEach(SameAppBehavior.allCases) { Text($0.title).tag($0) }
+                }
+            } header: {
+                Text("Apps")
+            } footer: {
+                Text("Press an app's key while it's already in front to hide it or bring its next window forward. Cycling windows needs Accessibility; without it, LeadKey hides the app.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            Section {
                 Toggle("Show cheatsheet after a pause", isOn: $preferences.cheatsheetAfterPause)
                 if preferences.cheatsheetAfterPause {
                     LabeledContent("Pause") {

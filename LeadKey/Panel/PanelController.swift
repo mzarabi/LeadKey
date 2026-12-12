@@ -191,7 +191,7 @@ final class PanelController: NSObject, NSWindowDelegate {
                 ActionRunner.run(action, activate: false)
             } else {
                 hide()
-                ActionRunner.run(action)
+                ActionRunner.run(action, sameApp: preferences.sameAppBehavior)
             }
         }
         return true
