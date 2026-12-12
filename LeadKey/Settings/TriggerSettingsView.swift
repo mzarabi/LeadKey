@@ -29,6 +29,10 @@ struct TriggerSettingsView: View {
                     }
                     if preferences.triggerMode == .modifierTap {
                         Toggle("Require a double tap", isOn: $preferences.doubleTap)
+                    } else {
+                        Picker("Pill position", selection: $preferences.pillPosition) {
+                            ForEach(PillPosition.allCases) { Text($0.title).tag($0) }
+                        }
                     }
                 } footer: {
                     Text(modifierFootnote)

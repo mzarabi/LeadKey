@@ -6,6 +6,27 @@ nonisolated enum PanelScreen: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
 }
 
+/// Where the hold-mode pill sits on screen.
+nonisolated enum PillPosition: String, CaseIterable, Identifiable, Sendable {
+    case topLeft, topCenter, topRight, bottomLeft, bottomCenter, bottomRight
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .topLeft: "Top left"
+        case .topCenter: "Top center"
+        case .topRight: "Top right"
+        case .bottomLeft: "Bottom left"
+        case .bottomCenter: "Bottom center"
+        case .bottomRight: "Bottom right"
+        }
+    }
+
+    var isTop: Bool { self == .topLeft || self == .topCenter || self == .topRight }
+    var isLeft: Bool { self == .topLeft || self == .bottomLeft }
+    var isRight: Bool { self == .topRight || self == .bottomRight }
+}
+
 nonisolated enum CheatsheetMode: String, CaseIterable, Identifiable, Sendable {
     case afterDelay, always, onRequest
     var id: String { rawValue }
@@ -28,6 +49,7 @@ final class Preferences {
     var cheatsheetMode: CheatsheetMode { didSet { defaults.set(cheatsheetMode.rawValue, forKey: Keys.cheatsheetMode) } }
     var cheatsheetDelay: Double { didSet { defaults.set(cheatsheetDelay, forKey: Keys.cheatsheetDelay) } }
     var reactivateBehavior: ReactivateBehavior { didSet { defaults.set(reactivateBehavior.rawValue, forKey: Keys.reactivate) } }
+    var pillPosition: PillPosition { didSet { defaults.set(pillPosition.rawValue, forKey: Keys.pillPosition) } }
     var forceUSLayout: Bool { didSet { defaults.set(forceUSLayout, forKey: Keys.forceUSLayout) } }
     var showMenuBarIcon: Bool { didSet { defaults.set(showMenuBarIcon, forKey: Keys.showMenuBarIcon) } }
     var configPath: String { didSet { defaults.set(configPath, forKey: Keys.configPath) } }
@@ -43,6 +65,7 @@ final class Preferences {
         cheatsheetMode = defaults.string(forKey: Keys.cheatsheetMode).flatMap(CheatsheetMode.init) ?? .afterDelay
         cheatsheetDelay = defaults.object(forKey: Keys.cheatsheetDelay) as? Double ?? 0.8
         reactivateBehavior = defaults.string(forKey: Keys.reactivate).flatMap(ReactivateBehavior.init) ?? .hide
+        pillPosition = defaults.string(forKey: Keys.pillPosition).flatMap(PillPosition.init) ?? .bottomRight
         forceUSLayout = defaults.bool(forKey: Keys.forceUSLayout)
         showMenuBarIcon = defaults.object(forKey: Keys.showMenuBarIcon) as? Bool ?? true
         configPath = defaults.string(forKey: Keys.configPath) ?? Self.defaultConfigPath
@@ -58,6 +81,7 @@ final class Preferences {
         static let cheatsheetMode = "cheatsheetMode"
         static let cheatsheetDelay = "cheatsheetDelay"
         static let reactivate = "reactivateBehavior"
+        static let pillPosition = "pillPosition"
         static let forceUSLayout = "forceUSLayout"
         static let showMenuBarIcon = "showMenuBarIcon"
         static let configPath = "configPath"

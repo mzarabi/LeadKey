@@ -4,15 +4,12 @@ struct PanelView: View {
     let state: PanelState
 
     var body: some View {
-        VStack {
-            Group {
-                if state.isPill && !state.showCheatsheet { pill } else { card }
-            }
-                .modifier(Shake(progress: CGFloat(state.rejectCount)))
-            Spacer(minLength: 0)
+        Group {
+            if state.isPill && !state.showCheatsheet { pill } else { card }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.top, 12)
+        .modifier(Shake(progress: CGFloat(state.rejectCount)))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: state.alignment)
+        .padding(.vertical, 12)
     }
 
     /// Hold mode: just the breadcrumbs in a capsule.

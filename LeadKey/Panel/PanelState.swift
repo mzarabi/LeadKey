@@ -1,4 +1,5 @@
 import Observation
+import SwiftUI
 
 /// What the panel is showing: where in the key tree we are and whether the cheatsheet is open.
 @Observable
@@ -11,6 +12,8 @@ final class PanelState {
     var showCheatsheet = false
     /// Hold mode shows only a small pill naming the current group, like Tinycast.
     var isPill = false
+    /// Where content sits inside the (larger, transparent) panel window.
+    var alignment: Alignment = .top
     /// Bumped on an unknown key to trigger a shake.
     var rejectCount = 0
     /// Symbol for the leader key, shown at the start of the breadcrumbs.
