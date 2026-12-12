@@ -12,7 +12,7 @@ Features:
 
 - **A lone modifier as the leader**, such as right ⌘, right ⌥ or fn, in two styles:
   - **Tap:** tap the modifier on its own, then type the keys. Using the key normally (⌘C, ⌘V…) never opens LeadKey. A double tap is optional.
-  - **Hold:** hold the modifier and type the sequence while holding it. Inside a group you can let go and keep typing.
+  - **Hold:** hold the modifier, type, and let go. A key sequence runs its action on release; anything else is a fuzzy search over your config and installed apps, so holding and typing `team` opens Microsoft Teams. End on a group and you can let go and keep typing.
   - A regular shortcut such as ⌃Space also works.
 - **Out of the way until you need it.** A small pill in the corner of your choice shows where you are (⌘ › Open). Pause, and a cheatsheet shows what you can press at that level; it can be turned off, and `?` always opens it.
 - **A native macOS 26 look.** Liquid Glass pill and cheatsheet, standard Settings window. Show LeadKey in the menu bar, the Dock, both or neither.
@@ -82,7 +82,7 @@ macOS only lets an app see keys pressed in other apps if you allow it. Each mode
 | Mode | Permission | Why |
 | --- | --- | --- |
 | Tap | Input Monitoring | A listen-only event tap watches for a lone modifier tap. It can't change or block keys, and LeadKey then takes keyboard focus for the rest of the sequence. |
-| Hold | Accessibility | The keys you type while holding go to the app in front, so LeadKey has to swallow them with an active event tap. Only keys in your config are taken; anything else passes through as a normal shortcut. Nothing is taken while a password field is focused. |
+| Hold | Accessibility | The keys you type while holding go to the app in front, so LeadKey has to swallow them with an active event tap. While you hold the leader, letters, digits and symbols are taken for sequences and search; keys without text (arrows, Return, F-keys) and shortcuts with the other ⌘ pass through. Nothing is taken while a password field is focused. |
 | Shortcut | none | A standard system hotkey. |
 
 The permission is only asked for when you pick the mode that needs it.

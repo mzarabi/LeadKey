@@ -46,6 +46,32 @@ struct GeneralSettingsView: View {
             }
 
             Section {
+                LabeledContent("Show results after") {
+                    HStack {
+                        Slider(value: $preferences.searchDelay, in: 0...3, step: 0.1)
+                        Group {
+                            if preferences.searchDelay == 0 {
+                                Text("Immediately")
+                            } else {
+                                Text(preferences.searchDelay, format: .number.precision(.fractionLength(1)))
+                                    .monospacedDigit()
+                                    + Text(" s").foregroundStyle(.secondary)
+                            }
+                        }
+                        .frame(width: 76, alignment: .trailing)
+                    }
+                }
+                LabeledContent("Search history") {
+                    Button("Forget") { SearchHistory.shared.clear() }
+                }
+            } header: {
+                Text("Search")
+            } footer: {
+                Text("Hold the leader and type to search your keys and installed apps; let go to open the highlighted result. Results show if you keep holding. Search remembers what you pick and ranks it higher.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            Section {
                 Toggle("Show cheatsheet after a pause", isOn: $preferences.cheatsheetAfterPause)
                 if preferences.cheatsheetAfterPause {
                     LabeledContent("Pause") {
