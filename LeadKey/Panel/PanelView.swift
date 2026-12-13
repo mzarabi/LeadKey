@@ -44,9 +44,8 @@ struct PanelView: View {
 
     /// Where you are: the leader symbol and the groups entered so far.
     private var pill: some View {
-        Breadcrumbs(symbol: state.leaderSymbol, path: state.path)
-            .padding(.leading, 9)
-            .padding(.trailing, 18)
+        Breadcrumbs(symbol: nil, path: state.path)
+            .padding(.horizontal, 18)
             .padding(.vertical, 9)
             .glassEffect(.regular, in: .capsule)
             .shadow(color: .black.opacity(0.15), radius: 16, y: 6)
@@ -59,11 +58,6 @@ struct PanelView: View {
         let results = state.results
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Image(systemName: state.leaderSymbol)
-                    .font(.system(size: 13, weight: .semibold))
-                    .frame(width: 26, height: 24)
-                    .background(.tint.opacity(0.2), in: .rect(cornerRadius: 6))
-                    .foregroundStyle(.tint)
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
                 Text(state.query)
@@ -122,16 +116,18 @@ struct PanelView: View {
 
 /// Leader symbol followed by the groups navigated into: ⌘ › Open › Web
 private struct Breadcrumbs: View {
-    let symbol: String
+    let symbol: String?
     let path: [Node]
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: symbol)
-                .font(.system(size: 13, weight: .semibold))
-                .frame(width: 26, height: 24)
-                .background(.tint.opacity(0.2), in: .rect(cornerRadius: 6))
-                .foregroundStyle(.tint)
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(width: 26, height: 24)
+                    .background(.tint.opacity(0.2), in: .rect(cornerRadius: 6))
+                    .foregroundStyle(.tint)
+            }
 
             if path.isEmpty {
                 Text("LeadKey")
