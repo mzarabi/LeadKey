@@ -29,8 +29,10 @@ struct NodeIcon: View {
                         .resizable().scaledToFit()
                 case .url:
                     symbol("globe")
-                case .command:
-                    symbol("terminal")
+                case .shortcut:
+                    symbol("wand.and.stars")
+                case .system:
+                    symbol(SystemAction.named(action.value)?.symbol ?? "gearshape")
                 }
             }
         }

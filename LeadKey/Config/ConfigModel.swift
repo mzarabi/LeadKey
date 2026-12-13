@@ -2,7 +2,7 @@ import Foundation
 
 /// The kinds of leaf actions a node can perform.
 nonisolated enum ActionKind: String, CaseIterable, Sendable {
-    case app, url, command, folder
+    case app, url, folder, system, shortcut
 }
 
 nonisolated struct Action: Hashable, Sendable {
@@ -51,10 +51,12 @@ nonisolated struct Node: Hashable, Sendable, Identifiable {
                 return name.hasSuffix(".app") ? String(name.dropLast(4)) : name
             case .url:
                 return URL(string: action.value)?.host() ?? action.value
-            case .command:
-                return action.value
             case .folder:
                 return (action.value as NSString).lastPathComponent
+            case .system:
+                return SystemAction.named(action.value)?.title ?? action.value
+            case .shortcut:
+                return action.value
             }
         }
     }

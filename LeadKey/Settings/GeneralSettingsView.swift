@@ -9,7 +9,7 @@ struct GeneralSettingsView: View {
 
     var body: some View {
         SettingsPage {
-            LeaderKeySettingsSections(preferences: preferences, trigger: trigger)
+            PermissionSettingsSection(preferences: preferences, trigger: trigger)
 
             SettingsSection(title: "Startup") {
                 SettingsRow(title: "Launch at login", subtitle: loginItemError) {
@@ -25,24 +25,6 @@ struct GeneralSettingsView: View {
                 ) {
                     Picker("", selection: $preferences.appVisibility) {
                         ForEach(AppVisibility.allCases) { Text($0.title).tag($0) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-            }
-
-            SettingsSection(title: "Where") {
-                SettingsRow(title: "Position") {
-                    Picker("", selection: $preferences.panelPosition) {
-                        ForEach(PanelPosition.allCases) { Text($0.title).tag($0) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-                SettingsRow(title: "Screen") {
-                    Picker("", selection: $preferences.panelScreen) {
-                        Text("Screen with the pointer").tag(PanelScreen.mouse)
-                        Text("Primary screen").tag(PanelScreen.primary)
                     }
                     .labelsHidden()
                     .fixedSize()

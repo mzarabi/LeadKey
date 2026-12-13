@@ -4,8 +4,9 @@
 # Each item needs a single-character `key` and exactly one of:
 #   app:     path to an .app, or a bundle identifier (com.apple.Safari)
 #   url:     any URL (https://…, raycast://…, x-apple.systempreferences:…)
-#   command: a shell command, run with your login shell
 #   folder:  a folder to open in Finder (~ is expanded)
+#   shortcut: name of a macOS Shortcut to run
+#   system:  lock, sleep, display-sleep, screensaver, dark-mode, mute, volume-up, volume-down
 #   group:   a nested list of items
 # Optional: `label` (display name) and `icon` (an SF Symbol name or an image path).
 #
@@ -59,8 +60,6 @@
   icon: gearshape
   group:
     - key: l
-      command: pmset displaysleepnow
-      label: Lock screen
+      system: lock
     - key: d
-      command: osascript -e 'tell app "System Events" to tell appearance preferences to set dark mode to not dark mode'
-      label: Toggle dark mode
+      system: dark-mode

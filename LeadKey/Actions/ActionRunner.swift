@@ -36,8 +36,15 @@ enum ActionRunner {
             }
             NSWorkspace.shared.open(url, configuration: configuration)
 
-        case .command:
-            CommandRunner.run(action.value)
+        case .system:
+            guard let system = SystemAction.named(action.value) else {
+                Notifier.post(title: "Unknown system action", body: action.value)
+                return
+            }
+            system.run()
+
+        case .shortcut:
+            ToolRunner.run("/usr/bin/shortcuts", ["run", action.value], failureTitle: "Shortcut failed")
         }
     }
 }
@@ -72,45 +79,4 @@ enum AppResolver {
 
 nonisolated func expandTilde(_ path: String) -> String {
     (path as NSString).expandingTildeInPath
-}
-
-/// Runs shell commands in the user's shell with their login environment, so `PATH` from their
-/// shell profile applies. The environment comes from `ShellEnvironment` when it's ready, which
-/// skips loading the profile each time; otherwise a login shell is started.
-nonisolated enum CommandRunner {
-    static func run(_ command: String) {
-        let process = Process()
-        process.executableURL = URL(filePath: ShellEnvironment.shell)
-        if let environment = ShellEnvironment.shared.environment {
-            process.arguments = ["-c", command]
-            process.environment = environment
-        } else {
-            process.arguments = ["-l", "-c", command]
-        }
-        process.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
-        process.standardInput = FileHandle.nullDevice
-        process.standardOutput = FileHandle.nullDevice
-        let stderr = Pipe()
-        process.standardError = stderr
-
-        do {
-            try process.run()
-        } catch {
-            Notifier.post(title: "Couldn't run command", body: error.localizedDescription)
-            return
-        }
-
-        // Drain stderr off the main thread so a chatty command can't fill the pipe and block.
-        DispatchQueue.global(qos: .utility).async {
-            let data = stderr.fileHandleForReading.readDataToEndOfFile()
-            process.waitUntilExit()
-            guard process.terminationStatus != 0 else { return }
-            let output = String(decoding: data, as: UTF8.self)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            Notifier.post(
-                title: "Command failed (exit \(process.terminationStatus))",
-                body: output.isEmpty ? command : String(output.suffix(500))
-            )
-        }
-    }
 }

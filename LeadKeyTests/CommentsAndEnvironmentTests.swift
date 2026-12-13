@@ -18,10 +18,10 @@ struct CommentDetectionTests {
         "- key: t\n  app: Terminal",
         "- key: \"#\"\n  app: Terminal",
         "- key: g\n  url: https://github.com/?q=a#b",
-        "- key: y\n  command: \"echo 'hi' # not a comment\"",
-        "- key: y\n  command: 'echo \"a\" # still a string'",
-        "- key: y\n  command: \"say \\\"x\\\" # escaped\"",
-        "- key: y\n  command: echo it's#1",
+        "- key: y\n  label: \"echo 'hi' # not a comment\"",
+        "- key: y\n  label: 'echo \"a\" # still a string'",
+        "- key: y\n  label: \"say \\\"x\\\" # escaped\"",
+        "- key: y\n  label: echo it's#1",
     ])
     func ignoresHashesThatAreNotComments(_ yaml: String) {
         #expect(!ConfigWriter.hasUserComments(yaml))
@@ -78,44 +78,5 @@ struct ConfigBackupTests {
         try store.save(store.nodes)
         #expect(!store.commentsBackedUp)
         #expect(!FileManager.default.fileExists(atPath: store.backupURL.path))
-    }
-}
-
-struct ShellEnvironmentTests {
-    func output(_ prefix: String, _ entries: [String]) -> Data {
-        var data = Data(prefix.utf8)
-        data.append(0)
-        data.append(Data(ShellEnvironment.marker.utf8))
-        data.append(0)
-        for entry in entries {
-            data.append(Data(entry.utf8))
-            data.append(0)
-        }
-        return data
-    }
-
-    @Test func parsesEntriesAfterMarker() throws {
-        let data = output("Welcome back!\nnoise", [
-            "PATH=/opt/homebrew/bin:/usr/bin",
-            "MULTI=line one\nline two",
-            "EQUALS=a=b",
-            "SHLVL=2", "_=/usr/bin/env", "PWD=/Users/x",
-        ])
-        let env = try #require(ShellEnvironment.parse(data))
-        #expect(env["PATH"] == "/opt/homebrew/bin:/usr/bin")
-        #expect(env["MULTI"] == "line one\nline two")
-        #expect(env["EQUALS"] == "a=b")
-        #expect(env["SHLVL"] == nil && env["_"] == nil && env["PWD"] == nil)
-    }
-
-    @Test func rejectsOutputWithoutMarker() {
-        #expect(ShellEnvironment.parse(Data("PATH=/usr/bin".utf8)) == nil)
-        #expect(ShellEnvironment.parse(Data()) == nil)
-    }
-
-    @Test func capturesRealLoginShell() throws {
-        let env = try #require(ShellEnvironment.capture())
-        #expect(env["PATH"]?.isEmpty == false)
-        #expect(env["HOME"] != nil)
     }
 }

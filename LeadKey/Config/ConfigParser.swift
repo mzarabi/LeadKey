@@ -4,7 +4,7 @@ import Yams
 /// Parses and validates the YAML key tree.
 ///
 /// Expected shape: a list of nodes. Each node has a `key`, an optional `label` and `icon`,
-/// and exactly one of `app`, `url`, `command`, `folder` or `group`.
+/// and exactly one of `app`, `url`, `folder`, `system`, `shortcut` or `group`.
 nonisolated enum ConfigParser {
     struct Result: Sendable {
         var nodes: [Node]
@@ -29,8 +29,9 @@ nonisolated enum ConfigParser {
         var icon: String?
         var app: String?
         var url: String?
-        var command: String?
         var folder: String?
+        var system: String?
+        var shortcut: String?
         var group: [RawNode]?
     }
 
@@ -76,15 +77,16 @@ nonisolated enum ConfigParser {
             let actions: [(ActionKind, String)] = [
                 item.app.map { (.app, $0) },
                 item.url.map { (.url, $0) },
-                item.command.map { (.command, $0) },
                 item.folder.map { (.folder, $0) },
+                item.system.map { (.system, $0) },
+                item.shortcut.map { (.shortcut, $0) },
             ].compactMap { $0 }
             let typeCount = actions.count + (item.group == nil ? 0 : 1)
 
             guard typeCount == 1 else {
                 let message = typeCount == 0
-                    ? "Needs one of `app`, `url`, `command`, `folder` or `group`."
-                    : "Has more than one of `app`, `url`, `command`, `folder` and `group`."
+                    ? "Needs one of `app`, `url`, `folder`, `system`, `shortcut` or `group`."
+                    : "Has more than one of `app`, `url`, `folder`, `system`, `shortcut` and `group`."
                 issues.append(ConfigIssue(path: here, message: message))
                 continue
             }
@@ -101,6 +103,10 @@ nonisolated enum ConfigParser {
                 let (kind, value) = actions[0]
                 if value.trimmingCharacters(in: .whitespaces).isEmpty {
                     issues.append(ConfigIssue(path: here, message: "`\(kind.rawValue)` is empty."))
+                    continue
+                }
+                if kind == .system, SystemAction.named(value) == nil {
+                    issues.append(ConfigIssue(path: here, message: "Unknown system action \"\(value)\". Use one of: \(SystemAction.idList)."))
                     continue
                 }
                 content = .action(Action(kind: kind, value: value))
