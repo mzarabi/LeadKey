@@ -120,6 +120,20 @@ nonisolated enum ColorSchemeOverride: String, CaseIterable, Identifiable, Sendab
     var title: String { rawValue.capitalized }
 }
 
+/// What Tab does while the leader key is held and no search is open.
+nonisolated enum TabBehavior: String, CaseIterable, Identifiable, Sendable {
+    case lastApp, cycleWindows, off
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .lastApp: "Switch to the last app"
+        case .cycleWindows: "Cycle the app's windows"
+        case .off: "Nothing"
+        }
+    }
+}
+
 /// User settings, persisted to `UserDefaults`.
 @Observable
 final class Preferences {
@@ -141,6 +155,7 @@ final class Preferences {
     var panelOpacity: Double { didSet { defaults.set(panelOpacity, forKey: Keys.panelOpacity) } }
     /// Fade instead of spring when the panel appears, on top of the system Reduce Motion setting.
     var reduceAnimations: Bool { didSet { defaults.set(reduceAnimations, forKey: Keys.reduceAnimations) } }
+    var tabBehavior: TabBehavior { didSet { defaults.set(tabBehavior.rawValue, forKey: Keys.tabBehavior) } }
     var panelTheme: PanelTheme { didSet { defaults.set(panelTheme.rawValue, forKey: Keys.panelTheme) } }
     var panelSize: PanelSize { didSet { defaults.set(panelSize.rawValue, forKey: Keys.panelSize) } }
     var panelFont: PanelFont { didSet { defaults.set(panelFont.rawValue, forKey: Keys.panelFont) } }
@@ -178,6 +193,7 @@ final class Preferences {
         configPath = defaults.string(forKey: Keys.configPath) ?? Self.defaultConfigPath
         panelOpacity = min(max(defaults.object(forKey: Keys.panelOpacity) as? Double ?? 1, 0.5), 1)
         reduceAnimations = defaults.bool(forKey: Keys.reduceAnimations)
+        tabBehavior = defaults.string(forKey: Keys.tabBehavior).flatMap(TabBehavior.init) ?? .lastApp
         panelTheme = defaults.string(forKey: Keys.panelTheme).flatMap(PanelTheme.init) ?? .glass
         panelSize = defaults.string(forKey: Keys.panelSize).flatMap(PanelSize.init) ?? .medium
         panelFont = defaults.string(forKey: Keys.panelFont).flatMap(PanelFont.init) ?? .system
@@ -204,6 +220,7 @@ final class Preferences {
         static let configPath = "configPath"
         static let panelOpacity = "panelOpacity"
         static let reduceAnimations = "reduceAnimations"
+        static let tabBehavior = "tabBehavior"
         static let panelTheme = "panelTheme"
         static let panelSize = "panelSize"
         static let panelFont = "panelFont"

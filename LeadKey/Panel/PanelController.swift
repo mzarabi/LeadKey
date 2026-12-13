@@ -6,6 +6,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     let state: PanelState
     private let preferences: Preferences
     var onOpenSettings: () -> Void = {}
+    var appTracker: AppTracker?
 
     private static let panelSize = NSSize(width: 960, height: 760)
     private var cheatsheetTask: Task<Void, Never>?
@@ -331,6 +332,7 @@ extension PanelController: HoldModeDelegate {
         guard isHolding else { return false }
         if press.keyCode == 53 || press.keyCode == 51 { return isVisible || !typed.isEmpty }
         // ↓ ↑ Tab choose a search result; otherwise they pass through.
+        if press.keyCode == 48, !state.isSearching { return preferences.tabBehavior != .off }
         if Self.selectionKeys.contains(press.keyCode) { return state.isSearching && isVisible }
         guard let key = character(holdCharacters(press)) else { return false }
         return key.unicodeScalars.allSatisfy { scalar in
@@ -342,6 +344,16 @@ extension PanelController: HoldModeDelegate {
     /// path, or the search and its results once the keys stop being a path.
     func holdKey(_ press: KeyPress) {
         switch press.keyCode {
+        case 48 where !state.isSearching: // Tab: switch app or window, and keep holding
+            switch preferences.tabBehavior {
+            case .lastApp: appTracker?.activatePrevious()
+            case .cycleWindows:
+                if let app = NSWorkspace.shared.frontmostApplication {
+                    AppToggle.cycleWindows(of: app, forward: !press.hasShift)
+                }
+            case .off: break
+            }
+            return
         case 125, 126, 48: // ↓ ↑ Tab
             let back = press.keyCode == 126 || (press.keyCode == 48 && press.hasShift)
             state.selectedIndex = PanelState.step(

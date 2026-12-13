@@ -34,7 +34,7 @@ Use a modifier you barely touch, like right ⌘, right ⌥ or fn, as your leader
 Hold the leader and start typing a name. LeadKey fuzzy-searches your keys and every installed app, so `team`, `mst` or `ms teams` all find Microsoft Teams. It learns which result you pick for what you type and ranks it higher next time. Use ↑↓ to choose another result, then let go to open it.
 
 **Press again to hide or cycle.**
-If the app is already in front, its key hides it or brings its next window forward. One key launches the app, switches to it and puts it away again.
+If the app is already in front, its key hides it or brings its next window forward. One key launches the app, switches to it and puts it away again. While holding the leader, **Tab** jumps back to the previous app (like rcmd's last-app toggle) or cycles the front app's windows, whichever you pick in Settings › Behavior.
 
 **Stays out of your way.**
 A quick press shows no window at all: the app just opens. Keep holding and a Liquid Glass pill appears in the corner you choose. Pause and the cheatsheet or the search results fade in. Let go and they're gone.
@@ -109,6 +109,7 @@ Edit keys in **Settings › Keys**, or by hand in `~/.config/leadkey/config.yaml
 | item keys, then release | Run that item |
 | any other typing, then release | Open the highlighted search result |
 | ↑ ↓ / Tab | Choose a different search result |
+| Tab (no search) | Switch to the last app, or cycle the front app's windows (⇧ goes back). Set in Settings › Behavior; "Nothing" leaves Tab to macOS |
 | ⌥ on the last key | Run the item in the background |
 | ⌃ on a group key | Run everything in the group |
 | ⌫ | Delete the last key |
@@ -170,7 +171,7 @@ LeadKey/
   Config/     YAML parser + validation, ConfigStore, FileWatcher
   Panel/      NSPanel + SwiftUI views, key handling
   Search/     fuzzy matcher, search index, learned history
-  Actions/    ActionRunner (apps, URLs, folders, shell commands), app hide/cycle, notifications
+  Actions/    ActionRunner (apps, URLs, folders, shell commands), app hide/cycle, last-app tracking, notifications
   Settings/   Settings window: sidebar pages, keyboard map and key editor
 LeadKeyTests/ Swift Testing tests for the parser, triggers, search and URL scheme
 ```

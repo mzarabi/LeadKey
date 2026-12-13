@@ -7,6 +7,7 @@ final class AppModel {
     let preferences: Preferences
     let config: ConfigStore
     let trigger = TriggerManager()
+    @ObservationIgnored let appTracker = AppTracker()
 
     @ObservationIgnored private(set) lazy var panel = PanelController(config: config, preferences: preferences)
     @ObservationIgnored private lazy var settingsWindow = SettingsWindowController(model: self)
@@ -22,6 +23,8 @@ final class AppModel {
         config.start()
         ShellEnvironment.shared.refresh()
 
+        appTracker.start()
+        panel.appTracker = appTracker
         panel.onOpenSettings = { [weak self] in self?.showSettings() }
         trigger.onTrigger = { [weak self] in self?.panel.toggle() }
         trigger.holdDelegate = panel
