@@ -21,12 +21,14 @@ struct PanelView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: state.alignment)
         .padding(.vertical, 12)
+        .environment(\.panelStyle, state.style)
+        .tint(state.style.accent)
     }
 
     /// Panel in and out: springs in from its corner, sliding a little away from the screen edge,
     /// and fades out quickly. Only fades with Reduce Motion.
     private var appearance: AnyTransition {
-        guard !reduceMotion else { return .opacity }
+        guard !reduceMotion, !state.reduceAnimations else { return .opacity }
         let anchor = state.alignment.unitPoint
         let slide: CGFloat = state.alignment.vertical == .top ? -8 : 8
         return .asymmetric(
@@ -39,7 +41,7 @@ struct PanelView: View {
 
     /// Switching between the pill, cheatsheet and search.
     private var swap: AnyTransition {
-        reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: state.alignment.unitPoint))
+        reduceMotion || state.reduceAnimations ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: state.alignment.unitPoint))
     }
 
     /// Where you are: the leader symbol and the groups entered so far.
@@ -47,7 +49,7 @@ struct PanelView: View {
         Breadcrumbs(symbol: nil, path: state.path)
             .padding(.horizontal, 18)
             .padding(.vertical, 9)
-            .glassEffect(.regular, in: .capsule)
+            .panelSurface(in: .capsule)
             .shadow(color: .black.opacity(0.15), radius: 16, y: 6)
             .padding(24)
             .transition(swap)
@@ -64,7 +66,7 @@ struct PanelView: View {
                     .fontWeight(.medium)
                     .lineLimit(1)
             }
-            .font(.system(size: 14))
+            .font(state.style.font(14))
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             Divider().padding(.horizontal, 8)
@@ -82,15 +84,15 @@ struct PanelView: View {
                 .padding(8)
                 if results.count > 1 {
                     Text("↑↓ to choose · release to open")
-                        .font(.caption)
+                        .font(state.style.font(11))
                         .foregroundStyle(.tertiary)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 8)
                 }
             }
         }
-        .frame(width: 360, alignment: .leading)
-        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .frame(width: state.style.width(360), alignment: .leading)
+        .panelSurface(in: .rect(cornerRadius: 20))
         .shadow(color: .black.opacity(0.15), radius: 20, y: 8)
         .padding(24)
         .transition(swap)
@@ -106,8 +108,8 @@ struct PanelView: View {
             Cheatsheet(items: state.items)
                 .padding(10)
         }
-        .frame(width: state.items.count > 8 ? 600 : 340, alignment: .leading)
-        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .frame(width: state.style.width(state.items.count > 8 ? 600 : 340), alignment: .leading)
+        .panelSurface(in: .rect(cornerRadius: 20))
         .shadow(color: .black.opacity(0.15), radius: 20, y: 8)
         .padding(24)
         .transition(swap)
@@ -116,6 +118,7 @@ struct PanelView: View {
 
 /// Leader symbol followed by the groups navigated into: ⌘ › Open › Web
 private struct Breadcrumbs: View {
+    @Environment(\.panelStyle) private var style
     let symbol: String?
     let path: [Node]
 
@@ -123,7 +126,7 @@ private struct Breadcrumbs: View {
         HStack(spacing: 6) {
             if let symbol {
                 Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(style.font(13, weight: .semibold))
                     .frame(width: 26, height: 24)
                     .background(.tint.opacity(0.2), in: .rect(cornerRadius: 6))
                     .foregroundStyle(.tint)
@@ -143,7 +146,7 @@ private struct Breadcrumbs: View {
                     .foregroundStyle(index == path.count - 1 ? .primary : .secondary)
             }
         }
-        .font(.system(size: 14))
+        .font(style.font(14))
         .lineLimit(1)
     }
 }
@@ -168,6 +171,7 @@ private struct Cheatsheet: View {
 }
 
 private struct ItemRow: View {
+    @Environment(\.panelStyle) private var style
     let node: Node
 
     var body: some View {
@@ -181,14 +185,14 @@ private struct ItemRow: View {
             Spacer(minLength: 4)
             if node.isGroup {
                 Text("\(node.children.count)")
-                    .font(.caption.monospacedDigit())
+                    .font(style.font(11).monospacedDigit())
                     .foregroundStyle(.secondary)
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .font(style.font(11, weight: .semibold))
                     .foregroundStyle(.tertiary)
             }
         }
-        .font(.system(size: 13))
+        .font(style.font(13))
         .padding(.horizontal, 6)
         .padding(.vertical, 5)
         .contentShape(.rect)
@@ -196,6 +200,7 @@ private struct ItemRow: View {
 }
 
 private struct ResultRow: View {
+    @Environment(\.panelStyle) private var style
     let result: SearchResult
     let isSelected: Bool
 
@@ -207,18 +212,18 @@ private struct ResultRow: View {
                 Text(result.title)
                     .lineLimit(1)
                 Text(result.subtitle)
-                    .font(.caption)
+                    .font(style.font(11))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
             if isSelected {
                 Image(systemName: "return")
-                    .font(.caption.weight(.semibold))
+                    .font(style.font(11, weight: .semibold))
                     .foregroundStyle(.tertiary)
             }
         }
-        .font(.system(size: 13))
+        .font(style.font(13))
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
         .background(isSelected ? AnyShapeStyle(.tint.opacity(0.15)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 8))
@@ -226,12 +231,13 @@ private struct ResultRow: View {
 }
 
 struct KeyCap: View {
+    @Environment(\.panelStyle) private var style
     let key: String
     var emphasized = false
 
     var body: some View {
         Text(key == " " ? "␣" : key)
-            .font(.system(size: 12, weight: .semibold, design: .monospaced))
+            .font(style.font(12, weight: .semibold, design: .monospaced))
             .frame(minWidth: 22, minHeight: 22)
             .padding(.horizontal, 2)
             .background(
