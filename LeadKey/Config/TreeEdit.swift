@@ -85,6 +85,15 @@ nonisolated enum TreeEdit {
 
         let parent = destination.parentPath
         if parent.starts(with: source) { throw Failure.moveIntoItself }
+
+        // The last item in a group, moved up to the group's own level, replaces the group on its key.
+        if case .inside = destination, source.count >= 2 {
+            let groupPath = Array(source.dropLast())
+            if groupPath.dropLast() == parent, sourceParent.count == 1, var lifted = sourceParent.first {
+                lifted.key = groupPath[groupPath.count - 1]
+                return try upsert(lifted, replacing: lifted.key, at: parent, in: root)
+            }
+        }
         if case .before(let target) = destination, target == source { return root }
 
         var tree = try remove(at: source, in: root)
@@ -100,6 +109,38 @@ nonisolated enum TreeEdit {
         }
         tree = try replacingChildren(at: parent, in: tree, with: siblings)
         return tree
+    }
+
+    /// Makes a new group at `target`'s key holding the target and the dragged `source`.
+    static func group(_ source: [String], onto target: [String], in root: [Node]) throws -> [Node] {
+        guard let sourceKey = source.last, let targetKey = target.last,
+              let sourceNode = children(at: Array(source.dropLast()), in: root)?.first(where: { $0.key == sourceKey }),
+              children(at: Array(target.dropLast()), in: root)?.contains(where: { $0.key == targetKey }) == true
+        else { throw Failure.notFound }
+        if source == target { return root }
+        if target.starts(with: source) { throw Failure.moveIntoItself }
+        if sourceKey == targetKey { throw Failure.duplicateKey(sourceKey) }
+
+        let tree = try remove(at: source, in: root)
+        let parent = Array(target.dropLast())
+        guard let targetNode = children(at: parent, in: tree)?.first(where: { $0.key == targetKey })
+        else { throw Failure.notFound }
+        let group = Node(key: targetKey, label: nil, icon: nil, content: .group([targetNode, sourceNode]))
+        return try upsert(group, replacing: targetKey, at: parent, in: tree)
+    }
+
+    /// Moves `source` to the free key `key` in the group at `parent`, keeping its contents.
+    static func rekey(_ source: [String], to key: String, at parent: [String], in root: [Node]) throws -> [Node] {
+        guard key.count == 1 else { throw Failure.invalidKey }
+        guard let sourceKey = source.last,
+              var node = children(at: Array(source.dropLast()), in: root)?.first(where: { $0.key == sourceKey })
+        else { throw Failure.notFound }
+        if parent.starts(with: source) { throw Failure.moveIntoItself }
+        if Array(source.dropLast()) == parent, sourceKey == key { return root }
+
+        node.key = key
+        let tree = try remove(at: source, in: root)
+        return try upsert(node, replacing: nil, at: parent, in: tree)
     }
 
     /// Paths of every group, for "expand all".
