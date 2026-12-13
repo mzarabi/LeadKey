@@ -29,7 +29,7 @@ private struct MenuContent: View {
 
     var body: some View {
         if model.trigger.needsPermission {
-            Button("Allow \(model.trigger.mode.permissionName ?? "Access")…", systemImage: "exclamationmark.triangle") {
+            Button("Allow \(model.trigger.mode.permissionName)…", systemImage: "exclamationmark.triangle") {
                 model.trigger.requestAccess()
             }
             Divider()

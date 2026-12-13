@@ -19,9 +19,6 @@ packages:
   Yams:
     url: https://github.com/jpsim/Yams
     from: "5.1.0"
-  KeyboardShortcuts:
-    url: https://github.com/sindresorhus/KeyboardShortcuts
-    from: "2.3.0"
 targets:
   LeadKey:
     type: application
@@ -30,7 +27,6 @@ targets:
       - path: LeadKey
     dependencies:
       - package: Yams
-      - package: KeyboardShortcuts
     info:
       path: LeadKey/Resources/Info.plist
       properties:

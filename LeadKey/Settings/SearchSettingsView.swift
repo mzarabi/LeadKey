@@ -1,12 +1,12 @@
 import SwiftUI
 
 /// Hold-the-leader-and-type search: when results appear and what it remembers.
-/// Only shown in Leader Key settings while the trigger is Hold.
+/// Always shown in Leader Key settings, but the page dims it unless the trigger is Hold.
 struct SearchSettingsSection: View {
     @Bindable var preferences: Preferences
 
     var body: some View {
-        SettingsSection(title: "Search") {
+        SettingsSection(title: "Search (Hold mode only)") {
             SettingsRow(
                 title: "Show results after",
                 subtitle: "Hold the leader and type to search your keys and installed apps; let go to open the highlighted result."

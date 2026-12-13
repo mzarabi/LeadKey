@@ -53,17 +53,16 @@ Built in Swift and SwiftUI for macOS 26. LeadKey makes no network connections. I
    git clone https://github.com/mzarabi/LeadKey.git && cd LeadKey
    make install          # builds a Release copy into /Applications and launches it
    ```
-2. **Pick your leader** in Settings › Leader Key: a lone modifier tap, a hold, or a regular shortcut.
-3. **Grant the permission** it asks for. Only Tap and Hold need one.
+2. **Pick your leader** in Settings › Leader Key: a lone modifier tap or a hold.
+3. **Grant the permission** it asks for. Tap needs Input Monitoring, Hold needs Accessibility.
 4. **Try it.** Press the leader and then `?` to see every key. A starter config with Terminal, Finder, Safari and friends is ready on first launch.
 
-## Three ways to trigger
+## Two ways to trigger
 
 | Mode | How it works | Best for | Permission |
 | --- | --- | --- | --- |
 | **Tap** (default) | Tap the leader on its own, then type the keys. Double tap is optional. | Long sequences, typing at your own pace | Input Monitoring |
 | **Hold** | Hold the leader, type, let go. A sequence runs its key; anything else is a search. | Speed, and searching apps that have no key | Accessibility |
-| **Shortcut** | A regular hotkey such as ⌃Space, then type the keys. | No permissions at all | none |
 
 ## Make it yours
 
@@ -118,7 +117,7 @@ Edit keys in **Settings › Keys**, or by hand in `~/.config/leadkey/config.yaml
 | ? | Show or hide the cheatsheet |
 | esc | Cancel |
 
-**While the panel is open** (tap and shortcut modes)
+**While the panel is open** (tap mode)
 
 | Key | Does |
 | --- | --- |
@@ -147,7 +146,6 @@ macOS only lets an app see keys pressed in other apps if you allow it. LeadKey a
 
 - **Tap: Input Monitoring.** A listen-only event tap watches for a lone tap of the modifier. It can't change or block keys. LeadKey then takes keyboard focus for the rest of the sequence.
 - **Hold: Accessibility.** While you hold the leader, the keys you type would go to the app in front, so LeadKey takes them with an active event tap. Only letters, digits and symbols are taken. Arrows, Return, F-keys and shortcuts with the other ⌘ pass through, and nothing is taken while a password field is focused. Cycling an app's windows also uses Accessibility.
-- **Shortcut: nothing.** It's a standard system hotkey.
 
 Search history, settings and your config all stay on your Mac.
 

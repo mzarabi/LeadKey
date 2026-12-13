@@ -43,10 +43,9 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Tap and shortcut modes: show the pill with keyboard focus.
+    /// Tap mode: show the pill with keyboard focus.
     func show() {
-        state.leaderSymbol = preferences.triggerMode == .shortcut
-            ? "command" : preferences.modifierKey.symbolName
+        state.leaderSymbol = preferences.modifierKey.symbolName
         reset()
         present(key: true)
     }
