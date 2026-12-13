@@ -50,12 +50,24 @@ enum AppToggle {
         case .hide:
             app.hide()
         case .cycle:
-            // The list is front to back, so raising the backmost each time visits every window.
-            guard let window = windows.last else { return false }
-            AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
-            AXUIElementPerformAction(window, kAXRaiseAction as CFString)
-            app.activate()
+            return cycleWindows(of: app, forward: true)
         }
+        return true
+    }
+
+    /// Brings the next window of `app` forward, or the previous one. Needs Accessibility and at
+    /// least two windows; returns `false` otherwise.
+    @discardableResult
+    static func cycleWindows(of app: NSRunningApplication, forward: Bool) -> Bool {
+        guard AXIsProcessTrusted() else { return false }
+        let windows = windows(of: app)
+        guard windows.count >= 2 else { return false }
+        // The list is front to back, so raising the backmost each time visits every window;
+        // going back raises the one behind the front window instead.
+        let window = forward ? windows[windows.count - 1] : windows[1]
+        AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
+        AXUIElementPerformAction(window, kAXRaiseAction as CFString)
+        app.activate()
         return true
     }
 

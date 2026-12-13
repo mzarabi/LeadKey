@@ -43,7 +43,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         switch self {
         case .general: "leader key trigger launch login dock menu bar position screen modifier tap hold shortcut permission accessibility input monitoring"
         case .appearance: "panel theme glass frosted solid size font accent color light dark opacity transparent animation motion reduce look"
-        case .behavior: "apps cheatsheet hide cycle pause"
+        case .behavior: "apps cheatsheet hide cycle pause tab last app window switch"
         case .search: "history delay results remember forget rank type"
         case .keys: "editor tree groups apps actions config yaml file reload location issues"
         case .about: "version"

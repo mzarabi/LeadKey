@@ -19,6 +19,19 @@ struct BehaviorSettingsView: View {
                 }
             }
 
+            SettingsSection(title: "Tab") {
+                SettingsRow(
+                    title: "Tab while holding the leader key",
+                    subtitle: "Hold mode only. Jump back to the previous app, or bring the front app's next window forward (Shift reverses). Cycling needs Accessibility. Nothing leaves Tab to macOS."
+                ) {
+                    Picker("", selection: $preferences.tabBehavior) {
+                        ForEach(TabBehavior.allCases) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                }
+            }
+
             SettingsSection(title: "Cheatsheet") {
                 SettingsRow(
                     title: "Show cheatsheet after a pause",
