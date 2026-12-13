@@ -36,7 +36,7 @@ private struct MenuContent: View {
         }
         if model.config.hasProblems {
             Button("Config Has Problems…", systemImage: "exclamationmark.triangle") {
-                model.showSettings(tab: .config)
+                model.showSettings(tab: .keys)
             }
             Divider()
         }

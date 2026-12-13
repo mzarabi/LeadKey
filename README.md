@@ -40,7 +40,7 @@ If the app is already in front, its key hides it or brings its next window forwa
 A quick press shows no window at all: the app just opens. Keep holding and a Liquid Glass pill appears in the corner you choose. Pause and the cheatsheet or the search results fade in. Let go and they're gone.
 
 **Edit visually or in YAML.**
-Build your keys in a drag-and-drop editor with keycaps and app icons. Or edit `config.yaml` directly: it reloads the moment you save, and any problems are listed with the exact item at fault.
+Build your keys on a map of your own keyboard: every assigned key lights up with its app icon, free keys are dashed, and a click on one assigns an app, link, folder, command or group. Drag a key onto another to make a group, or onto a group to move it in. Or edit `config.yaml` directly: it reloads the moment you save, and any problems are listed with the exact item at fault.
 
 **Native and private.**
 Built in Swift and SwiftUI for macOS 26. LeadKey makes no network connections. It asks only for the one permission the trigger mode you choose needs, and takes nothing while a password field is focused.
@@ -53,7 +53,7 @@ Built in Swift and SwiftUI for macOS 26. LeadKey makes no network connections. I
    git clone https://github.com/mzarabi/LeadKey.git && cd LeadKey
    make install          # builds a Release copy into /Applications and launches it
    ```
-2. **Pick your leader** in Settings › Trigger: a lone modifier tap, a hold, or a regular shortcut.
+2. **Pick your leader** in Settings › General: a lone modifier tap, a hold, or a regular shortcut.
 3. **Grant the permission** it asks for. Only Tap and Hold need one.
 4. **Try it.** Press the leader and then `?` to see every key. A starter config with Terminal, Finder, Safari and friends is ready on first launch.
 
@@ -67,7 +67,7 @@ Built in Swift and SwiftUI for macOS 26. LeadKey makes no network connections. I
 
 ## Make it yours
 
-Edit keys in **Settings › Keys**, or by hand in `~/.config/leadkey/config.yaml`.
+Edit keys in **Settings › Keys**, or by hand in `~/.config/leadkey/config.yaml`. The keyboard map follows your current keyboard layout; keys it doesn't show (space, function keys, other characters) appear under it as "Other keys". Double-click a group to look inside, and drag a key onto a breadcrumb above the map to move it up a level.
 
 ```yaml
 - key: t
@@ -171,7 +171,7 @@ LeadKey/
   Panel/      NSPanel + SwiftUI views, key handling
   Search/     fuzzy matcher, search index, learned history
   Actions/    ActionRunner (apps, URLs, folders, shell commands), app hide/cycle, notifications
-  Settings/   Settings window and tabs
+  Settings/   Settings window: sidebar pages, keyboard map and key editor
 LeadKeyTests/ Swift Testing tests for the parser, triggers, search and URL scheme
 ```
 
