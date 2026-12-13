@@ -21,13 +21,13 @@ struct GeneralSettingsView: View {
                 SettingsRow(
                     title: "Show LeadKey in",
                     subtitle: preferences.appVisibility == .hidden
-                        ? "Open LeadKey again from Finder or Spotlight to get back to Settings." : nil
+                        ? "Reopen LeadKey from Finder to get back here." : nil
                 ) {
                     Picker("", selection: $preferences.appVisibility) {
                         ForEach(AppVisibility.allCases) { Text($0.title).tag($0) }
                     }
                     .labelsHidden()
-                    .fixedSize()
+                    .settingsMenu()
                 }
             }
         }

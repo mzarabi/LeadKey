@@ -10,7 +10,16 @@ final class AppModel {
     @ObservationIgnored let appTracker = AppTracker()
 
     @ObservationIgnored private(set) lazy var panel = PanelController(config: config, preferences: preferences)
-    @ObservationIgnored private lazy var settingsWindow = SettingsWindowController(model: self)
+    @ObservationIgnored private lazy var settingsWindow: SettingsWindowController = {
+        let controller = SettingsWindowController(model: self)
+        controller.onVisibilityChange = { [weak self] open in
+            self?.settingsOpen = open
+            self?.applyDockVisibility()
+        }
+        return controller
+    }()
+    /// Settings gets a Dock icon while it's open, even when the app is menu-bar only.
+    @ObservationIgnored private var settingsOpen = false
 
     init() {
         let preferences = Preferences()
@@ -68,13 +77,14 @@ final class AppModel {
 
     // MARK: Dock
 
-    /// The app is an `LSUIElement`, so it starts without a Dock icon. Switching policy while
-    /// Settings is open hides the window as the app deactivates, so bring it back.
+    /// The app is an `LSUIElement`, so it starts without a Dock icon, except while Settings is
+    /// open. Switching policy while Settings is open hides the window as the app deactivates, so
+    /// bring it back.
     private func applyDockVisibility() {
-        let policy: NSApplication.ActivationPolicy = preferences.appVisibility.showsDock ? .regular : .accessory
+        let policy: NSApplication.ActivationPolicy = preferences.appVisibility.showsDock || settingsOpen ? .regular : .accessory
         if NSApp.activationPolicy() != policy {
             NSApp.setActivationPolicy(policy)
-            if settingsWindow.window?.isVisible == true {
+            if settingsOpen {
                 NSApp.activate()
                 settingsWindow.window?.makeKeyAndOrderFront(nil)
             }

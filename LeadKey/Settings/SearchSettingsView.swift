@@ -9,7 +9,7 @@ struct SearchSettingsSection: View {
         SettingsSection(title: "Search (Hold mode only)") {
             SettingsRow(
                 title: "Show results after",
-                subtitle: "Hold the leader and type to search your keys and installed apps; let go to open the highlighted result."
+                subtitle: "Hold the leader and type to search keys and apps."
             ) {
                 HStack {
                     Slider(value: $preferences.searchDelay, in: 0...3, step: 0.1)
@@ -26,12 +26,12 @@ struct SearchSettingsSection: View {
                     .frame(width: 76, alignment: .trailing)
                 }
             }
-            SettingsRow(title: "Remember what you pick", subtitle: "Search ranks results you chose before higher.") {
+            SettingsRow(title: "Remember what you pick", subtitle: "Rank results you picked before higher.") {
                 Toggle("", isOn: $preferences.searchHistoryEnabled)
                     .labelsHidden()
                     .toggleStyle(.switch)
             }
-            SettingsRow(title: "Search history", subtitle: "Clear everything search has learned from your picks.") {
+            SettingsRow(title: "Search history", subtitle: "Clear what search has learned.") {
                 Button("Forget") { SearchHistory.shared.clear() }
             }
         }

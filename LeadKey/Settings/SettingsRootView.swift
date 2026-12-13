@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum SettingsTab: Int, CaseIterable, Identifiable {
-    case general, leaderKey, appearance, behavior, keys, about
+    case general, leaderKey, appearance, keys, about
 
     var id: Int { rawValue }
 
@@ -10,7 +10,6 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         case .leaderKey: "Leader Key"
         case .general: "General"
         case .appearance: "Appearance"
-        case .behavior: "Behavior"
         case .keys: "Keys"
         case .about: "About"
         }
@@ -21,7 +20,6 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         case .leaderKey: "command"
         case .general: "gearshape.fill"
         case .appearance: "paintbrush.fill"
-        case .behavior: "slider.horizontal.3"
         case .keys: "keyboard.fill"
         case .about: "info"
         }
@@ -32,7 +30,6 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         case .leaderKey: .blue
         case .general: .gray
         case .appearance: .pink
-        case .behavior: .indigo
         case .keys: .orange
         case .about: .teal
         }
@@ -41,10 +38,9 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
     /// Extra words the sidebar search matches on.
     var keywords: String {
         switch self {
-        case .leaderKey: "trigger modifier tap hold shortcut double search history delay results remember forget rank type"
+        case .leaderKey: "trigger modifier tap hold shortcut double search history delay results remember forget rank type apps hide cycle tab last app window switch again close reset"
         case .general: "permission accessibility input monitoring access launch login startup dock menu bar show"
-        case .appearance: "panel theme glass frosted solid size font accent color light dark opacity transparent animation motion reduce look position screen where"
-        case .behavior: "apps cheatsheet hide cycle pause tab last app window switch"
+        case .appearance: "panel theme glass frosted solid size font accent color light dark opacity transparent animation motion reduce look position screen where cheatsheet pause"
         case .keys: "editor tree groups apps actions config yaml file reload location issues"
         case .about: "version"
         }
@@ -52,14 +48,14 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
 
     var sectionTitle: String {
         switch self {
-        case .leaderKey, .general, .appearance, .behavior: "Settings"
+        case .leaderKey, .general, .appearance: "Settings"
         case .keys: "Config"
         case .about: "LeadKey"
         }
     }
 
     /// Pages sit in groups, separated by a gap in the sidebar.
-    static let groups: [[SettingsTab]] = [[.general, .leaderKey, .appearance, .behavior], [.keys], [.about]]
+    static let groups: [[SettingsTab]] = [[.general, .leaderKey, .appearance], [.keys], [.about]]
 }
 
 @Observable
@@ -114,7 +110,6 @@ struct SettingsRootView: View {
         case .leaderKey: LeaderKeySettingsView(preferences: model.preferences, trigger: model.trigger)
         case .general: GeneralSettingsView(preferences: model.preferences, trigger: model.trigger)
         case .appearance: AppearanceSettingsView(preferences: model.preferences)
-        case .behavior: BehaviorSettingsView(preferences: model.preferences)
         case .keys: KeysSettingsView(model: model)
         case .about: AboutSettingsView()
         }
