@@ -92,3 +92,57 @@ struct TreeEditTests {
         #expect(throws: TreeEdit.Failure.duplicateKey("m")) { try TreeEdit.move(["x", "m"], to: .inside(["o"]), in: clash) }
     }
 }
+
+struct TreeEditDragTests {
+    static let tree: [Node] = [
+        Node(key: "t", content: .action(Action(kind: .app, value: "Teams"))),
+        Node(key: "s", content: .action(Action(kind: .app, value: "Safari"))),
+        Node(key: "o", content: .group([Node(key: "m", content: .action(Action(kind: .app, value: "Mail")))])),
+    ]
+
+    @Test func groupsTwoItemsAtTheTargetsKey() throws {
+        let result = try TreeEdit.group(["s"], onto: ["t"], in: Self.tree)
+        #expect(result.map(\.key) == ["t", "o"])
+        #expect(result[0].isGroup)
+        #expect(result[0].children.map(\.key) == ["t", "s"])
+    }
+
+    @Test func groupingOntoYourOwnDescendantFails() {
+        #expect(throws: TreeEdit.Failure.moveIntoItself) {
+            try TreeEdit.group(["o"], onto: ["o", "m"], in: Self.tree)
+        }
+    }
+
+    @Test func rekeysToAFreeKey() throws {
+        let result = try TreeEdit.rekey(["s"], to: "x", at: [], in: Self.tree)
+        #expect(result.map(\.key) == ["t", "o", "x"])
+    }
+
+    @Test func rekeyOntoATakenKeyFails() {
+        #expect(throws: TreeEdit.Failure.duplicateKey("t")) {
+            try TreeEdit.rekey(["s"], to: "t", at: [], in: Self.tree)
+        }
+    }
+}
+
+struct TreeEditLiftTests {
+    @Test func lastItemReplacesItsGroupOnTheGroupsKey() throws {
+        let tree = [
+            Node(key: "t", label: "Tools", content: .group([Node(key: "s", content: .action(Action(kind: .app, value: "Safari")))])),
+            Node(key: "m", content: .action(Action(kind: .app, value: "Mail"))),
+        ]
+        let result = try TreeEdit.move(["t", "s"], to: .inside([]), in: tree)
+        #expect(result.map(\.key) == ["t", "m"])
+        #expect(result[0].action?.value == "Safari")
+    }
+
+    @Test func oneOfSeveralKeepsItsOwnKey() throws {
+        let tree = [Node(key: "t", content: .group([
+            Node(key: "s", content: .action(Action(kind: .app, value: "Safari"))),
+            Node(key: "c", content: .action(Action(kind: .app, value: "Chrome"))),
+        ]))]
+        let result = try TreeEdit.move(["t", "s"], to: .inside([]), in: tree)
+        #expect(result.map(\.key) == ["t", "s"])
+        #expect(result[0].children.map(\.key) == ["c"])
+    }
+}
