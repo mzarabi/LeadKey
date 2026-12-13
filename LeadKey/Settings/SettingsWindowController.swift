@@ -5,6 +5,8 @@ import SwiftUI
 /// (panel ⌘, menu bar, URL scheme, re-launch).
 final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     private let navigation = SettingsNavigation()
+    /// Called after Settings opens or closes, so the Dock icon can follow.
+    var onVisibilityChange: (Bool) -> Void = { _ in }
 
     init(model: AppModel) {
         let host = NSHostingController(rootView: SettingsRootView(model: model, navigation: navigation))
@@ -34,5 +36,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         if !window.isVisible { window.center() }
         showWindow(nil)
         NSApp.activate()
+        onVisibilityChange(true)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        onVisibilityChange(false)
     }
 }

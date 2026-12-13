@@ -8,6 +8,42 @@ struct LeaderKeySettingsView: View {
     var body: some View {
         SettingsPage {
             LeaderKeySettingsSections(preferences: preferences, trigger: trigger)
+            SettingsSection(title: "Apps") {
+                SettingsRow(
+                    title: "App key when the app is in front",
+                    subtitle: "Hide the app, or bring its next window forward."
+                ) {
+                    Picker("", selection: $preferences.sameAppBehavior) {
+                        ForEach(SameAppBehavior.allCases) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
+                }
+            }
+            SettingsSection(title: "Tab") {
+                SettingsRow(
+                    title: "Tab while holding the leader key",
+                    subtitle: "Switch to the last app, or cycle the front app's windows."
+                ) {
+                    Picker("", selection: $preferences.tabBehavior) {
+                        ForEach(TabBehavior.allCases) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
+                }
+            }
+            .disabled(preferences.triggerMode != .modifierHold)
+            .opacity(preferences.triggerMode == .modifierHold ? 1 : 0.4)
+            SettingsSection(title: "Panel") {
+                SettingsRow(title: "Leader key again") {
+                    Picker("", selection: $preferences.reactivateBehavior) {
+                        Text("Closes LeadKey").tag(ReactivateBehavior.hide)
+                        Text("Goes back to the top").tag(ReactivateBehavior.reset)
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
+                }
+            }
             SearchSettingsSection(preferences: preferences)
                 .disabled(preferences.triggerMode != .modifierHold)
                 .opacity(preferences.triggerMode == .modifierHold ? 1 : 0.4)
@@ -41,7 +77,7 @@ struct LeaderKeySettingsSections: View {
                         ForEach(ModifierKey.allCases) { Text($0.displayName).tag($0) }
                     }
                     .labelsHidden()
-                    .fixedSize()
+                    .settingsMenu()
                 }
                 SettingsRow(title: "Require a double tap") {
                     Toggle("", isOn: $preferences.doubleTap)
@@ -56,17 +92,17 @@ struct LeaderKeySettingsSections: View {
 
     private var modeDescription: String {
         switch preferences.triggerMode {
-        case .modifierTap: "Tap the modifier on its own, then type the keys."
-        case .modifierHold: "Hold the modifier and type the keys. Let go inside a group to keep typing. Also unlocks search."
+        case .modifierTap: "Tap the modifier, then type the keys."
+        case .modifierHold: "Hold the modifier, type, let go. Also unlocks search."
         }
     }
 
     private var modifierFootnote: String {
         switch preferences.triggerMode {
         case .modifierHold:
-            "While you hold it, keys in your config are taken by LeadKey instead of the app in front. Other keys work as normal shortcuts."
+            "Your keys go to LeadKey, not the app in front."
         default:
-            "Using the key in a shortcut, like ⌘C, won't open LeadKey."
+            "Using it in a shortcut, like ⌘C, won't trigger it."
         }
     }
 }
@@ -88,7 +124,7 @@ struct PermissionSettingsSection: View {
                 } else {
                     SettingsRow(
                         title: name,
-                        subtitle: permissionReason + " If turning it on doesn't help, quit and reopen LeadKey."
+                        subtitle: permissionReason + " Still stuck? Reopen LeadKey."
                     ) {
                         Button("Grant Access…") { trigger.requestAccess() }
                     }
@@ -100,9 +136,9 @@ struct PermissionSettingsSection: View {
     private var permissionReason: String {
         switch preferences.triggerMode {
         case .modifierHold:
-            "LeadKey needs Accessibility to take the keys you type while holding the leader, so the app in front doesn't get them."
+            "Needed to take your keys while you hold the leader."
         case .modifierTap:
-            "LeadKey needs Input Monitoring to notice a modifier tap. It only watches key presses and never changes them."
+            "Needed to notice a modifier tap."
         }
     }
 }
