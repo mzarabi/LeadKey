@@ -73,6 +73,53 @@ nonisolated enum SameAppBehavior: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// What the panel is made of.
+nonisolated enum PanelTheme: String, CaseIterable, Identifiable, Sendable {
+    case glass, frosted, solid
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .glass: "Glass"
+        case .frosted: "Frosted"
+        case .solid: "Solid"
+        }
+    }
+}
+
+nonisolated enum PanelSize: String, CaseIterable, Identifiable, Sendable {
+    case small, medium, large
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+
+    /// Multiplier for text and the widths of the cheatsheet and search.
+    var scale: Double {
+        switch self {
+        case .small: 0.9
+        case .medium: 1
+        case .large: 1.2
+        }
+    }
+}
+
+nonisolated enum PanelFont: String, CaseIterable, Identifiable, Sendable {
+    case system, rounded, serif, monospaced
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+}
+
+nonisolated enum PanelAccent: String, CaseIterable, Identifiable, Sendable {
+    case system, blue, purple, pink, red, orange, yellow, green, graphite
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+}
+
+nonisolated enum ColorSchemeOverride: String, CaseIterable, Identifiable, Sendable {
+    case system, light, dark
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+}
+
 /// User settings, persisted to `UserDefaults`.
 @Observable
 final class Preferences {
@@ -90,6 +137,17 @@ final class Preferences {
     var sameAppBehavior: SameAppBehavior { didSet { defaults.set(sameAppBehavior.rawValue, forKey: Keys.sameApp) } }
     var panelPosition: PanelPosition { didSet { defaults.set(panelPosition.rawValue, forKey: Keys.panelPosition) } }
     var appVisibility: AppVisibility { didSet { defaults.set(appVisibility.rawValue, forKey: Keys.appVisibility) } }
+    /// Panel window opacity, 0.5...1.
+    var panelOpacity: Double { didSet { defaults.set(panelOpacity, forKey: Keys.panelOpacity) } }
+    /// Fade instead of spring when the panel appears, on top of the system Reduce Motion setting.
+    var reduceAnimations: Bool { didSet { defaults.set(reduceAnimations, forKey: Keys.reduceAnimations) } }
+    var panelTheme: PanelTheme { didSet { defaults.set(panelTheme.rawValue, forKey: Keys.panelTheme) } }
+    var panelSize: PanelSize { didSet { defaults.set(panelSize.rawValue, forKey: Keys.panelSize) } }
+    var panelFont: PanelFont { didSet { defaults.set(panelFont.rawValue, forKey: Keys.panelFont) } }
+    var panelAccent: PanelAccent { didSet { defaults.set(panelAccent.rawValue, forKey: Keys.panelAccent) } }
+    var colorScheme: ColorSchemeOverride { didSet { defaults.set(colorScheme.rawValue, forKey: Keys.colorScheme) } }
+    /// Whether search remembers what you pick and ranks it higher.
+    var searchHistoryEnabled: Bool { didSet { defaults.set(searchHistoryEnabled, forKey: Keys.searchHistoryEnabled) } }
     var configPath: String { didSet { defaults.set(configPath, forKey: Keys.configPath) } }
 
     /// The menu bar half of `appVisibility`, for `MenuBarExtra(isInserted:)`. Removing the icon
@@ -118,6 +176,14 @@ final class Preferences {
         appVisibility = defaults.string(forKey: Keys.appVisibility).flatMap(AppVisibility.init)
             ?? AppVisibility(menuBar: legacyMenuBar, dock: false)
         configPath = defaults.string(forKey: Keys.configPath) ?? Self.defaultConfigPath
+        panelOpacity = min(max(defaults.object(forKey: Keys.panelOpacity) as? Double ?? 1, 0.5), 1)
+        reduceAnimations = defaults.bool(forKey: Keys.reduceAnimations)
+        panelTheme = defaults.string(forKey: Keys.panelTheme).flatMap(PanelTheme.init) ?? .glass
+        panelSize = defaults.string(forKey: Keys.panelSize).flatMap(PanelSize.init) ?? .medium
+        panelFont = defaults.string(forKey: Keys.panelFont).flatMap(PanelFont.init) ?? .system
+        panelAccent = defaults.string(forKey: Keys.panelAccent).flatMap(PanelAccent.init) ?? .system
+        colorScheme = defaults.string(forKey: Keys.colorScheme).flatMap(ColorSchemeOverride.init) ?? .system
+        searchHistoryEnabled = defaults.object(forKey: Keys.searchHistoryEnabled) as? Bool ?? true
     }
 
     static let defaultConfigPath = "~/.config/leadkey/config.yaml"
@@ -136,5 +202,13 @@ final class Preferences {
         static let appVisibility = "appVisibility"
         static let legacyShowMenuBarIcon = "showMenuBarIcon"
         static let configPath = "configPath"
+        static let panelOpacity = "panelOpacity"
+        static let reduceAnimations = "reduceAnimations"
+        static let panelTheme = "panelTheme"
+        static let panelSize = "panelSize"
+        static let panelFont = "panelFont"
+        static let panelAccent = "panelAccent"
+        static let colorScheme = "colorSchemeOverride"
+        static let searchHistoryEnabled = "searchHistoryEnabled"
     }
 }

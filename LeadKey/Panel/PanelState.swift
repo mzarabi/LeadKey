@@ -16,6 +16,11 @@ final class PanelState {
     var rejectCount = 0
     /// Symbol for the leader key, shown at the start of the breadcrumbs.
     var leaderSymbol = "command"
+    /// Preference: fade instead of spring.
+    var reduceAnimations = false
+    var style = PanelStyle()
+    /// Preference: rank search results by past picks.
+    var searchHistoryEnabled = true
     /// Hold-type-release search: what's been typed once it stopped being a path in the tree.
     var query = "" {
         didSet { if query != oldValue { selectedIndex = 0 } }
@@ -54,7 +59,7 @@ final class PanelState {
             for: query,
             nodes: config.nodes,
             apps: AppCatalog.shared.apps,
-            boosts: SearchHistory.shared.boosts(for: query)
+            boosts: searchHistoryEnabled ? SearchHistory.shared.boosts(for: query) : [:]
         )
     }
 
@@ -77,4 +82,51 @@ final class PanelState {
     var items: [Node] {
         path.last?.children ?? config.nodes
     }
+}
+
+/// How the panel looks, handed to every view in it through the environment.
+struct PanelStyle: Equatable {
+    var theme = PanelTheme.glass
+    var scale: Double = 1
+    var design = Font.Design.default
+    var accent: Color?
+
+    func font(_ size: CGFloat, weight: Font.Weight = .regular, design override: Font.Design? = nil) -> Font {
+        .system(size: size * scale, weight: weight, design: override ?? design)
+    }
+
+    func width(_ points: CGFloat) -> CGFloat { points * scale }
+}
+
+private struct PanelStyleKey: EnvironmentKey {
+    static let defaultValue = PanelStyle()
+}
+
+extension EnvironmentValues {
+    var panelStyle: PanelStyle {
+        get { self[PanelStyleKey.self] }
+        set { self[PanelStyleKey.self] = newValue }
+    }
+}
+
+private struct PanelSurface<S: Shape>: ViewModifier {
+    @Environment(\.panelStyle) private var style
+    let shape: S
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        switch style.theme {
+        case .glass:
+            content.glassEffect(.regular, in: shape)
+        case .frosted:
+            content.background(.regularMaterial, in: shape).overlay { shape.stroke(.separator, lineWidth: 0.5) }
+        case .solid:
+            content.background(Color(nsColor: .windowBackgroundColor), in: shape).overlay { shape.stroke(.separator, lineWidth: 0.5) }
+        }
+    }
+}
+
+extension View {
+    /// The panel's background in the chosen theme.
+    func panelSurface<S: Shape>(in shape: S) -> some View { modifier(PanelSurface(shape: shape)) }
 }

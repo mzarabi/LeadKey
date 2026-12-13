@@ -1,14 +1,16 @@
 import SwiftUI
 
 enum SettingsTab: Int, CaseIterable, Identifiable {
-    case general, behavior, keys, about
+    case general, appearance, behavior, search, keys, about
 
     var id: Int { rawValue }
 
     var title: String {
         switch self {
         case .general: "General"
+        case .appearance: "Appearance"
         case .behavior: "Behavior"
+        case .search: "Search"
         case .keys: "Keys"
         case .about: "About"
         }
@@ -17,7 +19,9 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .general: "gearshape.fill"
+        case .appearance: "paintbrush.fill"
         case .behavior: "slider.horizontal.3"
+        case .search: "magnifyingglass"
         case .keys: "keyboard.fill"
         case .about: "info"
         }
@@ -26,7 +30,9 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
     var tint: Color {
         switch self {
         case .general: .gray
+        case .appearance: .pink
         case .behavior: .indigo
+        case .search: .blue
         case .keys: .orange
         case .about: .teal
         }
@@ -36,7 +42,9 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
     var keywords: String {
         switch self {
         case .general: "leader key trigger launch login dock menu bar position screen modifier tap hold shortcut permission accessibility input monitoring"
-        case .behavior: "apps search cheatsheet history delay hide cycle"
+        case .appearance: "panel theme glass frosted solid size font accent color light dark opacity transparent animation motion reduce look"
+        case .behavior: "apps cheatsheet hide cycle pause"
+        case .search: "history delay results remember forget rank type"
         case .keys: "editor tree groups apps actions config yaml file reload location issues"
         case .about: "version"
         }
@@ -44,14 +52,14 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
 
     var sectionTitle: String {
         switch self {
-        case .general, .behavior: "Settings"
+        case .general, .appearance, .behavior, .search: "Settings"
         case .keys: "Config"
         case .about: "LeadKey"
         }
     }
 
     /// Pages sit in groups, separated by a gap in the sidebar.
-    static let groups: [[SettingsTab]] = [[.general, .behavior], [.keys], [.about]]
+    static let groups: [[SettingsTab]] = [[.general, .appearance, .behavior, .search], [.keys], [.about]]
 }
 
 @Observable
@@ -104,7 +112,9 @@ struct SettingsRootView: View {
     private var detail: some View {
         switch navigation.selection {
         case .general: GeneralSettingsView(preferences: model.preferences, trigger: model.trigger)
+        case .appearance: AppearanceSettingsView(preferences: model.preferences)
         case .behavior: BehaviorSettingsView(preferences: model.preferences)
+        case .search: SearchSettingsView(preferences: model.preferences)
         case .keys: KeysSettingsView(model: model)
         case .about: AboutSettingsView()
         }

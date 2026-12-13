@@ -7,7 +7,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     private let preferences: Preferences
     var onOpenSettings: () -> Void = {}
 
-    private static let panelSize = NSSize(width: 760, height: 620)
+    private static let panelSize = NSSize(width: 960, height: 760)
     private var cheatsheetTask: Task<Void, Never>?
 
     private lazy var panel: LeaderPanel = {
@@ -61,6 +61,10 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// is actually drawn. Showing again mid-fade-out reverses the fade in place.
     private func present(key: Bool) {
         presentation += 1
+        state.reduceAnimations = preferences.reduceAnimations
+        state.searchHistoryEnabled = preferences.searchHistoryEnabled
+        panel.alphaValue = preferences.panelOpacity
+        applyAppearance()
         let wasFading = isFadingOut
         isFadingOut = false
         if !panel.isVisible || !wasFading { position() }
@@ -127,6 +131,34 @@ final class PanelController: NSObject, NSWindowDelegate {
                 self.showPassive()
             }
             withAnimation(.smooth(duration: 0.2)) { self.state.showCheatsheet = true }
+        }
+    }
+
+    /// Copies the look settings onto the panel state and window.
+    private func applyAppearance() {
+        state.style.theme = preferences.panelTheme
+        state.style.scale = preferences.panelSize.scale
+        state.style.design = switch preferences.panelFont {
+        case .system: .default
+        case .rounded: .rounded
+        case .serif: .serif
+        case .monospaced: .monospaced
+        }
+        state.style.accent = switch preferences.panelAccent {
+        case .system: nil
+        case .blue: .blue
+        case .purple: .purple
+        case .pink: .pink
+        case .red: .red
+        case .orange: .orange
+        case .yellow: .yellow
+        case .green: .green
+        case .graphite: .gray
+        }
+        panel.appearance = switch preferences.colorScheme {
+        case .system: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
         }
     }
 
@@ -427,7 +459,9 @@ extension PanelController: HoldModeDelegate {
                 }
                 return
             }
-            SearchHistory.shared.record(query: state.query, itemKey: result.itemKey)
+            if preferences.searchHistoryEnabled {
+                SearchHistory.shared.record(query: state.query, itemKey: result.itemKey)
+            }
             hide()
             ActionRunner.run(action, sameApp: preferences.sameAppBehavior)
         }

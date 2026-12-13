@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// How the panel behaves once it's open: app keys, search and the cheatsheet.
+/// How the panel behaves once it's open: app keys and the cheatsheet.
 struct BehaviorSettingsView: View {
     @Bindable var preferences: Preferences
 
@@ -16,31 +16,6 @@ struct BehaviorSettingsView: View {
                     }
                     .labelsHidden()
                     .fixedSize()
-                }
-            }
-
-            SettingsSection(title: "Search") {
-                SettingsRow(
-                    title: "Show results after",
-                    subtitle: "Hold the leader and type to search your keys and installed apps; let go to open the highlighted result."
-                ) {
-                    HStack {
-                        Slider(value: $preferences.searchDelay, in: 0...3, step: 0.1)
-                            .frame(width: 140)
-                        Group {
-                            if preferences.searchDelay == 0 {
-                                Text("Immediately")
-                            } else {
-                                Text("\(preferences.searchDelay, format: .number.precision(.fractionLength(1))) s")
-                                    .monospacedDigit()
-                            }
-                        }
-                        .foregroundStyle(.secondary)
-                        .frame(width: 76, alignment: .trailing)
-                    }
-                }
-                SettingsRow(title: "Search history", subtitle: "Search remembers what you pick and ranks it higher.") {
-                    Button("Forget") { SearchHistory.shared.clear() }
                 }
             }
 
