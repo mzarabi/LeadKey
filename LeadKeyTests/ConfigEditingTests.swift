@@ -9,7 +9,7 @@ struct ConfigWriterTests {
             Node(key: "m", content: .action(Action(kind: .app, value: "/System/Applications/Messages.app"))),
             Node(key: "g", label: "GitHub: home", content: .action(Action(kind: .url, value: "https://github.com/?q=a#b"))),
         ])),
-        Node(key: "y", content: .action(Action(kind: .command, value: "echo 'hi' # not a comment"))),
+        Node(key: "y", label: "echo 'hi' # not a comment", content: .action(Action(kind: .system, value: "mute"))),
         Node(key: "~", content: .action(Action(kind: .folder, value: "~/Repos"))),
         Node(key: "1", label: "true", content: .action(Action(kind: .url, value: "raycast://extensions/x"))),
         Node(key: "e", label: "Empty", content: .group([])),

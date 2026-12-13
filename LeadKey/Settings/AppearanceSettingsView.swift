@@ -65,6 +65,24 @@ struct AppearanceSettingsView: View {
                         .toggleStyle(.switch)
                 }
             }
+
+            SettingsSection(title: "Where") {
+                SettingsRow(title: "Position") {
+                    Picker("", selection: $preferences.panelPosition) {
+                        ForEach(PanelPosition.allCases) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                }
+                SettingsRow(title: "Screen") {
+                    Picker("", selection: $preferences.panelScreen) {
+                        Text("Screen with the pointer").tag(PanelScreen.mouse)
+                        Text("Primary screen").tag(PanelScreen.primary)
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                }
+            }
         }
     }
 }

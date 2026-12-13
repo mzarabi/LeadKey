@@ -1,7 +1,22 @@
 import KeyboardShortcuts
 import SwiftUI
 
-/// The leader-key sections shown at the top of General.
+/// The Leader Key page: how it's triggered, plus search when the trigger is Hold.
+struct LeaderKeySettingsView: View {
+    @Bindable var preferences: Preferences
+    let trigger: TriggerManager
+
+    var body: some View {
+        SettingsPage {
+            LeaderKeySettingsSections(preferences: preferences, trigger: trigger)
+            if preferences.triggerMode == .modifierHold {
+                SearchSettingsSection(preferences: preferences)
+            }
+        }
+    }
+}
+
+/// The trigger sections of the Leader Key page.
 struct LeaderKeySettingsSections: View {
     @Bindable var preferences: Preferences
     let trigger: TriggerManager
@@ -39,8 +54,6 @@ struct LeaderKeySettingsSections: View {
                         }
                     }
                 }
-                permissionSection
-
             case .shortcut:
                 SettingsSection {
                     SettingsRow(title: "Shortcut", subtitle: "Any key combination, for example ⌃Space or F12.") {
@@ -53,9 +66,9 @@ struct LeaderKeySettingsSections: View {
 
     private var modeDescription: String {
         switch preferences.triggerMode {
-        case .modifierTap: "Tap the modifier on its own, then type the keys."
-        case .modifierHold: "Hold the modifier and type the keys while holding it. Inside a group, a small pill shows where you are, and you can let go and keep typing."
-        case .shortcut: "Press a key combination, then type the keys."
+        case .modifierTap: "Tap the modifier on its own, then type the keys. Search is only available in Hold mode."
+        case .modifierHold: "Hold the modifier and type the keys while holding it. Inside a group, a small pill shows where you are, and you can let go and keep typing. Hold mode also unlocks search."
+        case .shortcut: "Press a key combination, then type the keys. Search is only available in Hold mode."
         }
     }
 
@@ -67,22 +80,28 @@ struct LeaderKeySettingsSections: View {
             "Using the key in a shortcut, like ⌘C, won't open LeadKey."
         }
     }
+}
 
-    @ViewBuilder
-    private var permissionSection: some View {
-        let name = preferences.triggerMode.permissionName ?? ""
-        SettingsSection(title: "Permission") {
-            if trigger.hasPermission {
-                SettingsRow(title: name) {
-                    Label("Granted", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                }
-            } else {
-                SettingsRow(
-                    title: name,
-                    subtitle: permissionReason + " If turning it on doesn't help, quit and reopen LeadKey."
-                ) {
-                    Button("Grant Access…") { trigger.requestAccess() }
+/// Shows whether the permission the current trigger needs is granted. Nothing for Shortcut.
+struct PermissionSettingsSection: View {
+    let preferences: Preferences
+    let trigger: TriggerManager
+
+    var body: some View {
+        if let name = preferences.triggerMode.permissionName {
+            SettingsSection(title: "Permission") {
+                if trigger.hasPermission {
+                    SettingsRow(title: name) {
+                        Label("Granted", systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                    }
+                } else {
+                    SettingsRow(
+                        title: name,
+                        subtitle: permissionReason + " If turning it on doesn't help, quit and reopen LeadKey."
+                    ) {
+                        Button("Grant Access…") { trigger.requestAccess() }
+                    }
                 }
             }
         }

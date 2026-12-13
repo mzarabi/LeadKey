@@ -31,7 +31,7 @@ Prefer not to hold? Tap the leader on its own and type the same keys.
 Use a modifier you barely touch, like right ⌘, right ⌥ or fn, as your leader. Pressed on its own it opens LeadKey. Combined with another key it does what it always did, so ⌘C and ⌘V keep working.
 
 **Type to find anything.**
-Hold the leader and start typing a name. LeadKey fuzzy-searches your keys and every installed app, so `team`, `mst` or `ms teams` all find Microsoft Teams. It learns which result you pick for what you type and ranks it higher next time. Use ↑↓ to choose another result, then let go to open it.
+Search works in Hold mode only (its settings appear under Settings › Leader Key when Hold is selected). Hold the leader and start typing a name. LeadKey fuzzy-searches your keys and every installed app, so `team`, `mst` or `ms teams` all find Microsoft Teams. It learns which result you pick for what you type and ranks it higher next time. Use ↑↓ to choose another result, then let go to open it.
 
 **Press again to hide or cycle.**
 If the app is already in front, its key hides it or brings its next window forward. One key launches the app, switches to it and puts it away again. While holding the leader, **Tab** jumps back to the previous app (like rcmd's last-app toggle) or cycles the front app's windows, whichever you pick in Settings › Behavior.
@@ -40,7 +40,7 @@ If the app is already in front, its key hides it or brings its next window forwa
 A quick press shows no window at all: the app just opens. Keep holding and a Liquid Glass pill appears in the corner you choose. Pause and the cheatsheet or the search results fade in. Let go and they're gone.
 
 **Edit visually or in YAML.**
-Build your keys on a map of your own keyboard: every assigned key lights up with its app icon, free keys are dashed, and a click on one assigns an app, link, folder, command or group. Drag a key onto another to make a group, or onto a group to move it in. Or edit `config.yaml` directly: it reloads the moment you save, and any problems are listed with the exact item at fault.
+Build your keys on a map of your own keyboard: every assigned key lights up with its app icon, free keys are dashed, and a click on one assigns an app, link, folder, system action, shortcut or group. Drag a key onto another to make a group, or onto a group to move it in. Or edit `config.yaml` directly: it reloads the moment you save, and any problems are listed with the exact item at fault.
 
 **Native and private.**
 Built in Swift and SwiftUI for macOS 26. LeadKey makes no network connections. It asks only for the one permission the trigger mode you choose needs, and takes nothing while a password field is focused.
@@ -53,7 +53,7 @@ Built in Swift and SwiftUI for macOS 26. LeadKey makes no network connections. I
    git clone https://github.com/mzarabi/LeadKey.git && cd LeadKey
    make install          # builds a Release copy into /Applications and launches it
    ```
-2. **Pick your leader** in Settings › General: a lone modifier tap, a hold, or a regular shortcut.
+2. **Pick your leader** in Settings › Leader Key: a lone modifier tap, a hold, or a regular shortcut.
 3. **Grant the permission** it asks for. Only Tap and Hold need one.
 4. **Try it.** Press the leader and then `?` to see every key. A starter config with Terminal, Finder, Safari and friends is ready on first launch.
 
@@ -91,12 +91,14 @@ Edit keys in **Settings › Keys**, or by hand in `~/.config/leadkey/config.yaml
   group:
     - { key: d, folder: ~/Downloads }
 
+- key: h
+  shortcut: Morning routine      # runs a macOS Shortcut by name
+
 - key: l
-  command: pmset displaysleepnow     # runs in your shell, with your login environment
-  label: Lock screen
+  system: lock                       # lock, sleep, display-sleep, screensaver, dark-mode, mute, volume-up, volume-down
 ```
 
-- Each item has a single-character `key` (case-sensitive) and exactly one of `app`, `url`, `command`, `folder` or `group`. `label` and `icon` are optional.
+- Each item has a single-character `key` (case-sensitive) and exactly one of `app`, `url`, `folder`, `system`, `shortcut` or `group`. `label` and `icon` are optional.
 - Saving from Settings rewrites the file without comments. If it had comments, the old version is first kept as `config.yaml.bak`.
 - The file's location can be changed in Settings › Config.
 
@@ -171,7 +173,7 @@ LeadKey/
   Config/     YAML parser + validation, ConfigStore, FileWatcher
   Panel/      NSPanel + SwiftUI views, key handling
   Search/     fuzzy matcher, search index, learned history
-  Actions/    ActionRunner (apps, URLs, folders, shell commands), app hide/cycle, last-app tracking, notifications
+  Actions/    ActionRunner (apps, URLs, folders), system actions, app hide/cycle, last-app tracking, notifications
   Settings/   Settings window: sidebar pages, keyboard map and key editor
 LeadKeyTests/ Swift Testing tests for the parser, triggers, search and URL scheme
 ```

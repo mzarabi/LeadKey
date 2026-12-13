@@ -21,7 +21,6 @@ final class AppModel {
     func start() {
         // Load the config before the trigger can fire, so the first panel is never empty.
         config.start()
-        ShellEnvironment.shared.refresh()
 
         appTracker.start()
         panel.appTracker = appTracker
@@ -43,10 +42,9 @@ final class AppModel {
         config.setURL(preferences.configURL)
     }
 
-    /// A manual reload: the config, and the shell environment in case a profile changed.
+    /// A manual reload of the config.
     func reload() {
         config.reload()
-        ShellEnvironment.shared.refresh()
     }
 
     func handle(_ url: URL) {

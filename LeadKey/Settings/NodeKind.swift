@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What a key does, as far as colour and wording go. One place so the map, list and panel agree.
 enum NodeKind: CaseIterable, Identifiable {
-    case app, link, folder, command, group
+    case app, link, folder, system, shortcut, group
 
     var id: Self { self }
 
@@ -14,7 +14,8 @@ enum NodeKind: CaseIterable, Identifiable {
             case .app: self = .app
             case .url: self = .link
             case .folder: self = .folder
-            case .command: self = .command
+            case .system: self = .system
+            case .shortcut: self = .shortcut
             }
         }
     }
@@ -24,7 +25,8 @@ enum NodeKind: CaseIterable, Identifiable {
         case .app: "App"
         case .link: "Link"
         case .folder: "Folder"
-        case .command: "Command"
+        case .system: "System"
+        case .shortcut: "Shortcut"
         case .group: "Group"
         }
     }
@@ -34,7 +36,8 @@ enum NodeKind: CaseIterable, Identifiable {
         case .app: .blue
         case .link: .green
         case .folder: .orange
-        case .command: .purple
+        case .system: .teal
+        case .shortcut: .indigo
         case .group: .pink
         }
     }

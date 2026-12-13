@@ -13,8 +13,8 @@ struct ConfigParserTests {
             - { key: m, app: /System/Applications/Messages.app }
             - { key: g, url: https://github.com, label: GitHub }
         - key: s
-          command: echo hi
-          icon: terminal
+          system: mute
+          icon: speaker
         - key: r
           folder: ~/Repos
         """
@@ -27,7 +27,7 @@ struct ConfigParserTests {
         #expect(open.displayLabel == "Open")
         #expect(open.children.map(\.key) == ["m", "g"])
         #expect(open.children[0].action == Action(kind: .app, value: "/System/Applications/Messages.app"))
-        #expect(result.nodes[2].icon == "terminal")
+        #expect(result.nodes[2].icon == "speaker")
     }
 
     @Test func derivesLabels() throws {
@@ -35,10 +35,10 @@ struct ConfigParserTests {
         - { key: a, app: /Applications/Ghostty.app }
         - { key: u, url: "https://github.com/foo" }
         - { key: f, folder: ~/Downloads }
-        - { key: c, command: ls -la }
+        - { key: c, system: dark-mode }
         """
         let labels = try ConfigParser.parse(yaml).nodes.map(\.displayLabel)
-        #expect(labels == ["Ghostty", "github.com", "Downloads", "ls -la"])
+        #expect(labels == ["Ghostty", "github.com", "Downloads", "Toggle dark mode"])
     }
 
     @Test func reportsDuplicateKeysAndKeepsFirst() throws {

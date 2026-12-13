@@ -42,8 +42,11 @@ struct KeyDetailPanel: View {
         switch node.content {
         case .group(let children): children.count == 1 ? "1 item" : "\(children.count) items"
         case .action(let action):
-            action.kind == .app || action.kind == .folder
-                ? (action.value as NSString).abbreviatingWithTildeInPath : action.value
+            switch action.kind {
+            case .app, .folder: (action.value as NSString).abbreviatingWithTildeInPath
+            case .system: SystemAction.named(action.value)?.title ?? action.value
+            default: action.value
+            }
         }
     }
 
@@ -88,15 +91,20 @@ struct KeyDetailPanel: View {
             }
             TextField("Key", text: $key, prompt: Text("One character"))
                 .onChange(of: key) { _, new in if new.count > 1 { key = String(new.suffix(1)) } }
-            if let action = node.action {
+            TextField("Name", text: $label, prompt: Text("Name (optional)"))
+            if let action = node.action, action.kind == .system {
+                Picker("Action", selection: $value) {
+                    ForEach(SystemAction.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+            } else if node.action?.kind == .shortcut {
+                ShortcutPicker(value: $value)
+            } else if let action = node.action {
                 TextField(
-                    action.kind == .url ? "URL" : action.kind == .folder ? "Folder" : action.kind == .app ? "App path" : "Command",
+                    action.kind == .url ? "URL" : action.kind == .folder ? "Folder" : action.kind == .app ? "App path" : action.kind == .shortcut ? "Shortcut name" : "Value",
                     text: $value, axis: .vertical
                 )
                 .lineLimit(1...4)
-                .font(action.kind == .command ? .body.monospaced() : .body)
             }
-            TextField("Name", text: $label, prompt: Text("Name (optional)"))
             TextField("Icon", text: $icon, prompt: Text("SF Symbol name or image path (optional)"))
             if let error {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -166,7 +174,7 @@ final class AddDraft {
     func reset() { step = nil; value = ""; label = "" }
 }
 
-/// Panel for a free key: pick an app straight away, or start a link, folder, command or group.
+/// Panel for a free key: pick an app straight away, or start a link, folder, system action, shortcut or group.
 struct KeyAddPanel: View {
     let key: String
     let onPickApp: (AppEntry) -> Void
@@ -237,6 +245,7 @@ struct KeyAddPanel: View {
                     Text(formHint(kind)).font(.caption).foregroundStyle(.secondary)
                 }
             }
+            TextField("Name", text: draft.label, prompt: Text("Name (optional)"))
             switch kind {
             case .link:
                 TextField("URL", text: draft.value, prompt: Text("https://… or any app link"))
@@ -247,15 +256,15 @@ struct KeyAddPanel: View {
                         .focused($searchFocused)
                     Button("Choose…", action: onChooseFolder)
                 }
-            case .command:
-                TextField("Command", text: draft.value, prompt: Text("Runs in your login shell"), axis: .vertical)
-                    .lineLimit(2...4)
-                    .font(.body.monospaced())
-                    .focused($searchFocused)
+            case .shortcut:
+                ShortcutPicker(value: draft.value, focus: $searchFocused)
+            case .system:
+                Picker("Action", selection: draft.value) {
+                    ForEach(SystemAction.allCases) { Text($0.title).tag($0.rawValue) }
+                }
             default:
                 EmptyView()
             }
-            TextField("Name", text: draft.label, prompt: Text("Name (optional)"))
             if let error {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.red).font(.callout).lineLimit(2)
@@ -276,7 +285,8 @@ struct KeyAddPanel: View {
         switch kind {
         case .link: "Opens in your default browser or app."
         case .folder: "Opens in Finder."
-        case .command: "Runs in your login shell."
+        case .system: "Lock, sleep, dark mode, volume and more."
+        case .shortcut: "Runs a shortcut from the Shortcuts app."
         default: "Add items to it after creating."
         }
     }
@@ -287,7 +297,8 @@ struct KeyAddPanel: View {
         case .group: .group([])
         case .link: .action(Action(kind: .url, value: text))
         case .folder: .action(Action(kind: .folder, value: text))
-        case .command: .action(Action(kind: .command, value: draft.value))
+        case .system: .action(Action(kind: .system, value: text))
+        case .shortcut: .action(Action(kind: .shortcut, value: text))
         case .app: .action(Action(kind: .app, value: text))
         }
         let name = draft.label.trimmingCharacters(in: .whitespaces)
@@ -350,8 +361,11 @@ struct KeyAddPanel: View {
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
             HStack(spacing: 7) {
-                ForEach([NodeKind.link, .folder, .command, .group]) { kind in
-                    Button(kind.title) { draft.step = kind }
+                ForEach([NodeKind.link, .folder, .system, .shortcut, .group]) { kind in
+                    Button(kind.title) {
+                        if kind == .system { draft.value = SystemAction.allCases[0].rawValue }
+                        draft.step = kind
+                    }
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.capsule)
                         .controlSize(.small)

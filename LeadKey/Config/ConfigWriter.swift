@@ -7,7 +7,7 @@ nonisolated enum ConfigWriter {
     static let header = """
         # LeadKey config. Edited from LeadKey Settings › Keys, but hand edits work too
         # and reload automatically. Each item has a one-character `key` and exactly one of
-        # `app`, `url`, `command`, `folder` or `group`; `label` and `icon` are optional.
+        # `app`, `url`, `folder`, `system`, `shortcut` or `group`; `label` and `icon` are optional.
         # Saving from Settings rewrites this file without comments. If it had any, the
         # previous version is kept next to it as a .bak file.
 
