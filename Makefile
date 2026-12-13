@@ -10,7 +10,13 @@ SIGN_IDENTITY ?= -
 XCB = xcodebuild -scheme LeadKey -destination 'platform=macOS' -derivedDataPath build \
 	CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)"
 APP = build/Build/Products/Debug/LeadKey.app
-FILTER = grep -v -e SourcePackages -e iOSSimulator || true
+
+# Run xcodebuild, show only the lines matching $(2), and exit with xcodebuild's own status so a
+# failed build stops make (a plain pipe into grep would hide the failure).
+define run_xcb
+log=$$(mktemp); $(XCB) $(1) >$$log 2>&1; status=$$?; \
+grep -E "$(2)" $$log | grep -v -e SourcePackages -e iOSSimulator; rm -f $$log; exit $$status
+endef
 
 .PHONY: generate build test run install clean
 
@@ -18,10 +24,10 @@ generate:
 	@xcodegen generate -q
 
 build: generate
-	@$(XCB) build 2>&1 | grep -E "error:|warning:|\*\* BUILD" | $(FILTER)
+	@$(call run_xcb,build,error:|warning:|\*\* BUILD)
 
 test: generate
-	@$(XCB) test 2>&1 | grep -E "error:|✔|✘|\*\* TEST" | $(FILTER)
+	@$(call run_xcb,test,error:|✔|✘|\*\* TEST)
 
 run: build
 	@pkill -x LeadKey || true
@@ -29,7 +35,7 @@ run: build
 
 # Release build copied to /Applications, replacing (and relaunching) any running copy.
 install: generate
-	@$(XCB) -configuration Release build 2>&1 | grep -E "error:|\*\* BUILD" | $(FILTER)
+	@$(call run_xcb,-configuration Release build,error:|\*\* BUILD)
 	@osascript -e 'quit app "LeadKey"' 2>/dev/null || true
 	@while pgrep -xq LeadKey; do sleep 0.2; done
 	@rm -rf /Applications/LeadKey.app
