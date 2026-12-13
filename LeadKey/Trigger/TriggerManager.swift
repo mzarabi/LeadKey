@@ -1,27 +1,19 @@
 import AppKit
 import ApplicationServices
-import KeyboardShortcuts
 import Observation
-
-extension KeyboardShortcuts.Name {
-    static let activate = Self("activate")
-}
 
 nonisolated enum TriggerMode: String, CaseIterable, Identifiable, Sendable {
     /// Tap a modifier on its own, then type in the panel. Needs Input Monitoring.
     case modifierTap
     /// Hold a modifier and type the sequence while holding it. Needs Accessibility.
     case modifierHold
-    /// A regular key combination. Needs nothing.
-    case shortcut
 
     var id: String { rawValue }
 
-    var permissionName: String? {
+    var permissionName: String {
         switch self {
         case .modifierTap: "Input Monitoring"
         case .modifierHold: "Accessibility"
-        case .shortcut: nil
         }
     }
 }
@@ -36,14 +28,14 @@ protocol HoldModeDelegate: AnyObject {
     func holdCancelled()
 }
 
-/// Turns the configured leader (modifier tap, modifier hold or shortcut) into panel events.
+/// Turns the configured leader (modifier tap or modifier hold) into panel events.
 @Observable
 final class TriggerManager {
     private(set) var mode: TriggerMode = .modifierTap
     private(set) var hasPermission = true
     private(set) var isTapRunning = false
 
-    /// Tap and shortcut modes: toggle the panel.
+    /// Tap mode: toggle the panel.
     @ObservationIgnored var onTrigger: () -> Void = {}
     @ObservationIgnored weak var holdDelegate: HoldModeDelegate?
 
@@ -52,15 +44,11 @@ final class TriggerManager {
     @ObservationIgnored private var holdSession = ModifierHoldSession(key: .rightCommand)
     @ObservationIgnored private var permissionPoll: Task<Void, Never>?
 
-    var needsPermission: Bool { mode.permissionName != nil && !hasPermission }
+    var needsPermission: Bool { !hasPermission }
 
     init() {
         monitor.onEvent = { [weak self] event in
             self?.handle(event) ?? false
-        }
-        KeyboardShortcuts.onKeyDown(for: .activate) { [weak self] in
-            guard let self, self.mode == .shortcut else { return }
-            self.onTrigger()
         }
     }
 
@@ -68,26 +56,15 @@ final class TriggerManager {
         self.mode = mode
         tapDetector = ModifierTapDetector(key: key, requireDoubleTap: doubleTap)
         holdSession = ModifierHoldSession(key: key)
-        switch mode {
-        case .shortcut:
-            stopTap()
-            hasPermission = true
-            KeyboardShortcuts.enable(.activate)
-        case .modifierTap, .modifierHold:
-            KeyboardShortcuts.disable(.activate)
-            hasPermission = checkPermission()
-            if !hasPermission { promptForPermission() }
-            restartTap()
-        }
+        hasPermission = checkPermission()
+        if !hasPermission { promptForPermission() }
+        restartTap()
     }
 
     // MARK: Events
 
     private func handle(_ event: KeyEvent) -> Bool {
         switch mode {
-        case .shortcut:
-            return false
-
         case .modifierTap:
             let detectorEvent: ModifierTapDetector.Event? = switch event {
             case let .flagsChanged(keyCode, flags, time): .flagsChanged(keyCode: keyCode, flags: flags, time: time)
@@ -123,7 +100,6 @@ final class TriggerManager {
         switch mode {
         case .modifierTap: CGPreflightListenEventAccess()
         case .modifierHold: AXIsProcessTrusted()
-        case .shortcut: true
         }
     }
 
@@ -135,8 +111,6 @@ final class TriggerManager {
         case .modifierHold:
             let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
             _ = AXIsProcessTrustedWithOptions(options)
-        case .shortcut:
-            break
         }
     }
 
@@ -155,7 +129,6 @@ final class TriggerManager {
     }
 
     func refreshAccess() {
-        guard mode != .shortcut else { return }
         let granted = checkPermission()
         guard granted != hasPermission || !isTapRunning else { return }
         hasPermission = granted
@@ -177,7 +150,7 @@ final class TriggerManager {
             permissionPoll = Task { [weak self] in
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(2))
-                    guard let self, self.mode != .shortcut else { return }
+                    guard let self else { return }
                     if self.checkPermission() {
                         self.permissionPoll = nil
                         self.hasPermission = true
@@ -187,12 +160,5 @@ final class TriggerManager {
                 }
             }
         }
-    }
-
-    private func stopTap() {
-        permissionPoll?.cancel()
-        permissionPoll = nil
-        monitor.stop()
-        isTapRunning = false
     }
 }

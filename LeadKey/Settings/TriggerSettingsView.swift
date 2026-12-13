@@ -1,4 +1,3 @@
-import KeyboardShortcuts
 import SwiftUI
 
 /// The Leader Key page: how it's triggered, plus search when the trigger is Hold.
@@ -9,10 +8,11 @@ struct LeaderKeySettingsView: View {
     var body: some View {
         SettingsPage {
             LeaderKeySettingsSections(preferences: preferences, trigger: trigger)
-            if preferences.triggerMode == .modifierHold {
-                SearchSettingsSection(preferences: preferences)
-            }
+            SearchSettingsSection(preferences: preferences)
+                .disabled(preferences.triggerMode != .modifierHold)
+                .opacity(preferences.triggerMode == .modifierHold ? 1 : 0.4)
         }
+        .animation(.default, value: preferences.triggerMode)
     }
 }
 
@@ -24,11 +24,10 @@ struct LeaderKeySettingsSections: View {
     var body: some View {
         Group {
             SettingsSection(title: "Leader key") {
-                SettingsRow(title: "Trigger", subtitle: modeDescription) {
+                SettingsRow(title: "Trigger", subtitle: modeDescription, controlAlignment: .top) {
                     Picker("", selection: $preferences.triggerMode) {
                         Text("Tap").tag(TriggerMode.modifierTap)
                         Text("Hold").tag(TriggerMode.modifierHold)
-                        Text("Shortcut").tag(TriggerMode.shortcut)
                     }
                     .labelsHidden()
                     .pickerStyle(.segmented)
@@ -36,39 +35,29 @@ struct LeaderKeySettingsSections: View {
                 }
             }
 
-            switch preferences.triggerMode {
-            case .modifierTap, .modifierHold:
-                SettingsSection {
-                    SettingsRow(title: "Modifier", subtitle: modifierFootnote) {
-                        Picker("", selection: $preferences.modifierKey) {
-                            ForEach(ModifierKey.allCases) { Text($0.displayName).tag($0) }
-                        }
+            SettingsSection {
+                SettingsRow(title: "Modifier", subtitle: modifierFootnote) {
+                    Picker("", selection: $preferences.modifierKey) {
+                        ForEach(ModifierKey.allCases) { Text($0.displayName).tag($0) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                }
+                SettingsRow(title: "Require a double tap") {
+                    Toggle("", isOn: $preferences.doubleTap)
                         .labelsHidden()
-                        .fixedSize()
-                    }
-                    if preferences.triggerMode == .modifierTap {
-                        SettingsRow(title: "Require a double tap") {
-                            Toggle("", isOn: $preferences.doubleTap)
-                                .labelsHidden()
-                                .toggleStyle(.switch)
-                        }
-                    }
+                        .toggleStyle(.switch)
                 }
-            case .shortcut:
-                SettingsSection {
-                    SettingsRow(title: "Shortcut", subtitle: "Any key combination, for example ⌃Space or F12.") {
-                        KeyboardShortcuts.Recorder("", name: .activate)
-                    }
-                }
+                .disabled(preferences.triggerMode != .modifierTap)
+                .opacity(preferences.triggerMode == .modifierTap ? 1 : 0.4)
             }
         }
     }
 
     private var modeDescription: String {
         switch preferences.triggerMode {
-        case .modifierTap: "Tap the modifier on its own, then type the keys. Search is only available in Hold mode."
-        case .modifierHold: "Hold the modifier and type the keys while holding it. Inside a group, a small pill shows where you are, and you can let go and keep typing. Hold mode also unlocks search."
-        case .shortcut: "Press a key combination, then type the keys. Search is only available in Hold mode."
+        case .modifierTap: "Tap the modifier on its own, then type the keys."
+        case .modifierHold: "Hold the modifier and type the keys. Let go inside a group to keep typing. Also unlocks search."
         }
     }
 
@@ -88,7 +77,8 @@ struct PermissionSettingsSection: View {
     let trigger: TriggerManager
 
     var body: some View {
-        if let name = preferences.triggerMode.permissionName {
+        let name = preferences.triggerMode.permissionName
+        do {
             SettingsSection(title: "Permission") {
                 if trigger.hasPermission {
                     SettingsRow(title: name) {
@@ -111,7 +101,7 @@ struct PermissionSettingsSection: View {
         switch preferences.triggerMode {
         case .modifierHold:
             "LeadKey needs Accessibility to take the keys you type while holding the leader, so the app in front doesn't get them."
-        default:
+        case .modifierTap:
             "LeadKey needs Input Monitoring to notice a modifier tap. It only watches key presses and never changes them."
         }
     }

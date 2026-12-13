@@ -45,10 +45,12 @@ struct SettingsSection<Content: View>: View {
 struct SettingsRow<Control: View>: View {
     let title: String
     var subtitle: String?
+    /// `.top` keeps the control from moving when the subtitle's line count changes.
+    var controlAlignment: VerticalAlignment = .center
     @ViewBuilder var control: Control
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: controlAlignment, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                 if let subtitle {
