@@ -19,7 +19,6 @@ struct SettingsPage<Content: View>: View {
 /// A bold heading above a rounded card; rows inside are separated by thin dividers.
 struct SettingsSection<Content: View>: View {
     var title: String?
-    var footer: String?
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -38,12 +37,6 @@ struct SettingsSection<Content: View>: View {
                 }
             }
             .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
-            if let footer {
-                Text(footer)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 4)
-            }
         }
     }
 }

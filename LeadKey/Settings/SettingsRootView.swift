@@ -42,6 +42,14 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         }
     }
 
+    var sectionTitle: String {
+        switch self {
+        case .general, .behavior: "Settings"
+        case .keys: "Config"
+        case .about: "LeadKey"
+        }
+    }
+
     /// Pages sit in groups, separated by a gap in the sidebar.
     static let groups: [[SettingsTab]] = [[.general, .behavior], [.keys], [.about]]
 }
@@ -68,58 +76,28 @@ struct SettingsRootView: View {
         @Bindable var navigation = navigation
         NavigationSplitView {
             VStack(spacing: 0) {
-                searchField
-                statusRow
                 List(selection: $navigation.selection) {
-                    ForEach(matches.joined().map { $0 }, id: \.self) { SidebarRow(tab: $0).tag($0) }
+                    ForEach(matches, id: \.first) { group in
+                        Section(group.first?.sectionTitle ?? "") {
+                            ForEach(group) { SidebarRow(tab: $0).tag($0) }
+                        }
+                    }
                 }
                 .listStyle(.sidebar)
-                .environment(\.defaultMinListRowHeight, 36)
-                .scrollContentBackground(.hidden)
+                .labelStyle(.titleAndIcon)
             }
-            .navigationSplitViewColumnWidth(220)
+            .searchable(text: $query, placement: .sidebar, prompt: "Search")
+            .toolbar(removing: .sidebarToggle)
+            .navigationSplitViewColumnWidth(min: 200, ideal: 200, max: 200)
         } detail: {
             detail
-                .navigationTitle(navigation.selection.title)
         }
+        .navigationTitle(navigation.selection.title)
         .onChange(of: query) { _, _ in
             if let first = matches.first?.first, !matches.joined().contains(navigation.selection) {
                 navigation.selection = first
             }
         }
-    }
-
-    private var searchField: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("Search Settings", text: $query)
-                .textFieldStyle(.plain)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .background(.quaternary.opacity(0.6), in: .capsule)
-        .padding(.horizontal, 12)
-        .padding(.top, 8)
-        .padding(.bottom, 4)
-    }
-
-    private var statusRow: some View {
-        HStack(spacing: 10) {
-            Image(nsImage: NSImage(named: "AppIcon") ?? NSApp.applicationIconImage)
-                .resizable()
-                .frame(width: 34, height: 34)
-            VStack(alignment: .leading, spacing: 1) {
-                Text("LeadKey").fontWeight(.medium)
-                if model.trigger.needsPermission {
-                    Text("Needs permission").font(.caption).foregroundStyle(.orange)
-                } else {
-                    Text("Running").font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            Spacer()
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
     }
 
     @ViewBuilder
@@ -139,13 +117,12 @@ private struct SidebarRow: View {
     var body: some View {
         Label {
             Text(tab.title)
-                .padding(.vertical, 4)
         } icon: {
             Image(systemName: tab.symbol)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 24, height: 24)
-                .background(tab.tint.gradient, in: .rect(cornerRadius: 6))
+                .frame(width: 22, height: 22)
+                .background(tab.tint.gradient, in: .rect(cornerRadius: 5.5))
         }
     }
 }
