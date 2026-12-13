@@ -8,8 +8,8 @@ struct LeaderKeySettingsSections: View {
 
     var body: some View {
         Group {
-            SettingsSection(title: "Leader key", footer: modeDescription) {
-                SettingsRow(title: "Trigger") {
+            SettingsSection(title: "Leader key") {
+                SettingsRow(title: "Trigger", subtitle: modeDescription) {
                     Picker("", selection: $preferences.triggerMode) {
                         Text("Tap").tag(TriggerMode.modifierTap)
                         Text("Hold").tag(TriggerMode.modifierHold)
@@ -23,8 +23,8 @@ struct LeaderKeySettingsSections: View {
 
             switch preferences.triggerMode {
             case .modifierTap, .modifierHold:
-                SettingsSection(footer: modifierFootnote) {
-                    SettingsRow(title: "Modifier") {
+                SettingsSection {
+                    SettingsRow(title: "Modifier", subtitle: modifierFootnote) {
                         Picker("", selection: $preferences.modifierKey) {
                             ForEach(ModifierKey.allCases) { Text($0.displayName).tag($0) }
                         }
@@ -42,8 +42,8 @@ struct LeaderKeySettingsSections: View {
                 permissionSection
 
             case .shortcut:
-                SettingsSection(footer: "Any key combination, for example ⌃Space or F12.") {
-                    SettingsRow(title: "Shortcut") {
+                SettingsSection {
+                    SettingsRow(title: "Shortcut", subtitle: "Any key combination, for example ⌃Space or F12.") {
                         KeyboardShortcuts.Recorder("", name: .activate)
                     }
                 }

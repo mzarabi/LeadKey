@@ -12,8 +12,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
         let window = NSWindow(contentViewController: host)
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
-        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .visible
         window.toolbarStyle = .unified
+        window.titlebarSeparatorStyle = .none
+        window.titlebarAppearsTransparent = false
+        window.isMovableByWindowBackground = false
         window.setContentSize(NSSize(width: 1080, height: 680))
         window.contentMinSize = NSSize(width: 900, height: 560)
         window.isReleasedWhenClosed = false
