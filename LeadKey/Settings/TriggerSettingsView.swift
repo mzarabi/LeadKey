@@ -1,52 +1,54 @@
 import KeyboardShortcuts
 import SwiftUI
 
-struct TriggerSettingsView: View {
+/// The leader-key sections shown at the top of General.
+struct LeaderKeySettingsSections: View {
     @Bindable var preferences: Preferences
     let trigger: TriggerManager
 
     var body: some View {
-        Form {
-            Section {
-                Picker("Leader key", selection: $preferences.triggerMode) {
-                    Text("Tap").tag(TriggerMode.modifierTap)
-                    Text("Hold").tag(TriggerMode.modifierHold)
-                    Text("Shortcut").tag(TriggerMode.shortcut)
+        Group {
+            SettingsSection(title: "Leader key", footer: modeDescription) {
+                SettingsRow(title: "Trigger") {
+                    Picker("", selection: $preferences.triggerMode) {
+                        Text("Tap").tag(TriggerMode.modifierTap)
+                        Text("Hold").tag(TriggerMode.modifierHold)
+                        Text("Shortcut").tag(TriggerMode.shortcut)
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .fixedSize()
                 }
-                .pickerStyle(.segmented)
-            } footer: {
-                Text(modeDescription)
-                    .font(.caption).foregroundStyle(.secondary)
             }
 
             switch preferences.triggerMode {
             case .modifierTap, .modifierHold:
-                Section {
-                    Picker("Modifier", selection: $preferences.modifierKey) {
-                        ForEach(ModifierKey.allCases) { key in
-                            Text(key.displayName).tag(key)
+                SettingsSection(footer: modifierFootnote) {
+                    SettingsRow(title: "Modifier") {
+                        Picker("", selection: $preferences.modifierKey) {
+                            ForEach(ModifierKey.allCases) { Text($0.displayName).tag($0) }
                         }
+                        .labelsHidden()
+                        .fixedSize()
                     }
                     if preferences.triggerMode == .modifierTap {
-                        Toggle("Require a double tap", isOn: $preferences.doubleTap)
+                        SettingsRow(title: "Require a double tap") {
+                            Toggle("", isOn: $preferences.doubleTap)
+                                .labelsHidden()
+                                .toggleStyle(.switch)
+                        }
                     }
-                } footer: {
-                    Text(modifierFootnote)
-                        .font(.caption).foregroundStyle(.secondary)
                 }
                 permissionSection
 
             case .shortcut:
-                Section {
-                    KeyboardShortcuts.Recorder("Shortcut", name: .activate)
-                } footer: {
-                    Text("Any key combination, for example ⌃Space or F12.")
-                        .font(.caption).foregroundStyle(.secondary)
+                SettingsSection(footer: "Any key combination, for example ⌃Space or F12.") {
+                    SettingsRow(title: "Shortcut") {
+                        KeyboardShortcuts.Recorder("", name: .activate)
+                    }
                 }
             }
         }
-        .formStyle(.grouped)
-        .onAppear { trigger.refreshAccess() }
     }
 
     private var modeDescription: String {
@@ -69,21 +71,18 @@ struct TriggerSettingsView: View {
     @ViewBuilder
     private var permissionSection: some View {
         let name = preferences.triggerMode.permissionName ?? ""
-        Section("Permission") {
+        SettingsSection(title: "Permission") {
             if trigger.hasPermission {
-                Label("\(name) is allowed", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
-            } else {
-                Label {
-                    Text(permissionReason)
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
+                SettingsRow(title: name) {
+                    Label("Granted", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
                 }
-                HStack {
-                    Text("If turning it on doesn't help, quit and reopen LeadKey.")
-                        .font(.caption).foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Open Privacy & Security…") { trigger.requestAccess() }
+            } else {
+                SettingsRow(
+                    title: name,
+                    subtitle: permissionReason + " If turning it on doesn't help, quit and reopen LeadKey."
+                ) {
+                    Button("Grant Access…") { trigger.requestAccess() }
                 }
             }
         }

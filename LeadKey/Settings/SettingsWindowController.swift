@@ -1,49 +1,32 @@
 import AppKit
 import SwiftUI
 
-enum SettingsTab: Int, CaseIterable {
-    case general, keys, trigger, config, about
-}
-
-/// A standard toolbar-tab Settings window. It's managed from AppKit so it can be opened from
-/// anywhere (panel ⌘, menu bar, URL scheme, re-launch).
+/// A sidebar Settings window. It's managed from AppKit so it can be opened from anywhere
+/// (panel ⌘, menu bar, URL scheme, re-launch).
 final class SettingsWindowController: NSWindowController, NSWindowDelegate {
-    private let tabs = NSTabViewController()
+    private let navigation = SettingsNavigation()
 
     init(model: AppModel) {
-        tabs.tabStyle = .toolbar
-        tabs.canPropagateSelectedChildViewControllerTitle = true
+        let host = NSHostingController(rootView: SettingsRootView(model: model, navigation: navigation))
+        host.sizingOptions = []
 
-        let window = NSWindow(contentViewController: tabs)
-        window.styleMask = [.titled, .closable]
-        window.toolbarStyle = .preference
+        let window = NSWindow(contentViewController: host)
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        window.titlebarAppearsTransparent = true
+        window.toolbarStyle = .unified
+        window.setContentSize(NSSize(width: 1080, height: 680))
+        window.contentMinSize = NSSize(width: 900, height: 560)
         window.isReleasedWhenClosed = false
+        window.setFrameAutosaveName("LeadKeySettings")
         super.init(window: window)
         window.delegate = self
-
-        addTab("General", symbol: "gearshape", GeneralSettingsView(preferences: model.preferences))
-        addTab("Keys", symbol: "keyboard", KeysSettingsView(model: model))
-        addTab("Leader Key", symbol: "command", TriggerSettingsView(preferences: model.preferences, trigger: model.trigger))
-        addTab("Config", symbol: "doc.text", ConfigSettingsView(model: model))
-        addTab("About", symbol: "info.circle", AboutSettingsView())
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    private func addTab(_ title: String, symbol: String, _ view: some View) {
-        // Every tab gets the same size so the window does not jump when switching tabs.
-        let host = NSHostingController(rootView: view.frame(width: 580, height: 560))
-        host.sizingOptions = .preferredContentSize
-        host.title = title
-        let item = NSTabViewItem(viewController: host)
-        item.label = title
-        item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
-        tabs.addTabViewItem(item)
-    }
-
     func show(tab: SettingsTab? = nil) {
-        if let tab { tabs.selectedTabViewItemIndex = tab.rawValue }
+        if let tab { navigation.selection = tab }
         guard let window else { return }
         if !window.isVisible { window.center() }
         showWindow(nil)
