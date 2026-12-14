@@ -137,3 +137,15 @@ struct SettingsSlider<Readout: View>: View {
         }
     }
 }
+
+/// A red warning line, shown only when there's a message.
+struct ErrorLabel: View {
+    let message: String?
+
+    var body: some View {
+        if let message {
+            Label(message, systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.red).font(.callout).lineLimit(2)
+        }
+    }
+}
