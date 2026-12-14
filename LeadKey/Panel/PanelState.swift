@@ -53,15 +53,35 @@ final class PanelState {
     }
 
     /// Best matches for `query`; the first one runs when the leader is released.
+    /// Cached, because the views and the key handler read it several times per keystroke.
     var results: [SearchResult] {
         guard isSearching else { return [] }
-        return SearchIndex.results(
+        let apps = AppCatalog.shared.apps
+        let key = ResultsKey(
+            query: query,
+            configLoaded: config.lastLoaded,
+            appCount: apps.count,
+            history: searchHistoryEnabled
+        )
+        if let cached = resultsCache, cached.key == key { return cached.results }
+        let results = SearchIndex.results(
             for: query,
             nodes: config.nodes,
-            apps: AppCatalog.shared.apps,
+            apps: apps,
             boosts: searchHistoryEnabled ? SearchHistory.shared.boosts(for: query) : [:]
         )
+        resultsCache = (key, results)
+        return results
     }
+
+    private struct ResultsKey: Equatable {
+        var query: String
+        var configLoaded: Date?
+        var appCount: Int
+        var history: Bool
+    }
+
+    @ObservationIgnored private var resultsCache: (key: ResultsKey, results: [SearchResult])?
 
     init(config: ConfigStore) {
         self.config = config
