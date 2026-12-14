@@ -50,13 +50,8 @@ struct AppearanceSettingsView: View {
             }
             SettingsSection(title: "Panel") {
                 SettingsRow(title: "Opacity", subtitle: "Make the panel more see-through.") {
-                    HStack {
-                        Slider(value: $preferences.panelOpacity, in: 0.5...1, step: 0.05)
-                            .frame(width: 140)
+                    SettingsSlider(value: $preferences.panelOpacity, range: Preferences.opacityRange, step: 0.05) {
                         Text(preferences.panelOpacity, format: .percent.precision(.fractionLength(0)))
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                            .frame(width: 44, alignment: .trailing)
                     }
                 }
                 SettingsRow(title: "Reduce animations", subtitle: "Fade instead of spring. Follows macOS Reduce Motion.") {
@@ -89,13 +84,8 @@ struct AppearanceSettingsView: View {
                     SettingsSwitch(isOn: $preferences.cheatsheetAfterPause)
                 }
                 SettingsRow(title: "Pause") {
-                    HStack {
-                        Slider(value: $preferences.cheatsheetDelay, in: 0.2...3, step: 0.1)
-                            .frame(width: 140)
+                    SettingsSlider(value: $preferences.cheatsheetDelay, range: 0.2...3, step: 0.1) {
                         Text("\(preferences.cheatsheetDelay, format: .number.precision(.fractionLength(1))) s")
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                            .frame(width: 44, alignment: .trailing)
                     }
                 }
                 .settingsEnabled(preferences.cheatsheetAfterPause)

@@ -41,6 +41,8 @@ nonisolated enum ModifierKey: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// Device-independent `CGEventFlags` bit for this kind of modifier (either side).
+    var isShift: Bool { self == .rightShift || self == .leftShift }
+
     var independentFlag: UInt64 {
         switch self {
         case .rightCommand, .leftCommand: 0x0010_0000
