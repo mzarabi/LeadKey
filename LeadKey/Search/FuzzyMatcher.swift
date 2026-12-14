@@ -9,8 +9,16 @@ nonisolated enum FuzzyMatcher {
     static func score(_ query: String, in text: String) -> Int? {
         let q = Array(query.lowercased().filter { !$0.isWhitespace })
         let original = Array(text)
-        let t = original.map { $0.lowercased().first ?? $0 }
+        let t = original.map(fold)
         guard !q.isEmpty, q.count <= t.count else { return nil }
+
+        // Most texts don't contain the query in order at all; reject those before the scoring pass.
+        var next = q.startIndex
+        for ch in t where ch == q[next] {
+            next += 1
+            if next == q.endIndex { break }
+        }
+        guard next == q.endIndex else { return nil }
 
         let bonus = original.indices.map { wordStartBonus(original, at: $0) }
 
@@ -45,6 +53,14 @@ nonisolated enum FuzzyMatcher {
         }
         guard let top = best.compactMap({ $0 }).max() else { return nil }
         return top - t.count / 8
+    }
+
+    /// Lowercases one character, without allocating a `String` for plain ASCII.
+    private static func fold(_ ch: Character) -> Character {
+        if let ascii = ch.asciiValue {
+            return (65...90).contains(ascii) ? Character(Unicode.Scalar(ascii + 32)) : ch
+        }
+        return ch.lowercased().first ?? ch
     }
 
     private static func wordStartBonus(_ text: [Character], at index: Int) -> Int {

@@ -15,7 +15,29 @@ enum KeyboardLayoutRows {
 
     private static let fallback = ["1234567890-=", "qwertyuiop[]", "asdfghjkl;'", "zxcvbnm,./"]
 
+    private static var cached: [[String]]?
+    private static var observer: (any NSObjectProtocol)?
+
+    /// The rows for the current layout. Computed once and refreshed when the input source changes.
     static func current() -> [[String]] {
+        if let cached { return cached }
+        if observer == nil {
+            observer = DistributedNotificationCenter.default().addObserver(
+                forName: NSNotification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String),
+                object: nil, queue: .main
+            ) { _ in
+                MainActor.assumeIsolated { cached = nil }
+            }
+        }
+        let rows = compute()
+        cached = rows
+        return rows
+    }
+
+    /// Every key on the map, for telling which configured keys aren't on it.
+    static var allKeys: Set<String> { Set(current().joined()) }
+
+    private static func compute() -> [[String]] {
         guard let layout = unicodeLayout() else { return fallback.map { $0.map(String.init) } }
         return keyCodes.enumerated().map { rowIndex, codes in
             let backup = Array(fallback[rowIndex]).map(String.init)
@@ -52,7 +74,7 @@ enum KeyboardLayoutRows {
 
 struct KeyboardMapView: View {
     static var rows: [[String]] { KeyboardLayoutRows.current() }
-    static var allKeys: Set<String> { Set(rows.joined()) }
+    static var allKeys: Set<String> { KeyboardLayoutRows.allKeys }
 
     let nodes: [Node]
     let levelPath: [String]
