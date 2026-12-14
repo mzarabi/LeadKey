@@ -37,6 +37,7 @@ final class ShortcutCatalog {
         let stdout = Pipe()
         process.standardOutput = stdout
         do { try process.run() } catch { return [] }
+        ToolRunner.terminate(process, after: 10)
         let data = stdout.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         guard process.terminationStatus == 0 else { return [] }

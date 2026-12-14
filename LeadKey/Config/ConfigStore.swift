@@ -36,8 +36,20 @@ final class ConfigStore {
     }
 
     func reload() {
+        reload(retryIfEmpty: true)
+    }
+
+    private func reload(retryIfEmpty: Bool) {
         do {
             let text = try String(contentsOf: url, encoding: .utf8)
+            // An editor that truncates before writing can leave the file empty for a moment.
+            // Don't wipe a good tree for that; look again shortly.
+            if retryIfEmpty, !nodes.isEmpty, text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+                    self?.reload(retryIfEmpty: false)
+                }
+                return
+            }
             let result = try ConfigParser.parse(text)
             nodes = result.nodes
             issues = result.issues
@@ -60,15 +72,35 @@ final class ConfigStore {
     /// After the save the file has none, so later saves leave that backup alone.
     func save(_ newNodes: [Node]) throws {
         let text = try ConfigWriter.yaml(for: newNodes)
-        if let current = try? String(contentsOf: url, encoding: .utf8),
-           ConfigWriter.hasUserComments(current) {
-            try current.write(to: backupURL, atomically: true, encoding: .utf8)
-            commentsBackedUp = true
+        // Write through a symlink (dotfile managers) instead of replacing it with a plain file.
+        let target = url.resolvingSymlinksInPath()
+        if FileManager.default.fileExists(atPath: target.path) {
+            // Never overwrite a file we couldn't read: that would silently drop its contents.
+            let current = try String(contentsOf: target, encoding: .utf8)
+            // A file with errors isn't what's in memory, so back it up even without comments.
+            if loadError != nil || ConfigWriter.hasUserComments(current) {
+                try backUp(current)
+                commentsBackedUp = true
+            }
         }
-        try text.write(to: url, atomically: true, encoding: .utf8)
+        try text.write(to: target, atomically: true, encoding: .utf8)
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: target.path)
         nodes = newNodes
         issues = []
         loadError = nil
+    }
+
+    /// Copies `text` to `backupURL`, first moving an earlier backup aside so it isn't lost.
+    private func backUp(_ text: String) throws {
+        let fm = FileManager.default
+        if fm.fileExists(atPath: backupURL.path) {
+            let stamp = Int(Date.now.timeIntervalSince1970)
+            let older = url.appendingPathExtension("\(stamp).bak")
+            try? fm.removeItem(at: older)
+            try fm.moveItem(at: backupURL, to: older)
+        }
+        try text.write(to: backupURL, atomically: true, encoding: .utf8)
+        try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: backupURL.path)
     }
 
     func revealInFinder() {
@@ -89,12 +121,17 @@ final class ConfigStore {
         let fm = FileManager.default
         guard !fm.fileExists(atPath: url.path) else { return }
         do {
-            try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fm.createDirectory(
+                at: url.deletingLastPathComponent(),
+                withIntermediateDirectories: true,
+                attributes: [.posixPermissions: 0o700]
+            )
             if let starter = Bundle.main.url(forResource: "DefaultConfig", withExtension: "yaml") {
                 try fm.copyItem(at: starter, to: url)
             } else {
                 try Data().write(to: url)
             }
+            try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
         } catch {
             loadError = "Couldn't create \(url.path): \(error.localizedDescription)"
         }

@@ -7,11 +7,12 @@ final class FileWatcher {
     private let onChange: () -> Void
     private var source: DispatchSourceFileSystemObject?
     private var retryWork: DispatchWorkItem?
+    private var notifyWork: DispatchWorkItem?
 
     init(url: URL, onChange: @escaping () -> Void) {
         self.url = url
         self.onChange = onChange
-        arm()
+        if !arm() { scheduleRetry(after: 1, notify: true) }
     }
 
     isolated deinit {
@@ -20,16 +21,14 @@ final class FileWatcher {
         notifyWork?.cancel()
     }
 
-    private func arm() {
+    /// Opens the file and starts watching it. Returns `false` if the file isn't there.
+    @discardableResult
+    private func arm() -> Bool {
         source?.cancel()
         source = nil
 
         let fd = open(url.path, O_EVTONLY)
-        guard fd >= 0 else {
-            // File missing (for example mid-save). Try again shortly.
-            scheduleRetry(after: 1)
-            return
-        }
+        guard fd >= 0 else { return false }
 
         let source = DispatchSource.makeFileSystemObjectSource(
             fileDescriptor: fd,
@@ -49,20 +48,23 @@ final class FileWatcher {
         source.setCancelHandler { close(fd) }
         source.resume()
         self.source = source
+        return true
     }
 
     private func scheduleRetry(after delay: TimeInterval, notify: Bool = false) {
         retryWork?.cancel()
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
-            self.arm()
-            if notify, self.source != nil { self.onChange() }
+            if self.arm() {
+                if notify { self.onChange() }
+            } else {
+                // Still missing (for example mid-save). Keep trying, and report once it's back.
+                self.scheduleRetry(after: 1, notify: true)
+            }
         }
         retryWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
-
-    private var notifyWork: DispatchWorkItem?
 
     private func debouncedNotify() {
         notifyWork?.cancel()

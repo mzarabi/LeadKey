@@ -84,7 +84,9 @@ private enum TapEvent: Sendable {
     case disabled
     case input(KeyEvent)
 
-    nonisolated init?(type: CGEventType, event: CGEvent) {
+    /// `captureCharacters` is only needed when the tap can act on typed keys (hold mode). In tap
+    /// mode only timing matters, so what was typed never leaves the event.
+    nonisolated init?(type: CGEventType, event: CGEvent, captureCharacters: Bool) {
         let now = ProcessInfo.processInfo.systemUptime
         let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
         switch type {
@@ -96,7 +98,7 @@ private enum TapEvent: Sendable {
             let press = KeyPress(
                 keyCode: keyCode,
                 flags: event.flags.rawValue,
-                characters: NSEvent(cgEvent: event)?.charactersIgnoringModifiers
+                characters: captureCharacters ? NSEvent(cgEvent: event)?.charactersIgnoringModifiers : nil
             )
             self = .input(.keyDown(
                 press,
@@ -120,13 +122,14 @@ nonisolated private func eventTapCallback(
     event: CGEvent,
     refcon: UnsafeMutableRawPointer?
 ) -> Unmanaged<CGEvent>? {
-    guard let refcon, let tapEvent = TapEvent(type: type, event: event) else {
+    guard let refcon else { return Unmanaged.passUnretained(event) }
+    let monitor = Unmanaged<EventTapMonitor>.fromOpaque(refcon).takeUnretainedValue()
+    // Safe because the tap's run loop source is added to the *main* run loop in `start`, so this
+    // callback always runs on the main thread. Keep it there if that code changes.
+    let captureCharacters = MainActor.assumeIsolated { monitor.mode == .active }
+    guard let tapEvent = TapEvent(type: type, event: event, captureCharacters: captureCharacters) else {
         return Unmanaged.passUnretained(event)
     }
-    let monitor = Unmanaged<EventTapMonitor>.fromOpaque(refcon).takeUnretainedValue()
-    // The tap's run loop source is on the main run loop.
-    let consume = MainActor.assumeIsolated {
-        monitor.handle(tapEvent)
-    }
+    let consume = MainActor.assumeIsolated { monitor.handle(tapEvent) }
     return consume ? nil : Unmanaged.passUnretained(event)
 }

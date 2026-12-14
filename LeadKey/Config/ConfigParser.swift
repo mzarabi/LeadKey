@@ -14,11 +14,13 @@ nonisolated enum ConfigParser {
     enum ParseError: LocalizedError {
         case invalidYAML(String)
         case rootNotList
+        case tooLarge
 
         var errorDescription: String? {
             switch self {
             case .invalidYAML(let message): "Invalid YAML: \(message)"
             case .rootNotList: "The config must be a list of items at the top level."
+            case .tooLarge: "The config is too large (over \(ConfigParser.maxBytes / 1024) KB)."
             }
         }
     }
@@ -35,7 +37,12 @@ nonisolated enum ConfigParser {
         var group: [RawNode]?
     }
 
+    /// Limits that keep a pasted-in or generated config from exhausting memory or the stack.
+    static let maxBytes = 1_000_000
+    static let maxDepth = 16
+
     static func parse(_ yaml: String) throws -> Result {
+        guard yaml.utf8.count <= maxBytes else { throw ParseError.tooLarge }
         if yaml.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return Result(nodes: [], issues: [])
         }
@@ -61,6 +68,10 @@ nonisolated enum ConfigParser {
     private static func convert(_ raw: [RawNode], path: [String], issues: inout [ConfigIssue]) -> [Node] {
         var seen: Set<String> = []
         var result: [Node] = []
+        guard path.count < maxDepth else {
+            issues.append(ConfigIssue(path: path, message: "Groups are nested more than \(maxDepth) levels deep. The rest is ignored."))
+            return result
+        }
 
         for (index, item) in raw.enumerated() {
             let key = item.key ?? ""

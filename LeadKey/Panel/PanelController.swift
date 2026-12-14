@@ -283,9 +283,13 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// True from the moment the hold-mode trigger goes down until the hold ends.
     private var isHolding = false
     /// Keys typed during this hold. They run (or search) when the leader is released.
-    private var typed: [String] = []
+    private var typed: [String] = [] {
+        didSet { if typed.isEmpty { typedModifiers = [] } }
+    }
+    /// Modifiers on each typed key, so deleting a key also drops the modifiers it was typed with.
+    private var typedModifiers: [NSEvent.ModifierFlags] = []
     /// Modifiers on the last typed key: ⌥ runs in the background, ⌃ runs a whole group.
-    private var lastModifiers: NSEvent.ModifierFlags = []
+    private var lastModifiers: NSEvent.ModifierFlags { typedModifiers.last ?? [] }
 
     /// Modifiers on a held key, minus the trigger itself (so holding ⌥ as the leader isn't "sticky").
     private func holdModifiers(_ press: KeyPress) -> NSEvent.ModifierFlags {
@@ -369,6 +373,7 @@ extension PanelController: HoldModeDelegate {
                 return
             }
             typed.removeLast()
+            if !typedModifiers.isEmpty { typedModifiers.removeLast() }
         default:
             guard let key = character(holdCharacters(press)) else { return }
             // ? opens the cheatsheet unless it's bound here or part of a search.
@@ -378,7 +383,7 @@ extension PanelController: HoldModeDelegate {
                 return
             }
             typed.append(key)
-            lastModifiers = holdModifiers(press)
+            typedModifiers.append(holdModifiers(press))
         }
         showTyped()
     }

@@ -68,6 +68,8 @@ final class AppModel {
         case .settings:
             showSettings()
         case .navigate(let keys, let execute):
+            // Any app or web page can open a leadkey:// URL, so running actions needs opting in.
+            let execute = execute && preferences.allowURLActions
             panel.show()
             for key in keys {
                 guard panel.press(key, execute: execute) else { break }
