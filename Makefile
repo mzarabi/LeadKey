@@ -18,7 +18,7 @@ log=$$(mktemp); $(XCB) $(1) >$$log 2>&1; status=$$?; \
 grep -E "$(2)" $$log | grep -v -e SourcePackages -e iOSSimulator; rm -f $$log; exit $$status
 endef
 
-.PHONY: generate build test run install clean
+.PHONY: generate build test lint run install clean
 
 generate:
 	@xcodegen generate -q
@@ -28,6 +28,10 @@ build: generate
 
 test: generate
 	@$(call run_xcb,test,error:|✔|✘|\*\* TEST)
+
+# Style and correctness checks. Needs SwiftLint: brew install swiftlint
+lint:
+	@swiftlint lint --quiet --strict
 
 run: build
 	@pkill -x LeadKey || true

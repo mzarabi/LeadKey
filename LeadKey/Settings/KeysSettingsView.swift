@@ -357,7 +357,6 @@ struct KeysSettingsView: View {
     }
 }
 
-
 /// Drag payload: the item's key path, joined with a separator that can't be a key.
 enum DragPath {
     static let separator: Character = "\u{1F}"

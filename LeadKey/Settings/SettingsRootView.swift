@@ -35,6 +35,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         }
     }
 
+    // swiftlint:disable line_length
     /// Extra words the sidebar search matches on.
     var keywords: String {
         switch self {
@@ -45,6 +46,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         case .about: "version"
         }
     }
+    // swiftlint:enable line_length
 
     var sectionTitle: String {
         switch self {

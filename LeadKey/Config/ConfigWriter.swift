@@ -47,7 +47,7 @@ nonisolated enum ConfigWriter {
                 escaped = false
             } else if char == "#", previous.isWhitespace {
                 return true
-            } else if (char == "\"" || char == "'"), previous.isWhitespace || ":-[{,".contains(previous) {
+            } else if char == "\"" || char == "'", previous.isWhitespace || ":-[{,".contains(previous) {
                 quote = char
             }
             previous = char
