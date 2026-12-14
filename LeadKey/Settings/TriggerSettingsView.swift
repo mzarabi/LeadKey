@@ -32,8 +32,7 @@ struct LeaderKeySettingsView: View {
                     .settingsMenu()
                 }
             }
-            .disabled(preferences.triggerMode != .modifierHold)
-            .opacity(preferences.triggerMode == .modifierHold ? 1 : 0.4)
+            .settingsEnabled(preferences.triggerMode == .modifierHold)
             SettingsSection(title: "Panel") {
                 SettingsRow(title: "Leader key again") {
                     Picker("", selection: $preferences.reactivateBehavior) {
@@ -45,8 +44,7 @@ struct LeaderKeySettingsView: View {
                 }
             }
             SearchSettingsSection(preferences: preferences)
-                .disabled(preferences.triggerMode != .modifierHold)
-                .opacity(preferences.triggerMode == .modifierHold ? 1 : 0.4)
+                .settingsEnabled(preferences.triggerMode == .modifierHold)
         }
         .animation(.default, value: preferences.triggerMode)
     }
@@ -80,12 +78,9 @@ struct LeaderKeySettingsSections: View {
                     .settingsMenu()
                 }
                 SettingsRow(title: "Require a double tap") {
-                    Toggle("", isOn: $preferences.doubleTap)
-                        .labelsHidden()
-                        .toggleStyle(.switch)
+                    SettingsSwitch(isOn: $preferences.doubleTap)
                 }
-                .disabled(preferences.triggerMode != .modifierTap)
-                .opacity(preferences.triggerMode == .modifierTap ? 1 : 0.4)
+                .settingsEnabled(preferences.triggerMode == .modifierTap)
             }
         }
     }
