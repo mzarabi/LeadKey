@@ -17,6 +17,12 @@ struct URLCommandTests {
         #expect(URLCommand(url: url) == expected)
     }
 
+    @Test func rejectsOverlongKeySequences() throws {
+        let keys = Array(repeating: "a", count: URLCommand.maxKeys + 1).joined(separator: ",")
+        let url = try #require(URL(string: "leadkey://navigate?keys=\(keys)"))
+        #expect(URLCommand(url: url) == nil)
+    }
+
     @Test(arguments: ["leadkey://unknown", "leadkey://navigate", "https://activate", "leadkey://navigate?keys="])
     func rejects(_ string: String) throws {
         let url = try #require(URL(string: string))

@@ -69,7 +69,6 @@ struct KeysSettingsView: View {
                         popoverContent: { AnyView(keyPopover(for: $0, node: $1)) },
                         onDismissPopover: {
                             // The folder chooser takes focus, which closes the popover. Keep the draft.
-                            print("[dbg] dismiss preserving=\(preservingDraft) value=\(draft.value)")
                             guard !preservingDraft else { return }
                             selected = nil
                             adding = nil
@@ -251,7 +250,6 @@ struct KeysSettingsView: View {
         preservingDraft = true
         let chosen = panel.runModal() == .OK ? panel.url : nil
         if let chosen { draft.value = (chosen.path as NSString).abbreviatingWithTildeInPath }
-        print("[dbg] chosen value=\(draft.value)")
         // The popover closed behind the panel. Open it again with what was typed. The dismissal
         // callback can arrive after this returns, so keep the guard up until it has settled.
         adding = nil

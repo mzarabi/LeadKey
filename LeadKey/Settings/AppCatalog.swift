@@ -26,6 +26,11 @@ final class AppCatalog {
         }
     }
 
+    /// A display name without a trailing ".app", which Finder shows for some bundles.
+    nonisolated static func cleanName(_ name: String) -> String {
+        name.hasSuffix(".app") ? String(name.dropLast(4)) : name
+    }
+
     nonisolated private static func scan() -> [AppEntry] {
         let fm = FileManager.default
         let roots = [
@@ -44,7 +49,7 @@ final class AppCatalog {
             let resolved = url.resolvingSymlinksInPath()
             // Safari and other cryptex apps appear twice: as a symlink and at their real path.
             guard seen.insert(resolved.path).inserted else { return }
-            let name = fm.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
+            let name = Self.cleanName(fm.displayName(atPath: url.path))
             entries.append(AppEntry(path: url.standardizedFileURL.path, name: name))
         }
 

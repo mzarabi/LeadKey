@@ -164,6 +164,8 @@ final class Preferences {
     /// Whether search remembers what you pick and ranks it higher.
     var searchHistoryEnabled: Bool { didSet { defaults.set(searchHistoryEnabled, forKey: Keys.searchHistoryEnabled) } }
     var configPath: String { didSet { defaults.set(configPath, forKey: Keys.configPath) } }
+    /// Whether `leadkey://navigate` may run actions. Off by default: any app or web page can open URLs.
+    var allowURLActions: Bool { didSet { defaults.set(allowURLActions, forKey: Keys.allowURLActions) } }
 
     /// The menu bar half of `appVisibility`, for `MenuBarExtra(isInserted:)`. Removing the icon
     /// by ⌘-dragging it out of the menu bar sets this to `false`.
@@ -200,6 +202,7 @@ final class Preferences {
         panelAccent = defaults.string(forKey: Keys.panelAccent).flatMap(PanelAccent.init) ?? .system
         colorScheme = defaults.string(forKey: Keys.colorScheme).flatMap(ColorSchemeOverride.init) ?? .system
         searchHistoryEnabled = defaults.object(forKey: Keys.searchHistoryEnabled) as? Bool ?? true
+        allowURLActions = defaults.bool(forKey: Keys.allowURLActions)
     }
 
     static let defaultConfigPath = "~/.config/leadkey/config.yaml"
@@ -227,5 +230,6 @@ final class Preferences {
         static let panelAccent = "panelAccent"
         static let colorScheme = "colorSchemeOverride"
         static let searchHistoryEnabled = "searchHistoryEnabled"
+        static let allowURLActions = "allowURLActions"
     }
 }

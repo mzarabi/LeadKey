@@ -30,6 +30,17 @@ struct GeneralSettingsView: View {
                     .settingsMenu()
                 }
             }
+
+            SettingsSection(title: "Automation") {
+                SettingsRow(
+                    title: "Let leadkey:// URLs run actions",
+                    subtitle: "Off: URLs can still open the panel and navigate, but never run anything."
+                ) {
+                    Toggle("", isOn: $preferences.allowURLActions)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+            }
         }
         .onAppear { trigger.refreshAccess() }
     }

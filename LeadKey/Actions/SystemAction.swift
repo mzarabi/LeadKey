@@ -81,7 +81,22 @@ nonisolated enum SystemAction: String, CaseIterable, Identifiable, Sendable {
 
 /// Runs a helper tool in the background and posts a notification if it fails.
 nonisolated enum ToolRunner {
-    static func run(_ path: String, _ arguments: [String], failureTitle: String = "System action failed") {
+    /// How long a helper may run before it's stopped, so a hung one can't pile up threads.
+    static let defaultTimeout: TimeInterval = 30
+
+    /// Stops `process` after `seconds` if it's still running.
+    static func terminate(_ process: Process, after seconds: TimeInterval) {
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + seconds) {
+            if process.isRunning { process.terminate() }
+        }
+    }
+
+    static func run(
+        _ path: String,
+        _ arguments: [String],
+        failureTitle: String = "System action failed",
+        timeout: TimeInterval = defaultTimeout
+    ) {
         let process = Process()
         process.executableURL = URL(filePath: path)
         process.arguments = arguments
@@ -93,13 +108,17 @@ nonisolated enum ToolRunner {
             Notifier.post(title: "Couldn't run \(URL(filePath: path).lastPathComponent)", body: error.localizedDescription)
             return
         }
+        terminate(process, after: timeout)
         // Drain stderr off the main thread so a chatty tool can't fill the pipe and block.
         DispatchQueue.global(qos: .utility).async {
             let data = stderr.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
             guard process.terminationStatus != 0 else { return }
             let output = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-            Notifier.post(title: failureTitle, body: String(output.suffix(300)))
+            // Tool output can be anything, and notifications show on the lock screen. Keep it short
+            // and to one line.
+            let oneLine = output.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
+            Notifier.post(title: failureTitle, body: String(oneLine.suffix(200)))
         }
     }
 }

@@ -6,9 +6,12 @@ import Foundation
 ///     leadkey://hide
 ///     leadkey://reload
 ///     leadkey://settings
-///     leadkey://navigate?keys=o,m            (runs the action at the end)
+///     leadkey://navigate?keys=o,m            (runs the action at the end, if URL actions are allowed)
 ///     leadkey://navigate?keys=o&execute=false (only navigates)
 nonisolated enum URLCommand: Equatable, Sendable {
+    /// The longest key sequence `navigate` accepts; real trees are a few levels deep.
+    static let maxKeys = 32
+
     case activate
     case hide
     case reload
@@ -37,7 +40,7 @@ nonisolated enum URLCommand: Equatable, Sendable {
             let keys = (query["keys"] ?? "")
                 .split(separator: ",", omittingEmptySubsequences: true)
                 .map(String.init)
-            guard !keys.isEmpty else { return nil }
+            guard !keys.isEmpty, keys.count <= Self.maxKeys else { return nil }
             self = .navigate(keys: keys, execute: query["execute"] != "false")
         default:
             return nil
