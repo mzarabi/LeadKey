@@ -84,8 +84,15 @@ enum SearchIndex {
         }.prefix(limit))
     }
 
+    /// Resolving symlinks hits the filesystem, and every search resolves every installed app,
+    /// so remember the answers. App locations don't change while the app runs.
+    private static var canonicalCache: [String: String] = [:]
+
     private static func canonical(_ path: String) -> String {
-        URL(filePath: path).standardizedFileURL.resolvingSymlinksInPath().path
+        if let cached = canonicalCache[path] { return cached }
+        let resolved = URL(filePath: path).standardizedFileURL.resolvingSymlinksInPath().path
+        canonicalCache[path] = resolved
+        return resolved
     }
 }
 
