@@ -8,9 +8,9 @@ nonisolated struct KeyPress: Equatable, Sendable {
     /// Characters ignoring modifiers except Shift (like `NSEvent.charactersIgnoringModifiers`).
     var characters: String?
 
-    var hasShift: Bool { flags & 0x0002_0000 != 0 }
-    var hasControl: Bool { flags & 0x0004_0000 != 0 }
-    var hasOption: Bool { flags & 0x0008_0000 != 0 }
+    var hasShift: Bool { flags & ModifierKey.rightShift.independentFlag != 0 }
+    var hasControl: Bool { flags & ModifierKey.rightControl.independentFlag != 0 }
+    var hasOption: Bool { flags & ModifierKey.rightOption.independentFlag != 0 }
 }
 
 /// Low-level events from the event tap.
@@ -65,7 +65,7 @@ nonisolated struct ModifierHoldSession: Sendable {
                 return triggerChanged(down: flags & key.deviceFlag != 0, flags: flags)
             }
             // ⇧ ⌥ ⌃ are fine mid-hold (uppercase, sticky, run-group). Another ⌘ means a normal shortcut.
-            if isActive, keyCode == 54 || keyCode == 55 {
+            if isActive, keyCode == ModifierKey.rightCommand.keyCode || keyCode == ModifierKey.leftCommand.keyCode {
                 isActive = false
                 return Decision(consume: false, effect: .cancel)
             }

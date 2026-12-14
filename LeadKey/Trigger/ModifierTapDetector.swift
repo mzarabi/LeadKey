@@ -101,11 +101,16 @@ nonisolated struct ModifierTapDetector: Sendable {
     private var interrupted = false
     private var lastTap: TimeInterval?
 
+    /// A press longer than this is a hold, not a tap.
+    static let defaultMaxHold: TimeInterval = 0.35
+    /// The second tap of a double tap must land within this long of the first.
+    static let defaultDoubleTapInterval: TimeInterval = 0.4
+
     init(
         key: ModifierKey,
         requireDoubleTap: Bool = false,
-        maxHoldDuration: TimeInterval = 0.35,
-        doubleTapInterval: TimeInterval = 0.4
+        maxHoldDuration: TimeInterval = Self.defaultMaxHold,
+        doubleTapInterval: TimeInterval = Self.defaultDoubleTapInterval
     ) {
         self.key = key
         self.requireDoubleTap = requireDoubleTap
