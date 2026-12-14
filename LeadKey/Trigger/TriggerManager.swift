@@ -24,7 +24,7 @@ protocol HoldModeDelegate: AnyObject {
     func holdArmed()
     func holdCanHandle(_ press: KeyPress) -> Bool
     func holdKey(_ press: KeyPress)
-    func holdReleased(keysPressed: Int)
+    func holdReleased()
     func holdCancelled()
 }
 
@@ -85,8 +85,8 @@ final class TriggerManager {
                 delegate?.holdArmed()
             case .key(let press):
                 delegate?.holdKey(press)
-            case .released(let count):
-                delegate?.holdReleased(keysPressed: count)
+            case .released:
+                delegate?.holdReleased()
             case .cancel:
                 delegate?.holdCancelled()
             }

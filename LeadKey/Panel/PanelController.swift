@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import SwiftUI
 
 /// Shows and hides the leader panel and turns key presses into navigation and actions.
@@ -37,9 +38,28 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// Called when the leader key fires.
     func toggle() {
         guard isVisible else { return show() }
+        applyReactivateBehavior()
+    }
+
+    /// The leader was pressed while the panel is already open.
+    private func applyReactivateBehavior() {
         switch preferences.reactivateBehavior {
         case .hide: hide()
         case .reset: reset()
+        }
+    }
+
+    private func toggleCheatsheet() {
+        withAnimation(.smooth(duration: 0.2)) { state.showCheatsheet.toggle() }
+    }
+
+    /// Runs an action after the panel closes: ⌥ runs it in the background, otherwise it's
+    /// activated, honoring the same-app preference.
+    private func perform(_ action: Action, modifiers: NSEvent.ModifierFlags = []) {
+        if modifiers.contains(.option) {
+            ActionRunner.run(action, activate: false)
+        } else {
+            ActionRunner.run(action, sameApp: preferences.sameAppBehavior)
         }
     }
 
@@ -209,10 +229,10 @@ final class PanelController: NSObject, NSWindowDelegate {
     @discardableResult
     private func handleKey(keyCode: UInt16, characters: String?, modifiers: NSEvent.ModifierFlags) -> Bool {
         switch keyCode {
-        case 53: // Escape
+        case UInt16(kVK_Escape):
             hide()
             return true
-        case 51: // Delete
+        case UInt16(kVK_Delete):
             if state.pathKeys.isEmpty {
                 hide()
             } else {
@@ -229,7 +249,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
 
         if key == "?", !state.items.contains(where: { $0.key == "?" }) {
-            withAnimation(.smooth(duration: 0.2)) { state.showCheatsheet.toggle() }
+            toggleCheatsheet()
             return true
         }
 
@@ -267,10 +287,10 @@ final class PanelController: NSObject, NSWindowDelegate {
         case .action(let action):
             guard execute else { return true }
             if modifiers.contains(.option) {
-                ActionRunner.run(action, activate: false)
+                perform(action, modifiers: modifiers)
             } else {
                 hide()
-                ActionRunner.run(action, sameApp: preferences.sameAppBehavior)
+                perform(action)
             }
         }
         return true
@@ -278,7 +298,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     // MARK: Hold mode
 
-    private static let selectionKeys: Set<UInt16> = [125, 126, 48]
+    private static let selectionKeys: Set<UInt16> = [UInt16(kVK_DownArrow), UInt16(kVK_UpArrow), UInt16(kVK_Tab)]
 
     /// True from the moment the hold-mode trigger goes down until the hold ends.
     private var isHolding = false
@@ -300,7 +320,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     private func holdCharacters(_ press: KeyPress) -> String? {
         // With Shift as the leader every key would arrive uppercase.
-        preferences.modifierKey.independentFlag == 0x0002_0000 ? press.characters?.lowercased() : press.characters
+        preferences.modifierKey.isShift ? press.characters?.lowercased() : press.characters
     }
 
     // MARK: NSWindowDelegate
@@ -313,10 +333,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 extension PanelController: HoldModeDelegate {
     func holdArmed() {
         if isVisible {
-            switch preferences.reactivateBehavior {
-            case .hide: hide()
-            case .reset: reset()
-            }
+            applyReactivateBehavior()
         } else {
             state.pathKeys = []
             state.showCheatsheet = false
@@ -333,9 +350,9 @@ extension PanelController: HoldModeDelegate {
     /// search. Keys without text (arrows, F-keys, Return, Tab) pass through and end the hold.
     func holdCanHandle(_ press: KeyPress) -> Bool {
         guard isHolding else { return false }
-        if press.keyCode == 53 || press.keyCode == 51 { return isVisible || !typed.isEmpty }
+        if press.keyCode == UInt16(kVK_Escape) || press.keyCode == UInt16(kVK_Delete) { return isVisible || !typed.isEmpty }
         // ↓ ↑ Tab choose a search result; otherwise they pass through.
-        if press.keyCode == 48, !state.isSearching { return preferences.tabBehavior != .off }
+        if press.keyCode == UInt16(kVK_Tab), !state.isSearching { return preferences.tabBehavior != .off }
         if Self.selectionKeys.contains(press.keyCode) { return state.isSearching && isVisible }
         guard let key = character(holdCharacters(press)) else { return false }
         return key.unicodeScalars.allSatisfy { scalar in
@@ -347,7 +364,7 @@ extension PanelController: HoldModeDelegate {
     /// path, or the search and its results once the keys stop being a path.
     func holdKey(_ press: KeyPress) {
         switch press.keyCode {
-        case 48 where !state.isSearching: // Tab: switch app or window, and keep holding
+        case UInt16(kVK_Tab) where !state.isSearching: // switch app or window, and keep holding
             switch preferences.tabBehavior {
             case .lastApp: appTracker?.activatePrevious()
             case .cycleWindows:
@@ -357,16 +374,16 @@ extension PanelController: HoldModeDelegate {
             case .off: break
             }
             return
-        case 125, 126, 48: // ↓ ↑ Tab
-            let back = press.keyCode == 126 || (press.keyCode == 48 && press.hasShift)
+        case UInt16(kVK_DownArrow), UInt16(kVK_UpArrow), UInt16(kVK_Tab):
+            let back = press.keyCode == UInt16(kVK_UpArrow) || (press.keyCode == UInt16(kVK_Tab) && press.hasShift)
             state.selectedIndex = PanelState.step(
                 state.selectedIndex, by: back ? -1 : 1, count: state.results.count
             )
             return
-        case 53: // Escape
+        case UInt16(kVK_Escape):
             hide()
             return
-        case 51: // Delete
+        case UInt16(kVK_Delete):
             if typed.isEmpty {
                 hide()
                 isHolding = true
@@ -378,7 +395,7 @@ extension PanelController: HoldModeDelegate {
             guard let key = character(holdCharacters(press)) else { return }
             // ? opens the cheatsheet unless it's bound here or part of a search.
             if key == "?", !state.isSearching, !state.items.contains(where: { $0.key == "?" }) {
-                withAnimation(.smooth(duration: 0.2)) { state.showCheatsheet.toggle() }
+                toggleCheatsheet()
                 if state.showCheatsheet, !isVisible { showPassive() }
                 return
             }
@@ -434,7 +451,7 @@ extension PanelController: HoldModeDelegate {
 
     /// Releasing the leader runs what was typed: the bound action, or the top search result.
     /// Ending on a group hands the pill keyboard focus so the sequence can be finished.
-    func holdReleased(keysPressed: Int) {
+    func holdReleased() {
         guard isHolding else { return }
         isHolding = false
         cheatsheetTask?.cancel()
@@ -458,11 +475,7 @@ extension PanelController: HoldModeDelegate {
         case .action(let node, _):
             hide()
             guard let action = node.action else { return }
-            if modifiers.contains(.option) {
-                ActionRunner.run(action, activate: false)
-            } else {
-                ActionRunner.run(action, sameApp: preferences.sameAppBehavior)
-            }
+            perform(action, modifiers: modifiers)
 
         case .search:
             guard let result = state.selectedResult, let action = result.action else {
@@ -479,7 +492,7 @@ extension PanelController: HoldModeDelegate {
                 SearchHistory.shared.record(query: state.query, itemKey: result.itemKey)
             }
             hide()
-            ActionRunner.run(action, sameApp: preferences.sameAppBehavior)
+            perform(action)
         }
     }
 

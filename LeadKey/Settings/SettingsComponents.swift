@@ -118,3 +118,22 @@ extension View {
         disabled(!enabled).opacity(enabled ? 1 : 0.4)
     }
 }
+
+/// A slider with its current value written next to it, at the trailing edge of a `SettingsRow`.
+struct SettingsSlider<Readout: View>: View {
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let step: Double
+    @ViewBuilder var readout: Readout
+
+    var body: some View {
+        HStack {
+            Slider(value: $value, in: range, step: step)
+                .frame(width: 140)
+            readout
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .frame(width: 76, alignment: .trailing)
+        }
+    }
+}

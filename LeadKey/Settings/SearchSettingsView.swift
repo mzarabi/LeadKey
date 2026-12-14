@@ -11,19 +11,12 @@ struct SearchSettingsSection: View {
                 title: "Show results after",
                 subtitle: "Hold the leader and type to search keys and apps."
             ) {
-                HStack {
-                    Slider(value: $preferences.searchDelay, in: 0...3, step: 0.1)
-                        .frame(width: 140)
-                    Group {
-                        if preferences.searchDelay == 0 {
-                            Text("Immediately")
-                        } else {
-                            Text("\(preferences.searchDelay, format: .number.precision(.fractionLength(1))) s")
-                                .monospacedDigit()
-                        }
+                SettingsSlider(value: $preferences.searchDelay, range: 0...3, step: 0.1) {
+                    if preferences.searchDelay == 0 {
+                        Text("Immediately")
+                    } else {
+                        Text("\(preferences.searchDelay, format: .number.precision(.fractionLength(1))) s")
                     }
-                    .foregroundStyle(.secondary)
-                    .frame(width: 76, alignment: .trailing)
                 }
             }
             SettingsRow(title: "Remember what you pick", subtitle: "Rank results you picked before higher.") {
