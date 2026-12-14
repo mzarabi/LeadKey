@@ -151,15 +151,17 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     private func applyAppearance() {
-        state.style.theme = preferences.panelTheme
-        state.style.scale = preferences.panelSize.scale
-        state.style.design = switch preferences.panelFont {
+        // Assign only on change, so unchanged preferences don't invalidate the panel's views.
+        var style = state.style
+        style.theme = preferences.panelTheme
+        style.scale = preferences.panelSize.scale
+        style.design = switch preferences.panelFont {
         case .system: .default
         case .rounded: .rounded
         case .serif: .serif
         case .monospaced: .monospaced
         }
-        state.style.accent = switch preferences.panelAccent {
+        style.accent = switch preferences.panelAccent {
         case .system: nil
         case .blue: .blue
         case .purple: .purple
@@ -170,6 +172,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         case .green: .green
         case .graphite: .gray
         }
+        if state.style != style { state.style = style }
         panel.appearance = switch preferences.colorScheme {
         case .system: nil
         case .light: NSAppearance(named: .aqua)

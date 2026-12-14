@@ -140,8 +140,11 @@ final class TriggerManager {
             permissionPoll = nil
         } else if permissionPoll == nil {
             permissionPoll = Task { [weak self] in
+                // Back off from 2 s to 10 s so a user who never grants access isn't polled constantly.
+                var delay = 2
                 while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(2))
+                    try? await Task.sleep(for: .seconds(delay))
+                    delay = min(delay * 2, 10)
                     guard let self else { return }
                     if self.checkPermission() {
                         self.permissionPoll = nil

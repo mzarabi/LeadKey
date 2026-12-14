@@ -29,6 +29,7 @@ final class ConfigStore {
     func setURL(_ newURL: URL) {
         guard newURL != url else { return }
         url = newURL
+        lastText = nil
         commentsBackedUp = false
         start()
     }
@@ -48,16 +49,23 @@ final class ConfigStore {
                 }
                 return
             }
+            // Our own save lands here via the file watcher; nothing changed, so don't invalidate observers.
+            if text == lastText, loadError == nil { return }
             let result = try ConfigParser.parse(text)
-            nodes = result.nodes
-            issues = result.issues
+            if nodes != result.nodes { nodes = result.nodes }
+            if issues != result.issues { issues = result.issues }
             loadError = nil
+            lastText = text
         } catch {
             // Keep the last good tree so a typo mid-edit doesn't empty the panel.
             loadError = error.localizedDescription
+            lastText = nil
         }
         lastLoaded = .now
     }
+
+    /// The text last read from or written to the file, to skip re-parsing an unchanged file.
+    @ObservationIgnored private var lastText: String?
 
     var commentsBackedUp = false
 
@@ -84,6 +92,7 @@ final class ConfigStore {
         nodes = newNodes
         issues = []
         loadError = nil
+        lastText = text
     }
 
     /// Copies `text` to `backupURL`, first moving an earlier backup aside so it isn't lost.
