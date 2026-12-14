@@ -287,20 +287,16 @@ struct KeysSettingsView: View {
         let target = levelPath + [key]
         let targetNode = level.first { $0.key == key }
         let error: String?
-        let resultKey: String
         switch targetNode {
         case nil:
             error = apply { try TreeEdit.rekey(source, to: key, at: levelPath, in: $0) }
-            resultKey = key
         case let node? where node.isGroup:
             error = apply { try TreeEdit.move(source, to: .inside(target), in: $0) }
-            resultKey = key
         default:
             error = apply { try TreeEdit.group(source, onto: target, in: $0) }
-            resultKey = key
         }
         if error == nil {
-            selected = resultKey
+            selected = key
             adding = nil
         }
     }

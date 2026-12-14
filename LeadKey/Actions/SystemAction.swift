@@ -60,11 +60,14 @@ nonisolated enum SystemAction: String, CaseIterable, Identifiable, Sendable {
         case .mute:
             Self.script("set volume output muted (not (output muted of (get volume settings)))")
         case .volumeUp:
-            Self.script("set volume output volume ((output volume of (get volume settings)) + 6)")
+            Self.script("set volume output volume ((output volume of (get volume settings)) + \(Self.volumeStep))")
         case .volumeDown:
-            Self.script("set volume output volume ((output volume of (get volume settings)) - 6)")
+            Self.script("set volume output volume ((output volume of (get volume settings)) - \(Self.volumeStep))")
         }
     }
+
+    /// Matches one press of the volume keys: 100 points over 16 steps.
+    private static let volumeStep = 6
 
     /// `SACLockScreenImmediate` is what the Lock Screen menu item calls. It's private, so it's
     /// looked up at runtime and the keyboard shortcut is the fallback.
