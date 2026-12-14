@@ -15,7 +15,6 @@ nonisolated enum PanelScreen: String, PreferenceOption {
     case mouse, primary
 }
 
-/// Where the pill and cheatsheet sit on screen.
 nonisolated enum PanelPosition: String, PreferenceOption {
     case topLeft, topCenter, topRight, bottomLeft, bottomCenter, bottomRight
 
@@ -35,7 +34,6 @@ nonisolated enum PanelPosition: String, PreferenceOption {
     var isRight: Bool { self == .topRight || self == .bottomRight }
 }
 
-/// Where LeadKey shows itself besides the panel: the menu bar, the Dock, both or neither.
 nonisolated enum AppVisibility: String, PreferenceOption {
     case menuBar, menuBarAndDock, dock, hidden
 
@@ -65,7 +63,6 @@ nonisolated enum ReactivateBehavior: String, PreferenceOption {
     case hide, reset
 }
 
-/// What an app key does when that app is already in front.
 nonisolated enum SameAppBehavior: String, PreferenceOption {
     case hide, cycleWindows, cycleOrHide
 
@@ -78,7 +75,6 @@ nonisolated enum SameAppBehavior: String, PreferenceOption {
     }
 }
 
-/// What the panel is made of.
 nonisolated enum PanelTheme: String, PreferenceOption {
     case glass, frosted, solid
 
@@ -94,7 +90,6 @@ nonisolated enum PanelTheme: String, PreferenceOption {
 nonisolated enum PanelSize: String, PreferenceOption {
     case small, medium, large
 
-    /// Multiplier for text and the widths of the cheatsheet and search.
     var scale: Double {
         switch self {
         case .small: 0.9
@@ -116,7 +111,6 @@ nonisolated enum ColorSchemeOverride: String, PreferenceOption {
     case system, light, dark
 }
 
-/// What Tab does while the leader key is held and no search is open.
 nonisolated enum TabBehavior: String, PreferenceOption {
     case lastApp, cycleWindows, off
 

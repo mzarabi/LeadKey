@@ -30,7 +30,6 @@ nonisolated enum ConfigWriter {
         return body.split(whereSeparator: \.isNewline).contains(where: lineHasComment)
     }
 
-    /// A `#` starts a comment at the start of a line or after whitespace, outside quotes.
     private static func lineHasComment(_ line: Substring) -> Bool {
         var quote: Character?
         var previous: Character = " "
@@ -78,7 +77,6 @@ nonisolated enum ConfigWriter {
         return .mapping(Yams.Node.Mapping(pairs))
     }
 
-    /// A string scalar, quoted when YAML would otherwise read it as something else.
     private static func scalar(_ value: String) -> Yams.Node {
         let plainIsSafe = (try? Yams.load(yaml: value) as? String) == value
             && !value.contains(": ") && !value.contains(" #")

@@ -1,6 +1,5 @@
 import Foundation
 
-/// The kinds of leaf actions a node can perform.
 nonisolated enum ActionKind: String, CaseIterable, Sendable {
     case app, url, folder, system, shortcut
 }
@@ -15,7 +14,6 @@ nonisolated enum NodeContent: Hashable, Sendable {
     case group([Node])
 }
 
-/// One entry in the key tree: either an action or a group of further entries.
 nonisolated struct Node: Hashable, Sendable, Identifiable {
     var key: String
     var label: String?
@@ -39,7 +37,6 @@ nonisolated struct Node: Hashable, Sendable, Identifiable {
         return nil
     }
 
-    /// Label shown in the UI. Falls back to something derived from the action.
     var displayLabel: String {
         if let label, !label.isEmpty { return label }
         switch content {
@@ -61,7 +58,6 @@ nonisolated struct Node: Hashable, Sendable, Identifiable {
         }
     }
 
-    /// All leaf actions below this node, depth-first.
     var allActions: [Action] {
         switch content {
         case .action(let action): [action]

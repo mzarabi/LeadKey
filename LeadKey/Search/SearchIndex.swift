@@ -1,12 +1,9 @@
 import Foundation
 
-/// One thing hold-type-release search can run.
 nonisolated struct SearchResult: Identifiable, Hashable, Sendable {
     var id: String
     var title: String
-    /// Where it lives: the group path in the config, or "Application" for an installed app.
     var subtitle: String
-    /// A config node, or a synthetic one for an installed app, so `NodeIcon` can draw it.
     var node: Node
     var score: Int
     var isFromConfig: Bool
@@ -99,11 +96,9 @@ enum SearchIndex {
 /// What the keys typed during a hold mean, decided when the leader is released.
 nonisolated enum HoldResolution: Equatable, Sendable {
     case empty
-    /// An exact path ending on a group.
     case group([String])
     /// An exact path ending on an action. `path` includes the action's own key.
     case action(Node, path: [String])
-    /// Anything else: a fuzzy search for the typed text.
     case search(String)
 
     static func resolve(_ typed: [String], nodes: [Node]) -> HoldResolution {

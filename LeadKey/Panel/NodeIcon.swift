@@ -1,7 +1,6 @@
 import AppKit
 import SwiftUI
 
-/// Icon for a node: the custom `icon` if set, otherwise the app/folder icon or a symbol for the kind.
 struct NodeIcon: View {
     let node: Node
 

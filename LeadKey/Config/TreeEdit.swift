@@ -4,9 +4,7 @@ import Foundation
 /// Every function returns a new tree or throws, so the Settings editor can't leave it half-changed.
 nonisolated enum TreeEdit {
     enum Destination: Hashable, Sendable {
-        /// Append inside the group at this path (`[]` is the top level).
         case inside([String])
-        /// Insert just before the item at this path.
         case before([String])
 
         var parentPath: [String] {
@@ -53,7 +51,6 @@ nonisolated enum TreeEdit {
         return result
     }
 
-    /// Adds `node` to the group at `path`, or replaces the item currently keyed `originalKey` there.
     static func upsert(_ node: Node, replacing originalKey: String?, at path: [String], in root: [Node]) throws -> [Node] {
         guard node.key.count == 1 else { throw Failure.invalidKey }
         guard var siblings = children(at: path, in: root) else { throw Failure.notFound }
@@ -111,7 +108,6 @@ nonisolated enum TreeEdit {
         return tree
     }
 
-    /// Makes a new group at `target`'s key holding the target and the dragged `source`.
     static func group(_ source: [String], onto target: [String], in root: [Node]) throws -> [Node] {
         guard let sourceKey = source.last, let targetKey = target.last,
               let sourceNode = children(at: Array(source.dropLast()), in: root)?.first(where: { $0.key == sourceKey }),
@@ -129,7 +125,6 @@ nonisolated enum TreeEdit {
         return try upsert(group, replacing: targetKey, at: parent, in: tree)
     }
 
-    /// Moves `source` to the free key `key` in the group at `parent`, keeping its contents.
     static func rekey(_ source: [String], to key: String, at parent: [String], in root: [Node]) throws -> [Node] {
         guard key.count == 1 else { throw Failure.invalidKey }
         guard let sourceKey = source.last,
@@ -143,7 +138,6 @@ nonisolated enum TreeEdit {
         return try upsert(node, replacing: nil, at: parent, in: tree)
     }
 
-    /// Paths of every group, for "expand all".
     static func groupPaths(in nodes: [Node], prefix: [String] = []) -> Set<[String]> {
         nodes.reduce(into: []) { paths, node in
             guard node.isGroup else { return }

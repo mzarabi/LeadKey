@@ -1,9 +1,7 @@
 import Foundation
 
-/// A key press seen by the event tap, reduced to plain values.
 nonisolated struct KeyPress: Equatable, Sendable {
     var keyCode: UInt16
-    /// Raw `CGEventFlags` bits.
     var flags: UInt64
     /// Characters ignoring modifiers except Shift (like `NSEvent.charactersIgnoringModifiers`).
     var characters: String?
@@ -13,7 +11,6 @@ nonisolated struct KeyPress: Equatable, Sendable {
     var hasOption: Bool { flags & ModifierKey.rightOption.independentFlag != 0 }
 }
 
-/// Low-level events from the event tap.
 nonisolated enum KeyEvent: Sendable {
     case flagsChanged(keyCode: UInt16, flags: UInt64, time: TimeInterval)
     case keyDown(KeyPress, isRepeat: Bool, secureInput: Bool, time: TimeInterval)
@@ -29,11 +26,8 @@ nonisolated enum KeyEvent: Sendable {
 nonisolated struct ModifierHoldSession: Sendable {
     enum Effect: Equatable, Sendable {
         case none
-        /// Trigger went down on its own: a new sequence starts.
         case armed
-        /// A key to run in the panel.
         case key(KeyPress)
-        /// Trigger released. `keysPressed` is how many keys were handled during the hold.
         case released(keysPressed: Int)
         /// Session ended by something else (unhandled key, click, secure input, other ⌘).
         case cancel
@@ -57,7 +51,6 @@ nonisolated struct ModifierHoldSession: Sendable {
         self.key = key
     }
 
-    /// - Parameter canHandle: whether the leader has something for this key right now.
     mutating func handle(_ event: KeyEvent, canHandle: (KeyPress) -> Bool) -> Decision {
         switch event {
         case let .flagsChanged(keyCode, flags, _):
@@ -103,7 +96,6 @@ nonisolated struct ModifierHoldSession: Sendable {
             let others = ModifierKey.allDeviceFlags & ~key.deviceFlag
             isHeld = true
             keysPressed = 0
-            // Only start a session if the trigger is pressed on its own.
             isActive = flags & others == 0
             return Decision(consume: false, effect: isActive ? .armed : .none)
         }

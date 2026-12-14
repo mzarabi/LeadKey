@@ -1,6 +1,5 @@
 import AppKit
 
-/// Built-in system actions, bound with `system: <id>` in the config.
 nonisolated enum SystemAction: String, CaseIterable, Identifiable, Sendable {
     case lock
     case sleep
@@ -43,7 +42,6 @@ nonisolated enum SystemAction: String, CaseIterable, Identifiable, Sendable {
         SystemAction(rawValue: value.trimmingCharacters(in: .whitespaces).lowercased())
     }
 
-    /// The ids, for error messages.
     static var idList: String { allCases.map(\.rawValue).joined(separator: ", ") }
 
     func run() {
@@ -82,12 +80,10 @@ nonisolated enum SystemAction: String, CaseIterable, Identifiable, Sendable {
     private static func script(_ source: String) { ToolRunner.run("/usr/bin/osascript", ["-e", source]) }
 }
 
-/// Runs a helper tool in the background and posts a notification if it fails.
 nonisolated enum ToolRunner {
     /// How long a helper may run before it's stopped, so a hung one can't pile up threads.
     static let defaultTimeout: TimeInterval = 30
 
-    /// Stops `process` after `seconds` if it's still running.
     static func terminate(_ process: Process, after seconds: TimeInterval) {
         DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + seconds) {
             if process.isRunning { process.terminate() }

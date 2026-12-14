@@ -3,9 +3,7 @@ import ApplicationServices
 import Observation
 
 nonisolated enum TriggerMode: String, CaseIterable, Identifiable, Sendable {
-    /// Tap a modifier on its own, then type in the panel. Needs Input Monitoring.
     case modifierTap
-    /// Hold a modifier and type the sequence while holding it. Needs Accessibility.
     case modifierHold
 
     var id: String { rawValue }
@@ -18,9 +16,7 @@ nonisolated enum TriggerMode: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Receives hold-mode events. Implemented by the panel controller.
 protocol HoldModeDelegate: AnyObject {
-    /// The trigger went down: start fresh (or close an open panel).
     func holdArmed()
     func holdCanHandle(_ press: KeyPress) -> Bool
     func holdKey(_ press: KeyPress)
@@ -28,14 +24,12 @@ protocol HoldModeDelegate: AnyObject {
     func holdCancelled()
 }
 
-/// Turns the configured leader (modifier tap or modifier hold) into panel events.
 @Observable
 final class TriggerManager {
     private(set) var mode: TriggerMode = .modifierTap
     private(set) var hasPermission = true
     private(set) var isTapRunning = false
 
-    /// Tap mode: toggle the panel.
     @ObservationIgnored var onTrigger: () -> Void = {}
     @ObservationIgnored weak var holdDelegate: HoldModeDelegate?
 
@@ -114,7 +108,6 @@ final class TriggerManager {
         }
     }
 
-    /// Prompts if possible and opens the matching privacy pane.
     func requestAccess() {
         promptForPermission()
         openPrivacySettings()
@@ -146,7 +139,6 @@ final class TriggerManager {
             permissionPoll?.cancel()
             permissionPoll = nil
         } else if permissionPoll == nil {
-            // Keep checking until the user grants access in System Settings.
             permissionPoll = Task { [weak self] in
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(2))

@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The Leader Key page: how it's triggered, plus search when the trigger is Hold.
 struct LeaderKeySettingsView: View {
     @Bindable var preferences: Preferences
     let trigger: TriggerManager
@@ -50,7 +49,6 @@ struct LeaderKeySettingsView: View {
     }
 }
 
-/// The trigger sections of the Leader Key page.
 struct LeaderKeySettingsSections: View {
     @Bindable var preferences: Preferences
     let trigger: TriggerManager
@@ -102,7 +100,6 @@ struct LeaderKeySettingsSections: View {
     }
 }
 
-/// Shows whether the permission the current trigger needs is granted. Nothing for Shortcut.
 struct PermissionSettingsSection: View {
     let preferences: Preferences
     let trigger: TriggerManager

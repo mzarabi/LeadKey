@@ -1,7 +1,6 @@
 import Observation
 import SwiftUI
 
-/// What the panel is showing: where in the key tree we are and whether the cheatsheet is open.
 @Observable
 final class PanelState {
     let config: ConfigStore
@@ -10,16 +9,11 @@ final class PanelState {
     /// while the panel is open never leaves stale data on screen.
     var pathKeys: [String] = []
     var showCheatsheet = false
-    /// Where content sits inside the (larger, transparent) panel window.
     var alignment: Alignment = .top
-    /// Bumped on an unknown key to trigger a shake.
     var rejectCount = 0
-    /// Symbol for the leader key, shown at the start of the breadcrumbs.
     var leaderSymbol = "command"
-    /// Preference: fade instead of spring.
     var reduceAnimations = false
     var style = PanelStyle()
-    /// Preference: rank search results by past picks.
     var searchHistoryEnabled = true
     /// Hold-type-release search: what's been typed once it stopped being a path in the tree.
     var query = "" {
@@ -36,7 +30,6 @@ final class PanelState {
 
     enum Mode: Hashable { case pill, cheatsheet, search }
 
-    /// Which view the panel shows; switching animates.
     var mode: Mode {
         isSearching ? .search : showCheatsheet ? .cheatsheet : .pill
     }
@@ -46,7 +39,6 @@ final class PanelState {
         return results.indices.contains(selectedIndex) ? results[selectedIndex] : results.first
     }
 
-    /// Moves a selection by `delta`, wrapping around both ends.
     nonisolated static func step(_ index: Int, by delta: Int, count: Int) -> Int {
         guard count > 0 else { return 0 }
         return ((index + delta) % count + count) % count
@@ -87,7 +79,6 @@ final class PanelState {
         self.config = config
     }
 
-    /// The groups we've navigated into, in order.
     var path: [Node] {
         var nodes: [Node] = []
         var level = config.nodes
@@ -104,7 +95,6 @@ final class PanelState {
     }
 }
 
-/// How the panel looks, handed to every view in it through the environment.
 struct PanelStyle: Equatable {
     var theme = PanelTheme.glass
     var scale: Double = 1
@@ -147,6 +137,5 @@ private struct PanelSurface<S: Shape>: ViewModifier {
 }
 
 extension View {
-    /// The panel's background in the chosen theme.
     func panelSurface<S: Shape>(in shape: S) -> some View { modifier(PanelSurface(shape: shape)) }
 }

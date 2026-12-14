@@ -39,12 +39,10 @@ struct PanelView: View {
         )
     }
 
-    /// Switching between the pill, cheatsheet and search.
     private var swap: AnyTransition {
         reduceMotion || state.reduceAnimations ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: state.alignment.unitPoint))
     }
 
-    /// Where you are: the leader symbol and the groups entered so far.
     private var pill: some View {
         Breadcrumbs(symbol: nil, path: state.path)
             .padding(.horizontal, 18)
@@ -55,7 +53,6 @@ struct PanelView: View {
             .transition(swap)
     }
 
-    /// Hold-type-release search: the query and the best matches. The first runs on release.
     private var search: some View {
         let results = state.results
         return VStack(alignment: .leading, spacing: 0) {
@@ -98,7 +95,6 @@ struct PanelView: View {
         .transition(swap)
     }
 
-    /// Everything you can press at the current level.
     private var cheatsheet: some View {
         VStack(alignment: .leading, spacing: 0) {
             Breadcrumbs(symbol: state.leaderSymbol, path: state.path)
@@ -116,7 +112,6 @@ struct PanelView: View {
     }
 }
 
-/// Leader symbol followed by the groups navigated into: ⌘ › Open › Web
 private struct Breadcrumbs: View {
     @Environment(\.panelStyle) private var style
     let symbol: String?
@@ -248,7 +243,6 @@ struct KeyCap: View {
     }
 }
 
-/// Horizontal shake used when a key doesn't match anything.
 private struct Shake: GeometryEffect {
     var progress: CGFloat
 

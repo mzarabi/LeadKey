@@ -19,7 +19,6 @@ final class EventTapMonitor {
 
     var isRunning: Bool { tap != nil }
 
-    /// Returns `false` if the tap couldn't be created.
     @discardableResult
     func start(mode: Mode) -> Bool {
         if isRunning, self.mode == mode { return true }
@@ -65,7 +64,6 @@ final class EventTapMonitor {
         stop()
     }
 
-    /// Returns `true` to swallow the event.
     fileprivate func handle(_ event: TapEvent) -> Bool {
         switch event {
         case .disabled:
@@ -79,7 +77,6 @@ final class EventTapMonitor {
     }
 }
 
-/// Plain-value copy of what we need from a `CGEvent`, so nothing non-Sendable crosses actors.
 private enum TapEvent: Sendable {
     case disabled
     case input(KeyEvent)

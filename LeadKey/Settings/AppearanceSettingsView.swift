@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// How the panel looks and moves.
 struct AppearanceSettingsView: View {
     @Bindable var preferences: Preferences
 

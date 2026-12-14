@@ -21,7 +21,6 @@ final class FileWatcher {
         notifyWork?.cancel()
     }
 
-    /// Opens the file and starts watching it. Returns `false` if the file isn't there.
     @discardableResult
     private func arm() -> Bool {
         source?.cancel()

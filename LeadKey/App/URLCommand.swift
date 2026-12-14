@@ -9,7 +9,6 @@ import Foundation
 ///     leadkey://navigate?keys=o,m            (runs the action at the end, if URL actions are allowed)
 ///     leadkey://navigate?keys=o&execute=false (only navigates)
 nonisolated enum URLCommand: Equatable, Sendable {
-    /// The longest key sequence `navigate` accepts; real trees are a few levels deep.
     static let maxKeys = 32
 
     case activate

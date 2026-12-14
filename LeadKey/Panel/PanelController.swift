@@ -2,7 +2,6 @@ import AppKit
 import Carbon.HIToolbox
 import SwiftUI
 
-/// Shows and hides the leader panel and turns key presses into navigation and actions.
 final class PanelController: NSObject, NSWindowDelegate {
     let state: PanelState
     private let preferences: Preferences
@@ -35,13 +34,11 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// Bumped on every present and hide, so a pending order-out from an earlier hide is skipped.
     private var presentation = 0
 
-    /// Called when the leader key fires.
     func toggle() {
         guard isVisible else { return show() }
         applyReactivateBehavior()
     }
 
-    /// The leader was pressed while the panel is already open.
     private func applyReactivateBehavior() {
         switch preferences.reactivateBehavior {
         case .hide: hide()
@@ -63,7 +60,6 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Tap mode: show the pill with keyboard focus.
     func show() {
         state.leaderSymbol = preferences.modifierKey.symbolName
         reset()
@@ -154,7 +150,6 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Copies the look settings onto the panel state and window.
     private func applyAppearance() {
         state.style.theme = preferences.panelTheme
         state.style.scale = preferences.panelSize.scale
@@ -225,7 +220,6 @@ final class PanelController: NSObject, NSWindowDelegate {
         return handleKey(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers, modifiers: flags)
     }
 
-    /// Keys shared by the focused panel and hold mode: Esc, ⌫, ? and item keys.
     @discardableResult
     private func handleKey(keyCode: UInt16, characters: String?, modifiers: NSEvent.ModifierFlags) -> Bool {
         switch keyCode {
@@ -300,15 +294,12 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     private static let selectionKeys: Set<UInt16> = [UInt16(kVK_DownArrow), UInt16(kVK_UpArrow), UInt16(kVK_Tab)]
 
-    /// True from the moment the hold-mode trigger goes down until the hold ends.
     private var isHolding = false
-    /// Keys typed during this hold. They run (or search) when the leader is released.
     private var typed: [String] = [] {
         didSet { if typed.isEmpty { typedModifiers = [] } }
     }
     /// Modifiers on each typed key, so deleting a key also drops the modifiers it was typed with.
     private var typedModifiers: [NSEvent.ModifierFlags] = []
-    /// Modifiers on the last typed key: ⌥ runs in the background, ⌃ runs a whole group.
     private var lastModifiers: NSEvent.ModifierFlags { typedModifiers.last ?? [] }
 
     /// Modifiers on a held key, minus the trigger itself (so holding ⌥ as the leader isn't "sticky").
@@ -342,7 +333,6 @@ extension PanelController: HoldModeDelegate {
         }
         isHolding = true
         AppCatalog.shared.load()
-        // Keep holding and the cheatsheet for the top level appears after the pause.
         scheduleCheatsheet()
     }
 
@@ -360,8 +350,6 @@ extension PanelController: HoldModeDelegate {
         }
     }
 
-    /// Collects the key; nothing runs until the leader is released. The pill shows the group
-    /// path, or the search and its results once the keys stop being a path.
     func holdKey(_ press: KeyPress) {
         switch press.keyCode {
         case UInt16(kVK_Tab) where !state.isSearching: // switch app or window, and keep holding
@@ -437,7 +425,6 @@ extension PanelController: HoldModeDelegate {
         }
     }
 
-    /// Shows the search results after the cheatsheet pause, counted from the last key typed.
     private func scheduleSearchPanel() {
         cheatsheetTask?.cancel()
         let delay = preferences.searchDelay

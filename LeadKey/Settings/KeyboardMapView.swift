@@ -4,7 +4,6 @@ import SwiftUI
 /// The Mac's current keyboard layout as four physical rows, so the map matches what's under
 /// your fingers (QWERTZ, AZERTY and so on), not a fixed QWERTY.
 enum KeyboardLayoutRows {
-    /// Physical key codes (ANSI positions) for each row, left to right.
     private static let keyCodes: [[UInt16]] = [
         [18, 19, 20, 21, 23, 22, 26, 28, 25, 29, 27, 24],
         [12, 13, 14, 15, 17, 16, 32, 34, 31, 35, 33, 30],
@@ -51,7 +50,6 @@ enum KeyboardLayoutRows {
     }
 }
 
-/// The keyboard, with every key at this level lit by what it does. Free keys are dashed.
 struct KeyboardMapView: View {
     static var rows: [[String]] { KeyboardLayoutRows.current() }
     static var allKeys: Set<String> { Set(rows.joined()) }
@@ -62,7 +60,6 @@ struct KeyboardMapView: View {
     let adding: String?
     let matches: (Node) -> Bool
     let onDelete: (Node) -> Void
-    /// A key was dropped on another key (assigned or free).
     let onDrop: (_ source: [String], _ key: String) -> Void
     let onPick: (_ key: String, _ node: Node?) -> Void
     let onEnter: (Node) -> Void
@@ -223,7 +220,6 @@ private struct MapKey: View {
     }
 }
 
-/// Colour key under the map.
 struct KindLegend: View {
     var body: some View {
         HStack(spacing: 16) {
@@ -254,7 +250,6 @@ private struct DragSource: ViewModifier {
     }
 }
 
-/// Keys that aren't on the keyboard map (space, `~`, function keys, other characters).
 struct OtherKeysStrip: View {
     let nodes: [Node]
     let levelPath: [String]
@@ -297,7 +292,6 @@ struct OtherKeysStrip: View {
     }
 }
 
-/// Lays children out left to right, wrapping onto new lines.
 private struct FlowLayout: Layout {
     var spacing: CGFloat = 8
 
