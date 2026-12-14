@@ -27,9 +27,7 @@ struct SearchSettingsSection: View {
                 }
             }
             SettingsRow(title: "Remember what you pick", subtitle: "Rank results you picked before higher.") {
-                Toggle("", isOn: $preferences.searchHistoryEnabled)
-                    .labelsHidden()
-                    .toggleStyle(.switch)
+                SettingsSwitch(isOn: $preferences.searchHistoryEnabled)
             }
             SettingsRow(title: "Search history", subtitle: "Clear what search has learned.") {
                 Button("Forget") { SearchHistory.shared.clear() }

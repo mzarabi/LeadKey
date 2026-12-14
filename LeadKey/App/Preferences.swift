@@ -1,139 +1,6 @@
 import Foundation
 import Observation
 
-nonisolated enum PanelScreen: String, CaseIterable, Identifiable, Sendable {
-    case mouse, primary
-    var id: String { rawValue }
-}
-
-/// Where the pill and cheatsheet sit on screen.
-nonisolated enum PanelPosition: String, CaseIterable, Identifiable, Sendable {
-    case topLeft, topCenter, topRight, bottomLeft, bottomCenter, bottomRight
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .topLeft: "Top left"
-        case .topCenter: "Top center"
-        case .topRight: "Top right"
-        case .bottomLeft: "Bottom left"
-        case .bottomCenter: "Bottom center"
-        case .bottomRight: "Bottom right"
-        }
-    }
-
-    var isTop: Bool { self == .topLeft || self == .topCenter || self == .topRight }
-    var isLeft: Bool { self == .topLeft || self == .bottomLeft }
-    var isRight: Bool { self == .topRight || self == .bottomRight }
-}
-
-/// Where LeadKey shows itself besides the panel: the menu bar, the Dock, both or neither.
-nonisolated enum AppVisibility: String, CaseIterable, Identifiable, Sendable {
-    case menuBar, menuBarAndDock, dock, hidden
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .menuBar: "Menu bar only"
-        case .menuBarAndDock: "Menu bar and Dock"
-        case .dock: "Dock only"
-        case .hidden: "Neither"
-        }
-    }
-
-    var showsMenuBar: Bool { self == .menuBar || self == .menuBarAndDock }
-    var showsDock: Bool { self == .dock || self == .menuBarAndDock }
-
-    init(menuBar: Bool, dock: Bool) {
-        self = switch (menuBar, dock) {
-        case (true, true): .menuBarAndDock
-        case (true, false): .menuBar
-        case (false, true): .dock
-        case (false, false): .hidden
-        }
-    }
-}
-
-nonisolated enum ReactivateBehavior: String, CaseIterable, Identifiable, Sendable {
-    case hide, reset
-    var id: String { rawValue }
-}
-
-/// What an app key does when that app is already in front.
-nonisolated enum SameAppBehavior: String, CaseIterable, Identifiable, Sendable {
-    case hide, cycleWindows, cycleOrHide
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .hide: "Hide the app"
-        case .cycleWindows: "Cycle its windows"
-        case .cycleOrHide: "Cycle windows, hide if only one"
-        }
-    }
-}
-
-/// What the panel is made of.
-nonisolated enum PanelTheme: String, CaseIterable, Identifiable, Sendable {
-    case glass, frosted, solid
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .glass: "Glass"
-        case .frosted: "Frosted"
-        case .solid: "Solid"
-        }
-    }
-}
-
-nonisolated enum PanelSize: String, CaseIterable, Identifiable, Sendable {
-    case small, medium, large
-    var id: String { rawValue }
-    var title: String { rawValue.capitalized }
-
-    /// Multiplier for text and the widths of the cheatsheet and search.
-    var scale: Double {
-        switch self {
-        case .small: 0.9
-        case .medium: 1
-        case .large: 1.2
-        }
-    }
-}
-
-nonisolated enum PanelFont: String, CaseIterable, Identifiable, Sendable {
-    case system, rounded, serif, monospaced
-    var id: String { rawValue }
-    var title: String { rawValue.capitalized }
-}
-
-nonisolated enum PanelAccent: String, CaseIterable, Identifiable, Sendable {
-    case system, blue, purple, pink, red, orange, yellow, green, graphite
-    var id: String { rawValue }
-    var title: String { rawValue.capitalized }
-}
-
-nonisolated enum ColorSchemeOverride: String, CaseIterable, Identifiable, Sendable {
-    case system, light, dark
-    var id: String { rawValue }
-    var title: String { rawValue.capitalized }
-}
-
-/// What Tab does while the leader key is held and no search is open.
-nonisolated enum TabBehavior: String, CaseIterable, Identifiable, Sendable {
-    case lastApp, cycleWindows, off
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .lastApp: "Switch to the last app"
-        case .cycleWindows: "Cycle the app's windows"
-        case .off: "Nothing"
-        }
-    }
-}
-
 /// User settings, persisted to `UserDefaults`.
 @Observable
 final class Preferences {
@@ -152,7 +19,14 @@ final class Preferences {
     var panelPosition: PanelPosition { didSet { defaults.set(panelPosition.rawValue, forKey: Keys.panelPosition) } }
     var appVisibility: AppVisibility { didSet { defaults.set(appVisibility.rawValue, forKey: Keys.appVisibility) } }
     /// Panel window opacity, 0.5...1.
-    var panelOpacity: Double { didSet { defaults.set(panelOpacity, forKey: Keys.panelOpacity) } }
+    var panelOpacity: Double {
+        didSet {
+            let clamped = Self.opacityRange.clamp(panelOpacity)
+            if clamped != panelOpacity { panelOpacity = clamped; return }
+            defaults.set(panelOpacity, forKey: Keys.panelOpacity)
+        }
+    }
+    static let opacityRange = 0.5...1.0
     /// Fade instead of spring when the panel appears, on top of the system Reduce Motion setting.
     var reduceAnimations: Bool { didSet { defaults.set(reduceAnimations, forKey: Keys.reduceAnimations) } }
     var tabBehavior: TabBehavior { didSet { defaults.set(tabBehavior.rawValue, forKey: Keys.tabBehavior) } }
@@ -174,37 +48,43 @@ final class Preferences {
         set { appVisibility = AppVisibility(menuBar: newValue, dock: appVisibility.showsDock) }
     }
 
-    var configURL: URL { URL(filePath: (configPath as NSString).expandingTildeInPath) }
+    var configURL: URL { URL(filePath: expandTilde(configPath)) }
+
+    private static func option<T: RawRepresentable<String>>(_ defaults: UserDefaults, _ key: String, default value: T) -> T {
+        defaults.string(forKey: key).flatMap(T.init(rawValue:)) ?? value
+    }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        triggerMode = defaults.string(forKey: Keys.triggerMode).flatMap(TriggerMode.init) ?? .modifierTap
-        modifierKey = defaults.string(forKey: Keys.modifierKey).flatMap(ModifierKey.init) ?? .rightCommand
+        triggerMode = Self.option(defaults, Keys.triggerMode, default: .modifierTap)
+        modifierKey = Self.option(defaults, Keys.modifierKey, default: .rightCommand)
         doubleTap = defaults.bool(forKey: Keys.doubleTap)
-        panelScreen = defaults.string(forKey: Keys.panelScreen).flatMap(PanelScreen.init) ?? .mouse
+        panelScreen = Self.option(defaults, Keys.panelScreen, default: .mouse)
         cheatsheetAfterPause = defaults.object(forKey: Keys.cheatsheetAfterPause) as? Bool ?? true
         cheatsheetDelay = defaults.object(forKey: Keys.cheatsheetDelay) as? Double ?? 0.8
-        reactivateBehavior = defaults.string(forKey: Keys.reactivate).flatMap(ReactivateBehavior.init) ?? .hide
+        reactivateBehavior = Self.option(defaults, Keys.reactivate, default: .hide)
         searchDelay = defaults.object(forKey: Keys.searchDelay) as? Double ?? 0.8
-        sameAppBehavior = defaults.string(forKey: Keys.sameApp).flatMap(SameAppBehavior.init) ?? .cycleOrHide
-        panelPosition = defaults.string(forKey: Keys.panelPosition).flatMap(PanelPosition.init) ?? .bottomRight
+        sameAppBehavior = Self.option(defaults, Keys.sameApp, default: .cycleOrHide)
+        panelPosition = Self.option(defaults, Keys.panelPosition, default: .bottomRight)
         // Before `appVisibility` there was only a menu bar toggle, and no Dock icon.
         let legacyMenuBar = defaults.object(forKey: Keys.legacyShowMenuBarIcon) as? Bool ?? true
-        appVisibility = defaults.string(forKey: Keys.appVisibility).flatMap(AppVisibility.init)
-            ?? AppVisibility(menuBar: legacyMenuBar, dock: false)
+        appVisibility = Self.option(
+            defaults, Keys.appVisibility, default: AppVisibility(menuBar: legacyMenuBar, dock: false))
         configPath = defaults.string(forKey: Keys.configPath) ?? Self.defaultConfigPath
-        panelOpacity = min(max(defaults.object(forKey: Keys.panelOpacity) as? Double ?? 1, 0.5), 1)
+        panelOpacity = Self.opacityRange.clamp(defaults.object(forKey: Keys.panelOpacity) as? Double ?? 1)
         reduceAnimations = defaults.bool(forKey: Keys.reduceAnimations)
-        tabBehavior = defaults.string(forKey: Keys.tabBehavior).flatMap(TabBehavior.init) ?? .lastApp
-        panelTheme = defaults.string(forKey: Keys.panelTheme).flatMap(PanelTheme.init) ?? .glass
-        panelSize = defaults.string(forKey: Keys.panelSize).flatMap(PanelSize.init) ?? .medium
-        panelFont = defaults.string(forKey: Keys.panelFont).flatMap(PanelFont.init) ?? .system
-        panelAccent = defaults.string(forKey: Keys.panelAccent).flatMap(PanelAccent.init) ?? .system
-        colorScheme = defaults.string(forKey: Keys.colorScheme).flatMap(ColorSchemeOverride.init) ?? .system
+        tabBehavior = Self.option(defaults, Keys.tabBehavior, default: .lastApp)
+        panelTheme = Self.option(defaults, Keys.panelTheme, default: .glass)
+        panelSize = Self.option(defaults, Keys.panelSize, default: .medium)
+        panelFont = Self.option(defaults, Keys.panelFont, default: .system)
+        panelAccent = Self.option(defaults, Keys.panelAccent, default: .system)
+        colorScheme = Self.option(defaults, Keys.colorScheme, default: .system)
         searchHistoryEnabled = defaults.object(forKey: Keys.searchHistoryEnabled) as? Bool ?? true
         allowURLActions = defaults.bool(forKey: Keys.allowURLActions)
     }
 
+    /// Setting keys are stored in `UserDefaults`, so renaming one would reset it for existing
+    /// users. A few differ from their property names (reactivate, sameApp, colorScheme) for that reason.
     static let defaultConfigPath = "~/.config/leadkey/config.yaml"
 
     private enum Keys {
@@ -232,4 +112,8 @@ final class Preferences {
         static let searchHistoryEnabled = "searchHistoryEnabled"
         static let allowURLActions = "allowURLActions"
     }
+}
+
+extension ClosedRange where Bound == Double {
+    func clamp(_ value: Double) -> Double { Swift.min(Swift.max(value, lowerBound), upperBound) }
 }

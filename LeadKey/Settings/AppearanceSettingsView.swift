@@ -60,9 +60,7 @@ struct AppearanceSettingsView: View {
                     }
                 }
                 SettingsRow(title: "Reduce animations", subtitle: "Fade instead of spring. Follows macOS Reduce Motion.") {
-                    Toggle("", isOn: $preferences.reduceAnimations)
-                        .labelsHidden()
-                        .toggleStyle(.switch)
+                    SettingsSwitch(isOn: $preferences.reduceAnimations)
                 }
             }
 
@@ -88,9 +86,7 @@ struct AppearanceSettingsView: View {
                     title: "Show cheatsheet after a pause",
                     subtitle: "Show what you can press after a pause. ? toggles it any time."
                 ) {
-                    Toggle("", isOn: $preferences.cheatsheetAfterPause)
-                        .labelsHidden()
-                        .toggleStyle(.switch)
+                    SettingsSwitch(isOn: $preferences.cheatsheetAfterPause)
                 }
                 SettingsRow(title: "Pause") {
                     HStack {
@@ -102,8 +98,7 @@ struct AppearanceSettingsView: View {
                             .frame(width: 44, alignment: .trailing)
                     }
                 }
-                .disabled(!preferences.cheatsheetAfterPause)
-                .opacity(preferences.cheatsheetAfterPause ? 1 : 0.4)
+                .settingsEnabled(preferences.cheatsheetAfterPause)
             }
         }
     }

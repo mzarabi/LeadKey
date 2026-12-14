@@ -99,3 +99,22 @@ private struct SettingsMenuStyle: ViewModifier {
             .frame(width: 220, alignment: .trailing)
     }
 }
+
+/// The on/off switch used at the trailing edge of a `SettingsRow`.
+struct SettingsSwitch: View {
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle("", isOn: $isOn)
+            .labelsHidden()
+            .toggleStyle(.switch)
+    }
+}
+
+extension View {
+    /// Settings that don't apply right now stay in place, dimmed and inactive, rather than
+    /// disappearing, so the page doesn't jump around.
+    func settingsEnabled(_ enabled: Bool) -> some View {
+        disabled(!enabled).opacity(enabled ? 1 : 0.4)
+    }
+}
