@@ -20,10 +20,8 @@ private struct Field: View {
     }
 }
 
-/// Panel for the selected key.
 struct KeyDetailPanel: View {
     let node: Node
-    /// Saves the edited key. Returns an error message, or `nil` if it worked.
     let onSave: (Node) -> String?
     let onTry: () -> Void
     let onDelete: () -> Void

@@ -7,7 +7,6 @@ nonisolated struct AppEntry: Identifiable, Hashable, Sendable {
     var id: String { path }
 }
 
-/// Installed apps from the standard application folders, scanned once in the background.
 @Observable
 final class AppCatalog {
     static let shared = AppCatalog()
@@ -40,7 +39,6 @@ final class AppCatalog {
             "/System/Applications/Utilities",
             fm.homeDirectoryForCurrentUser.appending(path: "Applications").path,
         ]
-        // Apps that live outside the usual folders.
         let extras = ["/System/Library/CoreServices/Finder.app"]
         var seen: Set<String> = []
         var entries: [AppEntry] = []

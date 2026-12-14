@@ -34,11 +34,9 @@ func render(pixels: Int) -> Data {
     cg.translateBy(x: 0, y: size)
     cg.scaleBy(x: size / 1024, y: -size / 1024)
 
-    // Flat near-white tile.
     cg.setFillColor(CGColor(srgbRed: 0xF7 / 255, green: 0xF7 / 255, blue: 0xF9 / 255, alpha: 1))
     cg.fill(CGRect(x: 0, y: 0, width: 1024, height: 1024))
 
-    // A flat graphite keycap.
     cg.addPath(CGPath(roundedRect: CGRect(x: 242, y: 242, width: 540, height: 540), cornerWidth: 120, cornerHeight: 120, transform: nil))
     cg.setFillColor(CGColor(srgbRed: 0x2C / 255, green: 0x2D / 255, blue: 0x33 / 255, alpha: 1))
     cg.fillPath()
@@ -66,7 +64,6 @@ func render(pixels: Int) -> Data {
     cg.strokePath()
     cg.restoreGState()
 
-    // The orange "leader" light in the key's corner.
     cg.setFillColor(CGColor(srgbRed: 1, green: 0x7A / 255, blue: 0x3D / 255, alpha: 1))
     cg.fillEllipse(in: CGRect(x: 700 - 26, y: 324 - 26, width: 52, height: 52))
 

@@ -1,6 +1,5 @@
 import AppKit
 
-/// Performs leaf actions.
 enum ActionRunner {
     /// - Parameter activate: `false` opens apps and URLs in the background (used for sticky mode,
     ///   so the panel keeps focus).

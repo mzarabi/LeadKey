@@ -18,7 +18,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    /// Right-clicking the Dock icon offers the same shortcuts as the menu bar menu.
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         let menu = NSMenu()
         for (title, action) in [

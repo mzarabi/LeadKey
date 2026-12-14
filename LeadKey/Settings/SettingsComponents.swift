@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// A scrolling settings page: sections stacked on a plain background.
 struct SettingsPage<Content: View>: View {
     @ViewBuilder var content: Content
 
@@ -16,7 +15,6 @@ struct SettingsPage<Content: View>: View {
     }
 }
 
-/// A bold heading above a rounded card; rows inside are separated by thin dividers.
 struct SettingsSection<Content: View>: View {
     var title: String?
     @ViewBuilder var content: Content
@@ -41,7 +39,6 @@ struct SettingsSection<Content: View>: View {
     }
 }
 
-/// A title with an optional grey subtitle on the left, and its control on the right.
 struct SettingsRow<Control: View>: View {
     let title: String
     var subtitle: String?
@@ -70,7 +67,6 @@ struct SettingsRow<Control: View>: View {
 }
 
 extension View {
-    /// Dropdowns in Settings: native menu, same width everywhere, no box until you hover.
     func settingsMenu() -> some View { modifier(SettingsMenuStyle()) }
 }
 
@@ -100,7 +96,6 @@ private struct SettingsMenuStyle: ViewModifier {
     }
 }
 
-/// The on/off switch used at the trailing edge of a `SettingsRow`.
 struct SettingsSwitch: View {
     @Binding var isOn: Bool
 
@@ -119,7 +114,6 @@ extension View {
     }
 }
 
-/// A slider with its current value written next to it, at the trailing edge of a `SettingsRow`.
 struct SettingsSlider<Readout: View>: View {
     @Binding var value: Double
     let range: ClosedRange<Double>
@@ -138,7 +132,6 @@ struct SettingsSlider<Readout: View>: View {
     }
 }
 
-/// A red warning line, shown only when there's a message.
 struct ErrorLabel: View {
     let message: String?
 

@@ -1,7 +1,6 @@
 import AppKit
 import Observation
 
-/// Wires the pieces together: config → panel, preferences → trigger, trigger → panel.
 @Observable
 final class AppModel {
     let preferences: Preferences
@@ -51,7 +50,6 @@ final class AppModel {
         config.setURL(preferences.configURL)
     }
 
-    /// A manual reload of the config.
     func reload() {
         config.reload()
     }

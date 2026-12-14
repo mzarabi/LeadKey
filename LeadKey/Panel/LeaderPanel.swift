@@ -3,7 +3,6 @@ import AppKit
 /// Borderless, non-activating floating panel. It takes keyboard focus without activating LeadKey,
 /// so the app you were using stays frontmost.
 final class LeaderPanel: NSPanel {
-    /// Return `true` to consume the event.
     var keyHandler: ((NSEvent) -> Bool)?
 
     init(size: NSSize) {

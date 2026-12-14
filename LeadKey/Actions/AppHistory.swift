@@ -1,6 +1,5 @@
 import AppKit
 
-/// The app in front and the one before it, for jumping back.
 nonisolated struct AppHistory<ID: Equatable>: Equatable {
     private(set) var current: ID?
     private(set) var previous: ID?
@@ -35,7 +34,6 @@ final class AppTracker {
         history.record(app.processIdentifier)
     }
 
-    /// Brings the previous app forward. Returns `false` when there isn't one.
     @discardableResult
     func activatePrevious() -> Bool {
         guard let pid = history.previous, let app = NSRunningApplication(processIdentifier: pid), !app.isTerminated else { return false }

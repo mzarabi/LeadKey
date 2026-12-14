@@ -36,7 +36,6 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
     }
 
     // swiftlint:disable line_length
-    /// Extra words the sidebar search matches on.
     var keywords: String {
         switch self {
         case .leaderKey: "trigger modifier tap hold shortcut double search history delay results remember forget rank type apps hide cycle tab last app window switch again close reset"
@@ -56,7 +55,6 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         }
     }
 
-    /// Pages sit in groups, separated by a gap in the sidebar.
     static let groups: [[SettingsTab]] = [[.general, .leaderKey, .appearance], [.keys], [.about]]
 }
 

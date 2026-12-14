@@ -1,7 +1,6 @@
 import Foundation
 import Observation
 
-/// User settings, persisted to `UserDefaults`.
 @Observable
 final class Preferences {
     @ObservationIgnored private let defaults: UserDefaults
@@ -13,12 +12,10 @@ final class Preferences {
     var cheatsheetAfterPause: Bool { didSet { defaults.set(cheatsheetAfterPause, forKey: Keys.cheatsheetAfterPause) } }
     var cheatsheetDelay: Double { didSet { defaults.set(cheatsheetDelay, forKey: Keys.cheatsheetDelay) } }
     var reactivateBehavior: ReactivateBehavior { didSet { defaults.set(reactivateBehavior.rawValue, forKey: Keys.reactivate) } }
-    /// Hold-mode search: how long after the last key the results appear.
     var searchDelay: Double { didSet { defaults.set(searchDelay, forKey: Keys.searchDelay) } }
     var sameAppBehavior: SameAppBehavior { didSet { defaults.set(sameAppBehavior.rawValue, forKey: Keys.sameApp) } }
     var panelPosition: PanelPosition { didSet { defaults.set(panelPosition.rawValue, forKey: Keys.panelPosition) } }
     var appVisibility: AppVisibility { didSet { defaults.set(appVisibility.rawValue, forKey: Keys.appVisibility) } }
-    /// Panel window opacity, 0.5...1.
     var panelOpacity: Double {
         didSet {
             let clamped = Self.opacityRange.clamp(panelOpacity)
@@ -27,7 +24,6 @@ final class Preferences {
         }
     }
     static let opacityRange = 0.5...1.0
-    /// Fade instead of spring when the panel appears, on top of the system Reduce Motion setting.
     var reduceAnimations: Bool { didSet { defaults.set(reduceAnimations, forKey: Keys.reduceAnimations) } }
     var tabBehavior: TabBehavior { didSet { defaults.set(tabBehavior.rawValue, forKey: Keys.tabBehavior) } }
     var panelTheme: PanelTheme { didSet { defaults.set(panelTheme.rawValue, forKey: Keys.panelTheme) } }
@@ -35,7 +31,6 @@ final class Preferences {
     var panelFont: PanelFont { didSet { defaults.set(panelFont.rawValue, forKey: Keys.panelFont) } }
     var panelAccent: PanelAccent { didSet { defaults.set(panelAccent.rawValue, forKey: Keys.panelAccent) } }
     var colorScheme: ColorSchemeOverride { didSet { defaults.set(colorScheme.rawValue, forKey: Keys.colorScheme) } }
-    /// Whether search remembers what you pick and ranks it higher.
     var searchHistoryEnabled: Bool { didSet { defaults.set(searchHistoryEnabled, forKey: Keys.searchHistoryEnabled) } }
     var configPath: String { didSet { defaults.set(configPath, forKey: Keys.configPath) } }
     /// Whether `leadkey://navigate` may run actions. Off by default: any app or web page can open URLs.

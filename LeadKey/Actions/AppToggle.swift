@@ -1,12 +1,9 @@
 import AppKit
 import ApplicationServices
 
-/// What pressing an app key should do, given the app's current state.
 nonisolated enum AppToggleStep: Equatable, Sendable {
-    /// Launch the app, or bring it forward (which also unhides it).
     case open
     case hide
-    /// Bring the app's next window forward.
     case cycle
 }
 
@@ -71,7 +68,6 @@ enum AppToggle {
         return true
     }
 
-    /// The app's standard windows that aren't minimized, front to back.
     private static func windows(of app: NSRunningApplication) -> [AXUIElement] {
         let element = AXUIElementCreateApplication(app.processIdentifier)
         var value: CFTypeRef?

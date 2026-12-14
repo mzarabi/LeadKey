@@ -2,8 +2,6 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Visual editor for the key tree: a keyboard map of the current level, a list, and a side
-/// panel to edit or add. Every change is written straight back to config.yaml.
 struct KeysSettingsView: View {
     let model: AppModel
 
@@ -19,12 +17,10 @@ struct KeysSettingsView: View {
     private var level: [Node] { TreeEdit.children(at: levelPath, in: config.nodes) ?? [] }
     private var selectedNode: Node? { selected.flatMap { key in level.first { $0.key == key } } }
 
-    /// Keys at this level that aren't on the keyboard map (space, `~`, F-keys, other characters).
     private var otherKeys: [Node] {
         level.filter { !KeyboardMapView.allKeys.contains($0.key) }
     }
 
-    /// Whether a key matches the search box. With no search, everything does.
     private func matches(_ node: Node) -> Bool {
         let text = query.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return true }
@@ -307,7 +303,6 @@ struct KeysSettingsView: View {
         }
     }
 
-    /// Applies an edit and writes the file. Returns an error message on failure.
     @discardableResult
     private func apply(_ edit: ([Node]) throws -> [Node]) -> String? {
         do {
@@ -374,7 +369,6 @@ enum DragPath {
 
 // MARK: - Level pill
 
-/// A breadcrumb pill that is also a drop target, so a key can be dragged up to that level.
 private struct LevelPill: View {
     let title: String
     let isCurrent: Bool

@@ -14,9 +14,7 @@ final class SearchHistory {
     static let maxQueries = 500
 
     private let defaults: UserDefaults
-    /// query → item key → picks
     private var picks: [String: [String: Int]]
-    /// Queries, least recently used first, for pruning.
     private var order: [String]
 
     init(defaults: UserDefaults = .standard) {
@@ -48,7 +46,6 @@ final class SearchHistory {
         save()
     }
 
-    /// Score bonus per item key for this query.
     func boosts(for query: String) -> [String: Int] {
         (picks[Self.normalize(query)] ?? [:]).mapValues { $0 * Self.pointsPerPick }
     }

@@ -1,6 +1,5 @@
 import Foundation
 
-/// A physical modifier key. Left and right are distinct.
 nonisolated enum ModifierKey: String, CaseIterable, Identifiable, Sendable {
     case rightCommand, leftCommand
     case rightOption, leftOption
@@ -10,7 +9,6 @@ nonisolated enum ModifierKey: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    /// Virtual key code reported in `flagsChanged` events (Carbon `kVK_*`).
     var keyCode: UInt16 {
         switch self {
         case .rightCommand: 54
@@ -25,7 +23,6 @@ nonisolated enum ModifierKey: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Device-dependent flag bit (IOKit `NX_DEVICE*KEYMASK`) that is set while this exact key is down.
     var deviceFlag: UInt64 {
         switch self {
         case .leftControl: 0x0000_0001
@@ -40,7 +37,6 @@ nonisolated enum ModifierKey: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Device-independent `CGEventFlags` bit for this kind of modifier (either side).
     var isShift: Bool { self == .rightShift || self == .leftShift }
 
     var independentFlag: UInt64 {
@@ -69,7 +65,6 @@ nonisolated enum ModifierKey: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// SF Symbol for the key.
     var symbolName: String {
         switch self {
         case .rightCommand, .leftCommand: "command"
@@ -118,7 +113,6 @@ nonisolated struct ModifierTapDetector: Sendable {
         self.doubleTapInterval = doubleTapInterval
     }
 
-    /// Feeds one event. Returns `true` when the leader should fire.
     mutating func handle(_ event: Event) -> Bool {
         switch event {
         case .keyDown, .mouseDown:
@@ -145,7 +139,6 @@ nonisolated struct ModifierTapDetector: Sendable {
                 return false
             }
 
-            // Key went up.
             defer { pressStart = nil }
             guard let start = pressStart, !interrupted, time - start <= maxHoldDuration else {
                 lastTap = nil

@@ -12,14 +12,11 @@ final class AddDraft {
     func reset() { step = nil; value = ""; label = "" }
 }
 
-/// Panel for a free key: pick an app straight away, or start a link, folder, system action, shortcut or group.
 struct KeyAddPanel: View {
     let key: String
     let onPickApp: (AppEntry) -> Void
-    /// Creates the key. Returns an error message, or `nil` if it worked.
     let onCreate: (Node) -> String?
     let draft: AddDraft
-    /// App paths that already have a key at this level.
     let assigned: Set<String>
     let onChooseFolder: () -> Void
 
@@ -37,7 +34,6 @@ struct KeyAddPanel: View {
         return Array((running.isEmpty ? startingWithKey : running).prefix(running.isEmpty ? 4 : 8))
     }
 
-    /// Installed apps whose name starts with this key, for when nothing suggestable is running.
     private var startingWithKey: [AppEntry] {
         catalog.apps.filter { !assigned.contains($0.path) && $0.name.lowercased().hasPrefix(key.lowercased()) }
     }

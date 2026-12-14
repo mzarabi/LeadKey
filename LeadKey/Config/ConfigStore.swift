@@ -1,7 +1,6 @@
 import AppKit
 import Observation
 
-/// Owns the loaded key tree and keeps it in sync with the YAML file on disk.
 @Observable
 final class ConfigStore {
     static let defaultURL = FileManager.default.homeDirectoryForCurrentUser
@@ -21,7 +20,6 @@ final class ConfigStore {
         self.url = url
     }
 
-    /// Creates the file from the bundled starter config if needed, loads it and starts watching.
     func start() {
         ensureFileExists()
         reload()
@@ -61,10 +59,8 @@ final class ConfigStore {
         lastLoaded = .now
     }
 
-    /// Set when a save copied a commented file to `backupURL`, until dismissed.
     var commentsBackedUp = false
 
-    /// Where the file is copied before a save would drop its comments: `config.yaml.bak`.
     var backupURL: URL { url.appendingPathExtension("bak") }
 
     /// Writes the tree to the YAML file. The file watcher reloads it afterwards, which is a no-op.
