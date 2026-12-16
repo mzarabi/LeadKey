@@ -20,7 +20,11 @@ private struct MenuBarLabel: View {
 
     var body: some View {
         let warning = model.config.hasProblems || model.trigger.needsPermission
-        Image(systemName: warning ? "exclamationmark.triangle" : "command")
+        if warning {
+            Image(systemName: "exclamationmark.triangle")
+        } else {
+            Image("MenuBarIcon")
+        }
     }
 }
 
