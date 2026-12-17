@@ -17,14 +17,23 @@ struct SettingsPage<Content: View>: View {
 
 struct SettingsSection<Content: View>: View {
     var title: String?
+    var subtitle: String?
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let title {
-                Text(title)
-                    .font(.headline)
-                    .padding(.horizontal, 4)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.headline)
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.horizontal, 4)
             }
             VStack(spacing: 0) {
                 Group(subviews: content) { subviews in

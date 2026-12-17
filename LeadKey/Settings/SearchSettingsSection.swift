@@ -6,20 +6,23 @@ struct SearchSettingsSection: View {
     @Bindable var preferences: Preferences
 
     var body: some View {
-        SettingsSection(title: "Search (Hold mode only)") {
+        SettingsSection(
+            title: "Search (Hold mode only)",
+            subtitle: """
+                Launch apps without giving them a key. Hold the leader, type "team", let go, and \
+                Microsoft Teams opens. Your keys always come first.
+                """
+        ) {
             SettingsRow(
-                title: "Search apps and keys",
-                subtitle: """
-                    Launch apps without giving them a key. Hold the leader, type "team", let go, and \
-                    Microsoft Teams opens. Your keys always come first.
-                    """,
+                title: "Enable search",
+                subtitle: "Changes when things launch: on, when you let go of the modifier. Off, as soon as you press the key.",
                 controlAlignment: .top
             ) {
                 SettingsSwitch(isOn: $preferences.searchEnabled)
             }
             SettingsRow(
                 title: "Show results after",
-                subtitle: "You don't need the list: letting go opens the best match. Keep holding to see it and pick another with ↑↓."
+                subtitle: "Keep holding to see the list and pick with ↑↓."
             ) {
                 SettingsSlider(value: $preferences.searchDelay, range: 0...3, step: 0.1) {
                     if preferences.searchDelay == 0 {
