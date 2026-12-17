@@ -90,7 +90,6 @@ private struct SettingsMenuStyle: ViewModifier {
             .fixedSize()
             .padding(.trailing, 14)
             .overlay(alignment: .trailing) {
-                // Drawn by hand so there's room between the text and the chevron.
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)

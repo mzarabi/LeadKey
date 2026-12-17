@@ -60,7 +60,6 @@ enum SearchIndex {
         }
         walk(nodes, keys: [], labels: [])
 
-        // Score first and build results (with their Node) only for apps that match.
         for app in apps {
             guard let score = FuzzyMatcher.score(query, in: app.name),
                   !configApps.contains(canonical(app.path)) else { continue }

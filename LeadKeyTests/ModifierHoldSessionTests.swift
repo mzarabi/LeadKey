@@ -36,7 +36,7 @@ struct ModifierHoldSessionTests {
     @Test func unboundKeyPassesThroughAndEndsSession() {
         var s = ModifierHoldSession(key: .rightCommand)
         _ = run(&s, triggerDown)
-        let copy = run(&s, press("c", code: 8)) // ⌘C
+        let copy = run(&s, press("c", code: 8))
         #expect(!copy.consume)
         #expect(copy.effect == .cancel)
         // Even a bound key now goes to the app: this hold is a normal shortcut.

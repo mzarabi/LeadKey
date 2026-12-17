@@ -121,7 +121,6 @@ nonisolated struct ModifierTapDetector: Sendable {
 
         case let .flagsChanged(keyCode, flags, time):
             guard keyCode == key.keyCode else {
-                // Another modifier changed: it's a chord, not a lone tap.
                 interrupt()
                 return false
             }

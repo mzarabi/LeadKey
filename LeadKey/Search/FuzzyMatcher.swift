@@ -12,7 +12,6 @@ nonisolated enum FuzzyMatcher {
         let t = original.map(fold)
         guard !q.isEmpty, q.count <= t.count else { return nil }
 
-        // Most texts don't contain the query in order at all; reject those before the scoring pass.
         var next = q.startIndex
         for ch in t where ch == q[next] {
             next += 1

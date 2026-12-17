@@ -87,7 +87,6 @@ struct TreeEditTests {
 
     @Test func refusesBadMoves() {
         #expect(throws: TreeEdit.Failure.moveIntoItself) { try TreeEdit.move(["o"], to: .inside(["o"]), in: tree) }
-        // An "m" already exists inside "o".
         let clash = tree + [Node(key: "x", content: .group([Node(key: "m", content: .action(Action(kind: .url, value: "https://m.com")))]))]
         #expect(throws: TreeEdit.Failure.duplicateKey("m")) { try TreeEdit.move(["x", "m"], to: .inside(["o"]), in: clash) }
     }

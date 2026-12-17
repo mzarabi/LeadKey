@@ -61,7 +61,6 @@ struct FileWatcherTests {
         try "- { key: z, url: https://z.com }".write(to: file, atomically: true, encoding: .utf8)
         #expect(await waitUntil { store.nodes.map(\.key) == ["z"] })
 
-        // A broken save keeps the last good tree and reports the error.
         try "- key: [oops".write(to: file, atomically: true, encoding: .utf8)
         #expect(await waitUntil { store.loadError != nil })
         #expect(store.nodes.map(\.key) == ["z"])

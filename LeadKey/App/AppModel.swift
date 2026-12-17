@@ -66,7 +66,6 @@ final class AppModel {
         case .settings:
             showSettings()
         case .navigate(let keys, let execute):
-            // Any app or web page can open a leadkey:// URL, so running actions needs opting in.
             let execute = execute && preferences.allowURLActions
             panel.show()
             for key in keys {
@@ -89,7 +88,6 @@ final class AppModel {
                 settingsWindow.window?.makeKeyAndOrderFront(nil)
             }
         }
-        // The menu bar icon turns into a warning for these; with only a Dock icon, badge it.
         let warning = config.hasProblems || trigger.needsPermission
         NSApp.dockTile.badgeLabel = policy == .regular && warning ? "!" : nil
     }
