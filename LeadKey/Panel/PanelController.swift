@@ -335,12 +335,14 @@ extension PanelController: HoldModeDelegate {
             typed = []
         }
         isHolding = true
-        AppCatalog.shared.load()
+        if preferences.searchEnabled { AppCatalog.shared.load() }
         scheduleCheatsheet()
     }
 
-    /// While holding, every printable key is ours: it's either part of a key sequence or a
-    /// search. Keys without text (arrows, F-keys, Return, Tab) pass through and end the hold.
+    /// While holding, printable keys are ours: part of a key sequence or a search. With search
+    /// off, an unassigned first key stays a normal shortcut, but once a sequence has started or
+    /// the panel is up it's still taken, so a typo can't fire ⌘X or ⌘Q in the app in front.
+    /// Keys without text (arrows, F-keys, Return, Tab) pass through and end the hold.
     func holdCanHandle(_ press: KeyPress) -> Bool {
         guard isHolding else { return false }
         if press.keyCode == UInt16(kVK_Escape) || press.keyCode == UInt16(kVK_Delete) { return isVisible || !typed.isEmpty }
@@ -348,9 +350,17 @@ extension PanelController: HoldModeDelegate {
         if press.keyCode == UInt16(kVK_Tab), !state.isSearching { return preferences.tabBehavior != .off }
         if Self.selectionKeys.contains(press.keyCode) { return state.isSearching && isVisible }
         guard let key = character(holdCharacters(press)) else { return false }
+        if typed.isEmpty, !isVisible, key != "?", isUnassigned(key) { return false }
         return key.unicodeScalars.allSatisfy { scalar in
             !scalar.properties.generalCategory.isControlOrPrivateUse
         }
+    }
+
+    /// Whether typing `key` next would match nothing, with no search to fall back on.
+    private func isUnassigned(_ key: String) -> Bool {
+        guard !preferences.searchEnabled else { return false }
+        if case .search = HoldResolution.resolve(typed + [key], nodes: state.config.nodes) { return true }
+        return false
     }
 
     func holdKey(_ press: KeyPress) {
@@ -390,6 +400,11 @@ extension PanelController: HoldModeDelegate {
                 if state.showCheatsheet, !isVisible { showPassive() }
                 return
             }
+            guard !isUnassigned(key) else {
+                if !isVisible { showPassive() }
+                withAnimation(.linear(duration: 0.3)) { state.rejectCount += 1 }
+                return
+            }
             typed.append(key)
             typedModifiers.append(holdModifiers(press))
         }
@@ -408,6 +423,7 @@ extension PanelController: HoldModeDelegate {
             state.query = ""
             state.pathKeys = Array(path.dropLast())
         case .search(let query):
+            guard preferences.searchEnabled else { return }
             state.showCheatsheet = false
             state.query = query
             // A quick type-and-release needs no UI; the results appear if you keep holding.

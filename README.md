@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Your whole Mac, two keystrokes away.</strong><br>
-  Hold a key, type a letter, let go. LeadKey opens apps, sites, folders and scripts faster than you can reach for the mouse, and finds everything else as you type.
+  Hold a key, type a letter, let go. LeadKey opens apps, sites, folders and scripts faster than you can reach for the mouse, and with search turned on it finds everything else as you type.
 </p>
 
 <p align="center">macOS 26+ · Swift &amp; SwiftUI · MIT</p>
@@ -18,7 +18,7 @@
 ```
 hold ⌘   t         release   →  Terminal
 hold ⌘   o  m      release   →  Messages
-hold ⌘   team      release   →  Microsoft Teams   (no key needed, found by search)
+hold ⌘   team      release   →  Microsoft Teams   (no key needed, with search turned on)
 ```
 
 Prefer not to hold? Tap the leader on its own and type the same keys.
@@ -29,13 +29,13 @@ Prefer not to hold? Tap the leader on its own and type the same keys.
 Use a modifier you barely touch, like right ⌘, right ⌥ or fn, as your leader. Pressed on its own it opens LeadKey. Combined with another key it does what it always did, so ⌘C and ⌘V keep working.
 
 **Type to find anything.**
-Search works in Hold mode only. Its settings are under Settings › Leader Key and are dimmed while Tap is selected. Hold the leader and start typing a name. LeadKey fuzzy-searches your keys and every installed app, so `team`, `mst` or `ms teams` all find Microsoft Teams. It learns which result you pick for what you type and ranks it higher next time. Use ↑↓ to choose another result, then let go to open it.
+Search is opt-in and works in Hold mode only: turn it on in Settings › Leader Key › Search. Then hold the leader and start typing a name. LeadKey fuzzy-searches your keys and every installed app, so `team`, `mst` or `ms teams` all find Microsoft Teams. It learns which result you pick for what you type and ranks it higher next time. Use ↑↓ to choose another result, then let go to open it.
 
 **Press again to hide or cycle.**
 If the app is already in front, its key hides it or brings its next window forward. One key launches the app, switches to it and puts it away again. While holding the leader, **Tab** jumps back to the previous app (like rcmd's last-app toggle) or cycles the front app's windows, whichever you pick in Settings › Leader Key.
 
 **Stays out of your way.**
-A quick press shows no window at all: the app just opens. Keep holding and a Liquid Glass pill appears in the corner you choose. Pause and the cheatsheet or the search results fade in. Let go and they're gone.
+A quick press shows no window at all: the app just opens. Keep holding and a Liquid Glass pill appears in the corner you choose. Pause and the cheatsheet (or, with search on, the results) fades in. Let go and they're gone.
 
 **Edit visually or in YAML.**
 Build your keys on a map of your own keyboard: every assigned key lights up with its app icon, free keys are dashed, and a click on one assigns an app, link, folder, system action, shortcut or group. Drag a key onto another to make a group, or onto a group to move it in. Or edit `config.yaml` directly: it reloads the moment you save, and any problems are listed with the exact item at fault.
@@ -60,7 +60,7 @@ Built in Swift and SwiftUI for macOS 26. LeadKey makes no network connections. I
 | Mode | How it works | Best for | Permission |
 | --- | --- | --- | --- |
 | **Tap** (default) | Tap the leader on its own, then type the keys. Double tap is optional. | Long sequences, typing at your own pace | Input Monitoring |
-| **Hold** | Hold the leader, type, let go. A sequence runs its key; anything else is a search. | Speed, and searching apps that have no key | Accessibility |
+| **Hold** | Hold the leader, type, let go. A sequence runs its key; with search turned on, anything else is a search. | Speed, and searching apps that have no key (with search on) | Accessibility |
 
 ## Make it yours
 
@@ -108,7 +108,7 @@ Edit keys in **Settings › Keys**, or by hand in `~/.config/leadkey/config.yaml
 | Key | Does |
 | --- | --- |
 | item keys, then release | Run that item |
-| any other typing, then release | Open the highlighted search result |
+| any other typing, then release | Open the highlighted search result (search on) |
 | ↑ ↓ / Tab | Choose a different search result |
 | Tab (no search) | Switch to the last app, or cycle the front app's windows (⇧ goes back). Set in Settings › Leader Key; "Nothing" leaves Tab to macOS |
 | ⌥ on the last key | Run the item in the background |
@@ -147,7 +147,7 @@ Any app or web page can open a `leadkey://` URL, so `navigate` can only open the
 macOS only lets an app see keys pressed in other apps if you allow it. LeadKey asks for the least each mode needs, and only when you choose that mode.
 
 - **Tap: Input Monitoring.** A listen-only event tap watches for a lone tap of the modifier. It can't change or block keys. LeadKey then takes keyboard focus for the rest of the sequence.
-- **Hold: Accessibility.** While you hold the leader, the keys you type would go to the app in front, so LeadKey takes them with an active event tap. Only letters, digits and symbols are taken. Arrows, Return, F-keys and shortcuts with the other ⌘ pass through, and nothing is taken while a password field is focused. Cycling an app's windows also uses Accessibility.
+- **Hold: Accessibility.** While you hold the leader, the keys you type would go to the app in front, so LeadKey takes them with an active event tap. Only letters, digits and symbols are taken, and with search off a first key you haven't assigned is left alone unless the panel is already showing. Arrows, Return, F-keys and shortcuts with the other ⌘ pass through, and nothing is taken while a password field is focused. Cycling an app's windows also uses Accessibility.
 
 Search history, settings and your config all stay on your Mac.
 

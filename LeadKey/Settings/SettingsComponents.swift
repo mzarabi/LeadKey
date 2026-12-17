@@ -103,6 +103,7 @@ struct SettingsSwitch: View {
         Toggle("", isOn: $isOn)
             .labelsHidden()
             .toggleStyle(.switch)
+            .controlSize(.small)
     }
 }
 
@@ -122,12 +123,23 @@ struct SettingsSlider<Readout: View>: View {
 
     var body: some View {
         HStack {
-            Slider(value: $value, in: range, step: step)
+            // Snapped here instead of with `step:`, which makes macOS draw a tick mark per step.
+            Slider(value: snapped, in: range)
                 .frame(width: 140)
             readout
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .frame(width: 76, alignment: .trailing)
+        }
+    }
+
+    private var snapped: Binding<Double> {
+        Binding {
+            value
+        } set: {
+            let rounded = ($0 / step).rounded() * step
+            let clamped = range.clamp(rounded)
+            if clamped != value { value = clamped }
         }
     }
 }

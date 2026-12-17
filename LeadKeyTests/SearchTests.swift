@@ -72,6 +72,19 @@ struct SearchIndexTests {
     }
 }
 
+@MainActor
+struct SearchEnabledTests {
+    @Test func defaultsToOffAndPersists() throws {
+        let suite = "LeadKeyTests." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = Preferences(defaults: defaults)
+        #expect(!preferences.searchEnabled)
+        preferences.searchEnabled = true
+        #expect(Preferences(defaults: defaults).searchEnabled)
+    }
+}
+
 struct HoldResolutionTests {
     let terminal = Node(key: "t", label: "Terminal", content: .action(Action(kind: .app, value: "Terminal")))
     let slack = Node(key: "s", label: "Slack", content: .action(Action(kind: .app, value: "Slack")))

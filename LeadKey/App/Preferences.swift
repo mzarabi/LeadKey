@@ -12,6 +12,7 @@ final class Preferences {
     var cheatsheetAfterPause: Bool { didSet { defaults.set(cheatsheetAfterPause, forKey: Keys.cheatsheetAfterPause) } }
     var cheatsheetDelay: Double { didSet { defaults.set(cheatsheetDelay, forKey: Keys.cheatsheetDelay) } }
     var reactivateBehavior: ReactivateBehavior { didSet { defaults.set(reactivateBehavior.rawValue, forKey: Keys.reactivate) } }
+    var searchEnabled: Bool { didSet { defaults.set(searchEnabled, forKey: Keys.searchEnabled) } }
     var searchDelay: Double { didSet { defaults.set(searchDelay, forKey: Keys.searchDelay) } }
     var sameAppBehavior: SameAppBehavior { didSet { defaults.set(sameAppBehavior.rawValue, forKey: Keys.sameApp) } }
     var panelPosition: PanelPosition { didSet { defaults.set(panelPosition.rawValue, forKey: Keys.panelPosition) } }
@@ -58,6 +59,7 @@ final class Preferences {
         cheatsheetAfterPause = defaults.object(forKey: Keys.cheatsheetAfterPause) as? Bool ?? true
         cheatsheetDelay = defaults.object(forKey: Keys.cheatsheetDelay) as? Double ?? 0.8
         reactivateBehavior = Self.option(defaults, Keys.reactivate, default: .hide)
+        searchEnabled = defaults.bool(forKey: Keys.searchEnabled)
         searchDelay = defaults.object(forKey: Keys.searchDelay) as? Double ?? 0.8
         sameAppBehavior = Self.option(defaults, Keys.sameApp, default: .cycleOrHide)
         panelPosition = Self.option(defaults, Keys.panelPosition, default: .bottomRight)
@@ -91,6 +93,7 @@ final class Preferences {
         static let cheatsheetDelay = "cheatsheetDelay"
         static let reactivate = "reactivateBehavior"
         static let sameApp = "sameAppBehavior"
+        static let searchEnabled = "searchEnabled"
         static let searchDelay = "searchDelay"
         static let panelPosition = "panelPosition"
         static let appVisibility = "appVisibility"
