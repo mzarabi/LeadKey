@@ -38,7 +38,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
     // swiftlint:disable line_length
     var keywords: String {
         switch self {
-        case .leaderKey: "trigger modifier tap hold shortcut double search history delay results remember forget rank type apps hide cycle tab last app window switch again close reset"
+        case .leaderKey: "trigger modifier tap hold shortcut double search fuzzy enable history delay results remember forget rank type apps hide cycle tab last app window switch again close reset"
         case .general: "permission accessibility input monitoring access launch login startup dock menu bar show"
         case .appearance: "panel theme glass frosted solid size font accent color light dark opacity transparent animation motion reduce look position screen where cheatsheet pause"
         case .keys: "editor tree groups apps actions config yaml file reload location issues"
