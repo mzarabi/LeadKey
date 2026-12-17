@@ -405,10 +405,39 @@ extension PanelController: HoldModeDelegate {
                 withAnimation(.linear(duration: 0.3)) { state.rejectCount += 1 }
                 return
             }
+            if !preferences.searchEnabled, runOnPress(key, modifiers: holdModifiers(press)) { return }
             typed.append(key)
             typedModifiers.append(holdModifiers(press))
         }
         showTyped()
+    }
+
+    /// With search off a key can't be the start of a query, so there's no reason to wait for
+    /// the release. The hold stays armed, so more keys can run before letting go.
+    /// - Returns: `true` if `key` ran something.
+    private func runOnPress(_ key: String, modifiers: NSEvent.ModifierFlags) -> Bool {
+        let actions: [Action]
+        var actionModifiers = modifiers
+        switch HoldResolution.resolve(typed + [key], nodes: state.config.nodes) {
+        case .action(let node, _):
+            actions = node.action.map { [$0] } ?? []
+        case .group(let keys) where modifiers.contains(.control):
+            // Looked up from the config: `state.items` can be stale while the panel fades out.
+            var node: Node?
+            var level = state.config.nodes
+            for step in keys {
+                node = level.first { $0.key == step }
+                level = node?.children ?? []
+            }
+            actions = node?.allActions ?? []
+            actionModifiers = []
+        default:
+            return false
+        }
+        hide()
+        isHolding = true
+        actions.forEach { perform($0, modifiers: actionModifiers) }
+        return true
     }
 
     private func showTyped() {

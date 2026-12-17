@@ -86,7 +86,7 @@ struct LeaderKeySettingsSections: View {
     private var modeDescription: String {
         switch preferences.triggerMode {
         case .modifierTap: "Tap the modifier, then type the keys."
-        case .modifierHold: "Hold the modifier, type, let go. You can also turn on Search below."
+        case .modifierHold: "Hold the modifier and type your keys. You can also turn on Search below."
         }
     }
 
