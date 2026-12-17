@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Your whole Mac, two keystrokes away.</strong><br>
-  Hold a key, type a letter, let go. LeadKey opens apps, sites, folders and scripts faster than you can reach for the mouse, and with search turned on it finds everything else as you type.
+  Hold a key, type a letter. LeadKey opens apps, sites, folders and scripts faster than you can reach for the mouse, and with search turned on it finds everything else as you type.
 </p>
 
 <p align="center">macOS 26+ · Swift &amp; SwiftUI · MIT</p>
@@ -16,8 +16,8 @@
 ## How it feels
 
 ```
-hold ⌘   t         release   →  Terminal
-hold ⌘   o  m      release   →  Messages
+hold ⌘   t                   →  Terminal
+hold ⌘   o  m                →  Messages
 hold ⌘   team      release   →  Microsoft Teams   (no key needed, with search turned on)
 ```
 
@@ -60,7 +60,7 @@ Built in Swift and SwiftUI for macOS 26. LeadKey makes no network connections. I
 | Mode | How it works | Best for | Permission |
 | --- | --- | --- | --- |
 | **Tap** (default) | Tap the leader on its own, then type the keys. Double tap is optional. | Long sequences, typing at your own pace | Input Monitoring |
-| **Hold** | Hold the leader, type, let go. A sequence runs its key; with search turned on, anything else is a search. | Speed, and searching apps that have no key (with search on) | Accessibility |
+| **Hold** | Hold the leader and type. A sequence runs as you press its last key. With search turned on, it runs when you let go instead, and anything else is a search. | Speed, and searching apps that have no key (with search on) | Accessibility |
 
 ## Make it yours
 
@@ -107,7 +107,7 @@ Edit keys in **Settings › Keys**, or by hand in `~/.config/leadkey/config.yaml
 
 | Key | Does |
 | --- | --- |
-| item keys, then release | Run that item |
+| item keys | Run that item (with search on, it runs when you let go) |
 | any other typing, then release | Open the highlighted search result (search on) |
 | ↑ ↓ / Tab | Choose a different search result |
 | Tab (no search) | Switch to the last app, or cycle the front app's windows (⇧ goes back). Set in Settings › Leader Key; "Nothing" leaves Tab to macOS |
