@@ -151,7 +151,6 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     private func applyAppearance() {
-        // Assign only on change, so unchanged preferences don't invalidate the panel's views.
         var style = state.style
         style.theme = preferences.panelTheme
         style.scale = preferences.panelSize.scale
@@ -278,7 +277,6 @@ final class PanelController: NSObject, NSWindowDelegate {
                 node.allActions.forEach { ActionRunner.run($0) }
             } else {
                 withAnimation(.smooth(duration: 0.15)) { state.pathKeys.append(key) }
-                // Open cheatsheet follows along; otherwise it appears after a pause in this group.
                 scheduleCheatsheet()
             }
         case .action(let action):
@@ -346,7 +344,6 @@ extension PanelController: HoldModeDelegate {
     func holdCanHandle(_ press: KeyPress) -> Bool {
         guard isHolding else { return false }
         if press.keyCode == UInt16(kVK_Escape) || press.keyCode == UInt16(kVK_Delete) { return isVisible || !typed.isEmpty }
-        // ↓ ↑ Tab choose a search result; otherwise they pass through.
         if press.keyCode == UInt16(kVK_Tab), !state.isSearching { return preferences.tabBehavior != .off }
         if Self.selectionKeys.contains(press.keyCode) { return state.isSearching && isVisible }
         guard let key = character(holdCharacters(press)) else { return false }
@@ -365,7 +362,7 @@ extension PanelController: HoldModeDelegate {
 
     func holdKey(_ press: KeyPress) {
         switch press.keyCode {
-        case UInt16(kVK_Tab) where !state.isSearching: // switch app or window, and keep holding
+        case UInt16(kVK_Tab) where !state.isSearching:
             switch preferences.tabBehavior {
             case .lastApp: appTracker?.activatePrevious()
             case .cycleWindows:
@@ -394,7 +391,6 @@ extension PanelController: HoldModeDelegate {
             if !typedModifiers.isEmpty { typedModifiers.removeLast() }
         default:
             guard let key = character(holdCharacters(press)) else { return }
-            // ? opens the cheatsheet unless it's bound here or part of a search.
             if key == "?", !state.isSearching, !state.items.contains(where: { $0.key == "?" }) {
                 toggleCheatsheet()
                 if state.showCheatsheet, !isVisible { showPassive() }
@@ -464,7 +460,6 @@ extension PanelController: HoldModeDelegate {
             if !isVisible { showPassive() }
             if !state.isSearching { scheduleCheatsheet() }
         } else {
-            // Back at the top level: hide the pill, wait for the pause again.
             if isVisible {
                 hide()
                 isHolding = true
@@ -494,7 +489,6 @@ extension PanelController: HoldModeDelegate {
 
         switch HoldResolution.resolve(typed, nodes: state.config.nodes) {
         case .empty:
-            // Nothing typed: the cheatsheet was only a peek, so letting go closes it.
             hide()
 
         case .group(let keys):

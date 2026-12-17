@@ -59,7 +59,6 @@ final class AppCatalog {
                     add(item)
                 } else if (try? item.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true,
                           let nested = try? fm.contentsOfDirectory(at: item, includingPropertiesForKeys: nil) {
-                    // One level of folders, e.g. /Applications/Setapp/*.app
                     nested.filter { $0.pathExtension == "app" }.forEach(add)
                 }
             }

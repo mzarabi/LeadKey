@@ -30,7 +30,7 @@ struct ModifierTapDetectorTests {
     @Test func chordWithKeyDoesNotFire() {
         var d = ModifierTapDetector(key: .rightCommand)
         _ = d.handle(down(.rightCommand, flags: Self.rightCmdDown, at: 1.0))
-        _ = d.handle(.keyDown(time: 1.05)) // ⌘C
+        _ = d.handle(.keyDown(time: 1.05))
         #expect(!fires(&d, release(.rightCommand, at: 1.1)))
     }
 

@@ -31,7 +31,6 @@ func renderMenuBar(scale: Int) -> Data {
     )!
     cg.translateBy(x: 0, y: CGFloat(pixels))
     cg.scaleBy(x: CGFloat(scale), y: -CGFloat(scale))
-    // Pull everything in from the edges a little.
     cg.translateBy(x: 9, y: 9)
     cg.scaleBy(x: 0.906, y: 0.906)
     cg.translateBy(x: -9, y: -9)
