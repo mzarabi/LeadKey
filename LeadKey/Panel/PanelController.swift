@@ -56,7 +56,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         if modifiers.contains(.option) {
             ActionRunner.run(action, activate: false)
         } else {
-            ActionRunner.run(action, sameApp: preferences.sameAppBehavior)
+            ActionRunner.run(action, sameApp: preferences.sameAppBehavior, instantSpaces: preferences.instantSpaceSwitch)
         }
     }
 
