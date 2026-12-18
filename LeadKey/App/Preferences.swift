@@ -15,6 +15,7 @@ final class Preferences {
     var searchEnabled: Bool { didSet { defaults.set(searchEnabled, forKey: Keys.searchEnabled) } }
     var searchDelay: Double { didSet { defaults.set(searchDelay, forKey: Keys.searchDelay) } }
     var sameAppBehavior: SameAppBehavior { didSet { defaults.set(sameAppBehavior.rawValue, forKey: Keys.sameApp) } }
+    var instantSpaceSwitch: Bool { didSet { defaults.set(instantSpaceSwitch, forKey: Keys.instantSpaceSwitch) } }
     var panelPosition: PanelPosition { didSet { defaults.set(panelPosition.rawValue, forKey: Keys.panelPosition) } }
     var appVisibility: AppVisibility { didSet { defaults.set(appVisibility.rawValue, forKey: Keys.appVisibility) } }
     var panelOpacity: Double {
@@ -62,6 +63,7 @@ final class Preferences {
         searchEnabled = defaults.bool(forKey: Keys.searchEnabled)
         searchDelay = defaults.object(forKey: Keys.searchDelay) as? Double ?? 0.8
         sameAppBehavior = Self.option(defaults, Keys.sameApp, default: .cycleOrHide)
+        instantSpaceSwitch = defaults.bool(forKey: Keys.instantSpaceSwitch)
         panelPosition = Self.option(defaults, Keys.panelPosition, default: .bottomRight)
         // Before `appVisibility` there was only a menu bar toggle, and no Dock icon.
         let legacyMenuBar = defaults.object(forKey: Keys.legacyShowMenuBarIcon) as? Bool ?? true
@@ -93,6 +95,7 @@ final class Preferences {
         static let cheatsheetDelay = "cheatsheetDelay"
         static let reactivate = "reactivateBehavior"
         static let sameApp = "sameAppBehavior"
+        static let instantSpaceSwitch = "instantSpaceSwitch"
         static let searchEnabled = "searchEnabled"
         static let searchDelay = "searchDelay"
         static let panelPosition = "panelPosition"

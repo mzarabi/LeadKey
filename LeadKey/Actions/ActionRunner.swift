@@ -5,7 +5,7 @@ enum ActionRunner {
     ///   so the panel keeps focus).
     /// - Parameter sameApp: when set, an app that's already in front is hidden or has its
     ///   windows cycled instead (see `AppToggle`). Only applies when `activate` is `true`.
-    static func run(_ action: Action, activate: Bool = true, sameApp: SameAppBehavior? = nil) {
+    static func run(_ action: Action, activate: Bool = true, sameApp: SameAppBehavior? = nil, instantSpaces: Bool = false) {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = activate
 
@@ -15,7 +15,7 @@ enum ActionRunner {
                 Notifier.post(title: "App not found", body: action.value)
                 return
             }
-            if activate, let sameApp, AppToggle.perform(appAt: url, behavior: sameApp) {
+            if activate, let sameApp, AppToggle.perform(appAt: url, behavior: sameApp, instantSpaces: instantSpaces) {
                 return
             }
             NSWorkspace.shared.openApplication(at: url, configuration: configuration)

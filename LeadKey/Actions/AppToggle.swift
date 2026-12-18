@@ -31,7 +31,7 @@ enum AppToggle {
 
     /// Hides, cycles or opens the app at `url`. Returns `false` when the caller should open it
     /// the usual way.
-    static func perform(appAt url: URL, behavior: SameAppBehavior) -> Bool {
+    static func perform(appAt url: URL, behavior: SameAppBehavior, instantSpaces: Bool = false) -> Bool {
         guard
             let bundleID = Bundle(url: url)?.bundleIdentifier,
             let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first
@@ -43,12 +43,35 @@ enum AppToggle {
 
         switch step(isFrontmost: isFrontmost, windowCount: windows.count, canCycle: canCycle, behavior: behavior) {
         case .open:
-            return false
+            return (instantSpaces && jumpToOtherSpace(app, isFrontmost: isFrontmost))
+                || raiseWindowOnOtherSpace(of: app, isFrontmost: isFrontmost)
         case .hide:
             app.hide()
         case .cycle:
             return cycleWindows(of: app, forward: true)
         }
+        return true
+    }
+
+    private static func jumpToOtherSpace(_ app: NSRunningApplication, isFrontmost: Bool) -> Bool {
+        guard !isFrontmost, !app.isHidden else { return false }
+        return InstantSpace.jump(toWindowOf: app.processIdentifier, activate: {
+            app.activate(from: NSRunningApplication.current, options: [.activateAllWindows])
+        }, completion: {
+            if !app.isActive { app.activate(from: NSRunningApplication.current, options: []) }
+        })
+    }
+
+    private static func raiseWindowOnOtherSpace(of app: NSRunningApplication, isFrontmost: Bool) -> Bool {
+        guard !isFrontmost, !app.isHidden, AXIsProcessTrusted() else { return false }
+        let element = AXUIElementCreateApplication(app.processIdentifier)
+        let onThisSpace = !windows(of: app).isEmpty
+        guard !onThisSpace,
+              let window = attribute(element, kAXMainWindowAttribute) ?? attribute(element, kAXFocusedWindowAttribute),
+              CFGetTypeID(window) == AXUIElementGetTypeID() else { return false }
+        let target = unsafeBitCast(window, to: AXUIElement.self)
+        guard AXUIElementPerformAction(target, kAXRaiseAction as CFString) == .success else { return false }
+        app.activate(from: NSRunningApplication.current, options: [])
         return true
     }
 

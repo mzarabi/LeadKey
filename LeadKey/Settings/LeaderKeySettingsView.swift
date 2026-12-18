@@ -1,3 +1,4 @@
+import ApplicationServices
 import SwiftUI
 
 struct LeaderKeySettingsView: View {
@@ -18,6 +19,13 @@ struct LeaderKeySettingsView: View {
                     .labelsHidden()
                     .settingsMenu()
                 }
+                SettingsRow(
+                    title: "Switch Spaces instantly",
+                    subtitle: "Skip the slide when an app is on another Space. Uses private macOS features, so an update can break it. Needs Accessibility."
+                ) {
+                    SettingsSwitch(isOn: $preferences.instantSpaceSwitch)
+                }
+                .settingsEnabled(AXIsProcessTrusted())
             }
             SettingsSection(title: "Tab") {
                 SettingsRow(

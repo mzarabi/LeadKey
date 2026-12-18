@@ -34,6 +34,8 @@ Search is opt-in and works in Hold mode only: turn it on in Settings › Leader 
 **Press again to hide or cycle.**
 If the app is already in front, its key hides it or brings its next window forward. One key launches the app, switches to it and puts it away again. While holding the leader, **Tab** jumps back to the previous app (like rcmd's last-app toggle) or cycles the front app's windows, whichever you pick in Settings › Leader Key.
 
+An app that only has windows on another Space is brought over with the normal macOS switch. Turn on Settings › Leader Key › Switch Spaces instantly to skip the slide. It needs Accessibility and uses private macOS features, so a macOS update can break it. With several displays, keep the pointer on the one you want to switch.
+
 **Stays out of your way.**
 A quick press shows no window at all: the app just opens. Keep holding and a Liquid Glass pill appears in the corner you choose. Pause and the cheatsheet (or, with search on, the results) fades in. Let go and they're gone.
 
