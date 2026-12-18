@@ -12,12 +12,12 @@ struct GeneralSettingsView: View {
             PermissionSettingsSection(preferences: preferences, trigger: trigger)
 
             SettingsSection(title: "Startup") {
-                SettingsRow(title: "Launch at login", subtitle: loginItemError) {
+                SettingsRow(.launchAtLogin, subtitle: loginItemError) {
                     SettingsSwitch(isOn: $launchAtLogin)
                         .onChange(of: launchAtLogin) { _, enabled in setLaunchAtLogin(enabled) }
                 }
                 SettingsRow(
-                    title: "Show LeadKey in",
+                    .appVisibility,
                     subtitle: preferences.appVisibility == .hidden
                         ? "Reopen LeadKey from Finder to get back here." : nil
                 ) {
@@ -30,10 +30,7 @@ struct GeneralSettingsView: View {
             }
 
             SettingsSection(title: "Automation") {
-                SettingsRow(
-                    title: "Let leadkey:// URLs run actions",
-                    subtitle: "Off: URLs can still open the panel and navigate, but never run anything."
-                ) {
+                SettingsRow(.urlActions) {
                     SettingsSwitch(isOn: $preferences.allowURLActions)
                 }
             }
