@@ -13,17 +13,10 @@ struct SearchSettingsSection: View {
                 Microsoft Teams opens. Your keys always come first.
                 """
         ) {
-            SettingsRow(
-                title: "Enable search",
-                subtitle: "Changes when things launch: on, when you let go of the modifier. Off, as soon as you press the key.",
-                controlAlignment: .top
-            ) {
+            SettingsRow(.searchEnabled, controlAlignment: .top) {
                 SettingsSwitch(isOn: $preferences.searchEnabled)
             }
-            SettingsRow(
-                title: "Show results after",
-                subtitle: "Keep holding to see the list and pick with ↑↓."
-            ) {
+            SettingsRow(.searchDelay) {
                 SettingsSlider(value: $preferences.searchDelay, range: 0...3, step: 0.1) {
                     if preferences.searchDelay == 0 {
                         Text("Immediately")
@@ -33,14 +26,11 @@ struct SearchSettingsSection: View {
                 }
             }
             .settingsEnabled(preferences.searchEnabled)
-            SettingsRow(
-                title: "Remember what you pick",
-                subtitle: "If you pick Teams for \"te\", it ranks higher next time. Stays on this Mac."
-            ) {
+            SettingsRow(.searchHistory) {
                 SettingsSwitch(isOn: $preferences.searchHistoryEnabled)
             }
             .settingsEnabled(preferences.searchEnabled)
-            SettingsRow(title: "Search history", subtitle: "Clear what search has learned.") {
+            SettingsRow(.forgetSearch) {
                 Button("Forget") { SearchHistory.shared.clear() }
             }
             .settingsEnabled(preferences.searchEnabled)

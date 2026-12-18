@@ -35,17 +35,13 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         }
     }
 
-    // swiftlint:disable line_length
     var keywords: String {
         switch self {
-        case .leaderKey: "trigger modifier tap hold shortcut double search fuzzy enable history delay results remember forget rank type apps hide cycle tab last app window switch again close reset"
-        case .general: "permission accessibility input monitoring access launch login startup dock menu bar show"
-        case .appearance: "panel theme glass frosted solid size font accent color light dark opacity transparent animation motion reduce look position screen where cheatsheet pause"
+        case .leaderKey, .general, .appearance: ""
         case .keys: "editor tree groups apps actions config yaml file reload location issues"
         case .about: "version"
         }
     }
-    // swiftlint:enable line_length
 
     var sectionTitle: String {
         switch self {
@@ -72,8 +68,14 @@ struct SettingsRootView: View {
         let text = query.trimmingCharacters(in: .whitespaces).lowercased()
         guard !text.isEmpty else { return SettingsTab.groups }
         return SettingsTab.groups
-            .map { $0.filter { ($0.title + " " + $0.keywords).lowercased().contains(text) } }
+            .map { $0.filter { $0.matches(text) } }
             .filter { !$0.isEmpty }
+    }
+
+    private var text: String { query.trimmingCharacters(in: .whitespaces) }
+
+    private func pageQuery(for tab: SettingsTab) -> String {
+        tab.titleMatches(text) ? "" : text
     }
 
     var body: some View {
@@ -95,6 +97,7 @@ struct SettingsRootView: View {
             .navigationSplitViewColumnWidth(min: 200, ideal: 200, max: 200)
         } detail: {
             detail
+                .environment(\.settingsQuery, pageQuery(for: navigation.selection))
         }
         .navigationTitle(navigation.selection.title)
         .onChange(of: query) { _, _ in
@@ -104,9 +107,11 @@ struct SettingsRootView: View {
         }
     }
 
+    private var detail: some View { page(for: navigation.selection) }
+
     @ViewBuilder
-    private var detail: some View {
-        switch navigation.selection {
+    private func page(for tab: SettingsTab) -> some View {
+        switch tab {
         case .leaderKey: LeaderKeySettingsView(preferences: model.preferences, trigger: model.trigger)
         case .general: GeneralSettingsView(preferences: model.preferences, trigger: model.trigger)
         case .appearance: AppearanceSettingsView(preferences: model.preferences)

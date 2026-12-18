@@ -6,7 +6,7 @@ struct AppearanceSettingsView: View {
     var body: some View {
         SettingsPage {
             SettingsSection(title: "Look") {
-                SettingsRow(title: "Theme", subtitle: "What the panel is made of.") {
+                SettingsRow(.theme) {
                     Picker("", selection: $preferences.panelTheme) {
                         ForEach(PanelTheme.allCases) { Text($0.title).tag($0) }
                     }
@@ -14,7 +14,7 @@ struct AppearanceSettingsView: View {
                     .pickerStyle(.segmented)
                     .frame(width: 200)
                 }
-                SettingsRow(title: "Appearance", subtitle: "Light or dark, regardless of macOS.") {
+                SettingsRow(.colorScheme) {
                     Picker("", selection: $preferences.colorScheme) {
                         ForEach(ColorSchemeOverride.allCases) { Text($0.title).tag($0) }
                     }
@@ -22,7 +22,7 @@ struct AppearanceSettingsView: View {
                     .pickerStyle(.segmented)
                     .frame(width: 200)
                 }
-                SettingsRow(title: "Accent color", subtitle: "Highlights keys, groups and results.") {
+                SettingsRow(.accent) {
                     Picker("", selection: $preferences.panelAccent) {
                         ForEach(PanelAccent.allCases) { Text($0.title).tag($0) }
                     }
@@ -31,7 +31,7 @@ struct AppearanceSettingsView: View {
                 }
             }
             SettingsSection(title: "Text") {
-                SettingsRow(title: "Size", subtitle: "Scales text and panel width.") {
+                SettingsRow(.size) {
                     Picker("", selection: $preferences.panelSize) {
                         ForEach(PanelSize.allCases) { Text($0.title).tag($0) }
                     }
@@ -39,7 +39,7 @@ struct AppearanceSettingsView: View {
                     .pickerStyle(.segmented)
                     .frame(width: 200)
                 }
-                SettingsRow(title: "Font") {
+                SettingsRow(.font) {
                     Picker("", selection: $preferences.panelFont) {
                         ForEach(PanelFont.allCases) { Text($0.title).tag($0) }
                     }
@@ -48,25 +48,25 @@ struct AppearanceSettingsView: View {
                 }
             }
             SettingsSection(title: "Panel") {
-                SettingsRow(title: "Opacity", subtitle: "Make the panel more see-through.") {
+                SettingsRow(.opacity) {
                     SettingsSlider(value: $preferences.panelOpacity, range: Preferences.opacityRange, step: 0.05) {
                         Text(preferences.panelOpacity, format: .percent.precision(.fractionLength(0)))
                     }
                 }
-                SettingsRow(title: "Reduce animations", subtitle: "Fade instead of spring. Follows macOS Reduce Motion.") {
+                SettingsRow(.reduceAnimations) {
                     SettingsSwitch(isOn: $preferences.reduceAnimations)
                 }
             }
 
             SettingsSection(title: "Where") {
-                SettingsRow(title: "Position") {
+                SettingsRow(.position) {
                     Picker("", selection: $preferences.panelPosition) {
                         ForEach(PanelPosition.allCases) { Text($0.title).tag($0) }
                     }
                     .labelsHidden()
                     .settingsMenu()
                 }
-                SettingsRow(title: "Screen") {
+                SettingsRow(.screen) {
                     Picker("", selection: $preferences.panelScreen) {
                         Text("Screen with the pointer").tag(PanelScreen.mouse)
                         Text("Primary screen").tag(PanelScreen.primary)
@@ -76,13 +76,10 @@ struct AppearanceSettingsView: View {
                 }
             }
             SettingsSection(title: "Cheatsheet") {
-                SettingsRow(
-                    title: "Show cheatsheet after a pause",
-                    subtitle: "Show what you can press after a pause. ? toggles it any time."
-                ) {
+                SettingsRow(.cheatsheet) {
                     SettingsSwitch(isOn: $preferences.cheatsheetAfterPause)
                 }
-                SettingsRow(title: "Pause") {
+                SettingsRow(.cheatsheetDelay) {
                     SettingsSlider(value: $preferences.cheatsheetDelay, range: 0.2...3, step: 0.1) {
                         Text("\(preferences.cheatsheetDelay, format: .number.precision(.fractionLength(1))) s")
                     }
