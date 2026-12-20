@@ -31,10 +31,6 @@ func renderMenuBar(scale: Int) -> Data {
     )!
     cg.translateBy(x: 0, y: CGFloat(pixels))
     cg.scaleBy(x: CGFloat(scale), y: -CGFloat(scale))
-    cg.translateBy(x: 9, y: 9)
-    cg.scaleBy(x: 0.906, y: 0.906)
-    cg.translateBy(x: -9, y: -9)
-
     cg.addPath(CGPath(roundedRect: CGRect(x: 1, y: 1, width: 16, height: 16), cornerWidth: 4, cornerHeight: 4, transform: nil))
     cg.setFillColor(.black)
     cg.fillPath()
