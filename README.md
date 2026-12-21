@@ -50,12 +50,14 @@ Built in Swift and SwiftUI for macOS 26. LeadKey makes no network connections. I
 
 ## Get started
 
-1. **Install.** Build from source; you need Xcode 26 and XcodeGen:
+1. **Install** with Homebrew:
    ```sh
-   brew install xcodegen
-   git clone https://github.com/mzarabi/LeadKey.git && cd LeadKey
-   make install          # builds a Release copy into /Applications and launches it
+   brew install --cask mzarabi/tap/leadkey
+   open -a LeadKey
    ```
+   Needs macOS 26+ and [Homebrew](https://brew.sh). Update with `brew upgrade --cask`. If you built LeadKey from source before, delete `/Applications/LeadKey.app` first.
+
+   LeadKey is signed with a self-signed certificate and is **not notarized by Apple**, so Apple has not checked it for malware. Installing clears the macOS quarantine flag so it can open. Install it only if you trust the source.
 2. **Pick your leader** in Settings › Leader Key: a lone modifier tap or a hold.
 3. **Grant the permission** it asks for. Tap needs Input Monitoring, Hold needs Accessibility.
 4. **Try it.** Press the leader and then `?` to see every key. A starter config with Terminal, Finder, Safari and friends is ready on first launch.
@@ -165,6 +167,7 @@ make test       # generate the project and run unit tests
 make lint       # SwiftLint, strict (brew install swiftlint)
 make run        # build and launch
 make install    # Release build into /Applications, then launch it
+make release    # publish a GitHub release and update the Homebrew cask
 make generate   # just regenerate LeadKey.xcodeproj from project.yml
 ```
 
