@@ -15,11 +15,13 @@ final class AppCatalog {
     private(set) var isLoaded = false
     @ObservationIgnored private var loading: Task<Void, Never>?
 
+    /// Scans for apps. Called each time the panel or picker opens, so a freshly installed app
+    /// shows up. The previous list stays in place until the new scan finishes.
     func load() {
-        guard !isLoaded, loading == nil else { return }
+        guard loading == nil else { return }
         loading = Task {
             let apps = await Task.detached(priority: .userInitiated) { Self.scan() }.value
-            self.apps = apps
+            if apps != self.apps { self.apps = apps }
             self.isLoaded = true
             self.loading = nil
         }
