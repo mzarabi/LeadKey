@@ -59,15 +59,10 @@ struct PanelView: View {
     private var launcher: some View {
         let results = state.results
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                if state.query.isEmpty {
-                    Text("Search apps and actions…")
-                        .foregroundStyle(.tertiary)
-                        .lineLimit(1)
-                } else {
-                    Text(state.query)
-                        .lineLimit(1)
-                }
+            HStack(spacing: 2) {
+                Text(state.query)
+                    .lineLimit(1)
+                Caret()
                 Spacer(minLength: 0)
             }
             .font(state.style.font(25))
@@ -96,6 +91,24 @@ struct PanelView: View {
         .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
         .padding(24)
         .transition(swap)
+    }
+}
+
+/// The text cursor of the launcher's field, blinking like a real one. It stays solid with Reduce Motion.
+private struct Caret: View {
+    @Environment(\.panelStyle) private var style
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var dimmed = false
+
+    var body: some View {
+        Capsule()
+            .fill(.primary)
+            .frame(width: 2.5, height: 30 * style.scale)
+            .opacity(dimmed ? 0.1 : 1)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) { dimmed = true }
+            }
     }
 }
 
