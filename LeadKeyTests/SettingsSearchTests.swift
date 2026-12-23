@@ -5,9 +5,9 @@ import Testing
 @MainActor
 struct SettingsSearchTests {
     private func height(query: String) -> CGFloat {
-        let view = SettingsSection(title: "Look") {
-            SettingsRow(.theme) { Text("a") }
-            SettingsRow(.opacity) { Text("b") }.settingsEnabled(false)
+        let view = SettingsSection(title: "Hold mode") {
+            SettingsRow(.launcherOnHold) { Text("a") }
+            SettingsRow(.launcherOnTyping) { Text("b") }.settingsEnabled(false)
         }
         .environment(\.settingsQuery, query)
         .frame(width: 400)
@@ -16,17 +16,17 @@ struct SettingsSearchTests {
     }
 
     @Test func noQueryShowsEveryRow() {
-        #expect(height(query: "") > height(query: "theme"))
+        #expect(height(query: "") > height(query: "holding"))
     }
 
     @Test func rowsThatDontMatchAreHidden() {
-        #expect(height(query: "theme") > 0)
-        #expect(height(query: "theme") < height(query: ""))
+        #expect(height(query: "holding") > 0)
+        #expect(height(query: "holding") < height(query: ""))
     }
 
     @Test func rowsWrappedInModifiersStillMatch() {
-        #expect(height(query: "see-through") == height(query: "theme"))
-        #expect(height(query: "see-through") > 0)
+        #expect(height(query: "typing") > 0)
+        #expect(height(query: "typing") < height(query: ""))
     }
 
     @Test func aSectionWithNoMatchDisappears() {
@@ -34,22 +34,21 @@ struct SettingsSearchTests {
     }
 
     @Test func aMatchingSectionTitleShowsAllRows() {
-        #expect(height(query: "look") == height(query: ""))
+        #expect(height(query: "hold mode") == height(query: ""))
     }
 
     @Test func pageMatchesRowWords() {
-        #expect(SettingsTab.appearance.matches("see-through"))
         #expect(SettingsTab.launcher.matches("microsoft teams"))
-        #expect(!SettingsTab.general.matches("see-through"))
+        #expect(!SettingsTab.general.matches("microsoft teams"))
         #expect(SettingsTab.keys.matches("yaml"))
     }
 
     @Test func wordsMatchFromTheirStart() {
-        #expect(SettingsItem.font.matches("font"))
-        #expect(!SettingsItem.font.matches("space"))
+        #expect(SettingsItem.searchHistory.matches("history"))
+        #expect(!SettingsItem.searchHistory.matches("space"))
         #expect(SettingsItem.instantSpaces.matches("space"))
         #expect(SettingsItem.instantSpaces.matches("spaces instant"))
-        #expect(!SettingsTab.appearance.matches("space"))
+        #expect(!SettingsTab.launcher.matches("space"))
         #expect(SettingsTab.leaderKey.matches("space"))
     }
 

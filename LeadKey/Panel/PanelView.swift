@@ -22,14 +22,13 @@ struct PanelView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: state.alignment)
         .padding(.vertical, 12)
         .environment(\.panelStyle, state.style)
-        .tint(state.style.accent)
     }
 
     /// Panel in and out: springs in from its corner, sliding a little away from the screen edge,
     /// and fades out quickly. Only fades with Reduce Motion.
     private var appearance: AnyTransition {
         // The launcher just appears, like a launcher should.
-        guard !reduceMotion, !state.reduceAnimations, state.mode == .pill else { return .opacity }
+        guard !reduceMotion, state.mode == .pill else { return .opacity }
         let anchor = state.alignment.unitPoint
         let slide: CGFloat = state.alignment.vertical == .top ? -8 : 8
         return .asymmetric(
@@ -41,7 +40,7 @@ struct PanelView: View {
     }
 
     private var swap: AnyTransition {
-        reduceMotion || state.reduceAnimations || state.mode == .launcher ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: state.alignment.unitPoint))
+        reduceMotion || state.mode == .launcher ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: state.alignment.unitPoint))
     }
 
     private var pill: some View {

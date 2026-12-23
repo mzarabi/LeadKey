@@ -10,8 +10,7 @@ final class PanelState {
     var pathKeys: [String] = []
     var alignment: Alignment = .top
     var rejectCount = 0
-    var reduceAnimations = false
-    var style = PanelStyle()
+    let style = PanelStyle()
     var searchHistoryEnabled = true
     /// Hold-type-release search: what's been typed once it stopped being a path in the tree.
     var query = "" {
@@ -98,38 +97,12 @@ final class PanelState {
     }
 }
 
+/// The panel's text size and width, a little under the system default.
 struct PanelStyle: Equatable {
-    var theme = PanelTheme.glass
-    var scale: Double = 1
-    var design = Font.Design.default
-    var accent: Color?
+    let scale: Double = 0.95
 
-    init() {}
-
-    init(theme: PanelTheme, size: PanelSize, font: PanelFont, accent: PanelAccent) {
-        self.theme = theme
-        scale = size.scale
-        design = switch font {
-        case .system: .default
-        case .rounded: .rounded
-        case .serif: .serif
-        case .monospaced: .monospaced
-        }
-        self.accent = switch accent {
-        case .system: nil
-        case .blue: .blue
-        case .purple: .purple
-        case .pink: .pink
-        case .red: .red
-        case .orange: .orange
-        case .yellow: .yellow
-        case .green: .green
-        case .graphite: .gray
-        }
-    }
-
-    func font(_ size: CGFloat, weight: Font.Weight = .regular, design override: Font.Design? = nil) -> Font {
-        .system(size: size * scale, weight: weight, design: override ?? design)
+    func font(_ size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
+        .system(size: size * scale, weight: weight, design: design)
     }
 
     func width(_ points: CGFloat) -> CGFloat { points * scale }
@@ -146,8 +119,8 @@ extension EnvironmentValues {
     }
 }
 
+/// Clear Liquid Glass tuned like the system HUDs, as in CmdTabby and Orb, with a thin outline.
 private struct PanelSurface: ViewModifier {
-    @Environment(\.panelStyle) private var style
     @Environment(\.colorScheme) private var scheme
     /// `nil` rounds the ends fully, for the pill.
     let cornerRadius: CGFloat?
@@ -156,10 +129,8 @@ private struct PanelSurface: ViewModifier {
     private static let dim = 0.25
 
     func body(content: Content) -> some View {
-        switch style.theme {
-        case .glass:
-            // Clear Liquid Glass tuned like the system HUDs, as in CmdTabby and Orb.
-            content.background {
+        content
+            .background {
                 GeometryReader { proxy in
                     ClearGlass(
                         cornerRadius: cornerRadius ?? min(proxy.size.width, proxy.size.height) / 2,
@@ -167,11 +138,6 @@ private struct PanelSurface: ViewModifier {
                 }
             }
             .overlay { shape.stroke(.primary.opacity(0.14), lineWidth: 1) }
-        case .frosted:
-            content.background(.regularMaterial, in: shape).overlay { shape.stroke(.separator, lineWidth: 0.5) }
-        case .solid:
-            content.background(Color(nsColor: .windowBackgroundColor), in: shape).overlay { shape.stroke(.separator, lineWidth: 0.5) }
-        }
     }
 
     private var shape: AnyShape {

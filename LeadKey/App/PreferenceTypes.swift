@@ -74,39 +74,3 @@ nonisolated enum SameAppBehavior: String, PreferenceOption {
         }
     }
 }
-
-nonisolated enum PanelTheme: String, PreferenceOption {
-    case glass, frosted, solid
-
-    var title: String {
-        switch self {
-        case .glass: "Glass"
-        case .frosted: "Frosted"
-        case .solid: "Solid"
-        }
-    }
-}
-
-nonisolated enum PanelSize: String, PreferenceOption {
-    case small, medium, large
-
-    var scale: Double {
-        switch self {
-        case .small: 0.9
-        case .medium: 1
-        case .large: 1.2
-        }
-    }
-}
-
-nonisolated enum PanelFont: String, PreferenceOption {
-    case system, rounded, serif, monospaced
-}
-
-nonisolated enum PanelAccent: String, PreferenceOption {
-    case system, blue, purple, pink, red, orange, yellow, green, graphite
-}
-
-nonisolated enum ColorSchemeOverride: String, PreferenceOption {
-    case system, light, dark
-}

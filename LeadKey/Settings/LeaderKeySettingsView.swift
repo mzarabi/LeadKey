@@ -29,6 +29,14 @@ struct LeaderKeySettingsView: View {
                     .labelsHidden()
                     .settingsMenu()
                 }
+                SettingsRow(.screen) {
+                    Picker("", selection: $preferences.panelScreen) {
+                        Text("Screen with the pointer").tag(PanelScreen.mouse)
+                        Text("Primary screen").tag(PanelScreen.primary)
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
+                }
                 SettingsRow(.reactivate) {
                     Picker("", selection: $preferences.reactivateBehavior) {
                         Text("Closes LeadKey").tag(ReactivateBehavior.hide)

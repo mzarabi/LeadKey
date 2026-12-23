@@ -40,7 +40,7 @@ final class TriggerManager {
     private(set) var isTapRunning = false
 
     @ObservationIgnored var onTrigger: () -> Void = {}
-    /// A second tap soon after the first, when `launcherOnDoubleTap` is on (it follows `onTrigger`).
+    /// A second tap soon after the first, when the launcher is on (it follows `onTrigger`).
     @ObservationIgnored var onDoubleTap: () -> Void = {}
     @ObservationIgnored weak var holdDelegate: HoldModeDelegate?
     @ObservationIgnored weak var tapDelegate: TapSessionDelegate?

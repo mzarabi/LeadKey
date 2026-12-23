@@ -43,7 +43,7 @@ A quick press shows no window at all: the app just opens. Keep holding and a Liq
 Build your keys on a map of your own keyboard: every assigned key lights up with its app icon, free keys are dashed, and a click on one assigns an app, link, folder, system action, shortcut or group. Drag a key onto another to make a group, or onto a group to move it in. Or edit `config.yaml` directly: it reloads the moment you save, and any problems are listed with the exact item at fault.
 
 **Looks how you want.**
-Pick the panel's theme, size, font, accent color and position in Settings. LeadKey can live in the menu bar, the Dock, both or neither (open it again from Finder to get back to Settings), and can launch at login.
+Pick where the key pill sits, and on which screen, in Settings. LeadKey can live in the menu bar, the Dock, both or neither (open it again from Finder to get back to Settings), and can launch at login.
 
 **Native and private.**
 Built in Swift and SwiftUI for macOS 26. LeadKey makes no network connections. It asks only for the one permission the trigger mode you choose needs, and takes nothing while a password field is focused.

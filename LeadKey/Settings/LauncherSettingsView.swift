@@ -1,67 +1,66 @@
 import SwiftUI
 
-/// The launcher: hold the leader and type "team", let go, and Microsoft Teams opens.
-/// It has its own look, separate from the key pill on the Appearance page.
+/// The launcher: type "team" and Microsoft Teams opens. In Tap mode a double tap opens it; in
+/// Hold mode holding the leader, or typing letters that aren't one of your keys, does.
+/// Its look is the shared one on the Appearance page.
 struct LauncherSettingsView: View {
     @Bindable var preferences: Preferences
 
-    private var isHold: Bool { preferences.triggerMode == .modifierHold }
-    private var isTap: Bool { preferences.triggerMode == .modifierTap }
+    private var holdOptionsEnabled: Bool { preferences.searchEnabled && preferences.triggerMode == .modifierHold }
+
+    private static let holdDelays: [Double] = [0.3, 0.5, 0.8, 1, 1.5, 2]
+
+    /// The usual delays, plus a value saved earlier that isn't one of them.
+    private var delayOptions: [Double] {
+        Array(Set(Self.holdDelays + [preferences.searchDelay])).sorted()
+    }
 
     var body: some View {
         SettingsPage {
             SettingsSection(
                 title: "Launcher",
                 subtitle: """
-                    Launch apps without giving them a key. Hold the leader, type "team", let go, and \
-                    Microsoft Teams opens. In Tap mode, tap twice, type, and press Return. \
-                    Your keys always come first.
+                    Launch apps without giving them a key. Tap the modifier twice, type "team", and press \
+                    Return. Your keys always come first.
                     """
             ) {
-                SettingsRow(.searchEnabled, controlAlignment: .top) {
+                SettingsRow(.searchEnabled) {
                     SettingsSwitch(isOn: $preferences.searchEnabled)
                 }
-                SettingsRow(.launcherOnDoubleTap) {
-                    SettingsSwitch(isOn: $preferences.launcherOnDoubleTap)
-                }
-                .settingsEnabled(preferences.searchEnabled && isTap)
+            }
+            SettingsSection(title: "Hold mode") {
                 SettingsRow(.launcherOnHold) {
-                    SettingsSwitch(isOn: $preferences.launcherOnHold)
-                }
-                .settingsEnabled(preferences.searchEnabled && isHold)
-                SettingsRow(.searchDelay) {
-                    SettingsSlider(value: $preferences.searchDelay, range: 0...3, step: 0.1) {
-                        if preferences.searchDelay == 0 {
-                            Text("Immediately")
-                        } else {
-                            Text("\(preferences.searchDelay, format: .number.precision(.fractionLength(1))) s")
-                        }
-                    }
-                }
-                .settingsEnabled(preferences.searchEnabled && isHold && preferences.launcherOnHold)
-                SettingsRow(.launcherOnTyping) {
-                    SettingsSwitch(isOn: $preferences.launcherOnTyping)
-                }
-                .settingsEnabled(preferences.searchEnabled && isHold)
-                SettingsRow(.launcherLetters) {
-                    Picker("", selection: $preferences.launcherMinLetters) {
-                        ForEach(Array(Preferences.launcherLettersRange), id: \.self) { count in
-                            Text(count == 1 ? "1 letter" : "\(count) letters").tag(count)
+                    Picker("", selection: $preferences.launcherHoldDelay) {
+                        Text("Never").tag(Double?.none)
+                        ForEach(delayOptions, id: \.self) { delay in
+                            Text(delay == 0 ? "Immediately" : "\(delay, format: .number.precision(.fractionLength(1))) s")
+                                .tag(Double?.some(delay))
                         }
                     }
                     .labelsHidden()
                     .settingsMenu()
                 }
-                .settingsEnabled(preferences.searchEnabled && isHold && preferences.launcherOnTyping)
-                SettingsRow(.searchHistory) {
-                    SettingsSwitch(isOn: $preferences.searchHistoryEnabled)
+                SettingsRow(.launcherOnTyping) {
+                    Picker("", selection: $preferences.launcherTypingLetters) {
+                        Text("Never").tag(Int?.none)
+                        ForEach(Array(Preferences.launcherLettersRange), id: \.self) { count in
+                            Text(count == 1 ? "1 letter" : "\(count) letters").tag(Int?.some(count))
+                        }
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
                 }
-                .settingsEnabled(preferences.searchEnabled)
-                SettingsRow(.forgetSearch) {
-                    Button("Forget") { SearchHistory.shared.clear() }
-                }
-                .settingsEnabled(preferences.searchEnabled)
             }
+            .settingsEnabled(holdOptionsEnabled)
+            SettingsSection(title: "History") {
+                SettingsRow(.searchHistory) {
+                    HStack(spacing: 12) {
+                        Button("Forget") { SearchHistory.shared.clear() }
+                        SettingsSwitch(isOn: $preferences.searchHistoryEnabled)
+                    }
+                }
+            }
+            .settingsEnabled(preferences.searchEnabled)
         }
         .animation(.default, value: preferences.triggerMode)
     }

@@ -109,7 +109,7 @@ final class AppModel {
         trigger.configure(
             mode: preferences.triggerMode,
             key: preferences.modifierKey,
-            launcherOnDoubleTap: preferences.searchEnabled && preferences.launcherOnDoubleTap
+            launcherOnDoubleTap: preferences.searchEnabled
         )
     }
 
@@ -118,7 +118,6 @@ final class AppModel {
             _ = preferences.triggerMode
             _ = preferences.modifierKey
             _ = preferences.searchEnabled
-            _ = preferences.launcherOnDoubleTap
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.applyTriggerPreferences()

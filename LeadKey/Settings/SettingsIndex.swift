@@ -77,60 +77,30 @@ extension SettingsItem {
         keywords: "closes leadkey goes back to the top reset hide")
     static let searchEnabled = SettingsItem(
         tab: .launcher, section: "Launcher", title: "Enable launcher",
-        subtitle: "Changes when things launch: on, when you let go of the modifier. Off, as soon as you press the key.",
-        keywords: "search fuzzy launch apps without giving them a key team microsoft teams your keys always come first")
-    static let launcherOnDoubleTap = SettingsItem(
-        tab: .launcher, section: "Launcher", title: "Open with a double tap",
-        subtitle: "Tap mode: tap the modifier twice and the launcher opens. One tap still opens your keys.",
-        keywords: "tap twice")
+        subtitle: "Hold mode: your keys then run when you let go of the modifier.",
+        keywords: "search fuzzy launch apps without giving them a key team microsoft teams double tap")
     static let launcherOnHold = SettingsItem(
-        tab: .launcher, section: "Launcher", title: "Open after holding",
-        subtitle: "Hold mode: keep holding the modifier and the empty launcher opens, ready for you to type.", keywords: "delay wait")
-    static let searchDelay = SettingsItem(
-        tab: .launcher, section: "Launcher", title: "Holding time",
-        keywords: "delay immediately wait seconds")
+        tab: .launcher, section: "Hold mode", title: "Open after holding",
+        subtitle: "Keep holding the modifier and an empty launcher opens.", keywords: "delay wait seconds immediately never")
     static let launcherOnTyping = SettingsItem(
-        tab: .launcher, section: "Launcher", title: "Open after typing",
-        subtitle: "Hold mode: type letters that aren't one of your keys and the launcher opens. Off, it stays hidden until you let go.",
-        keywords: "letters characters search")
-    static let launcherLetters = SettingsItem(
-        tab: .launcher, section: "Launcher", title: "Letters needed", keywords: "characters count")
+        tab: .launcher, section: "Hold mode", title: "Open after typing",
+        subtitle: "Letters that aren't one of your keys. Never keeps it hidden until you let go.",
+        keywords: "letters characters search never")
     static let searchHistory = SettingsItem(
-        tab: .launcher, section: "Launcher", title: "Remember what you pick",
-        subtitle: "If you pick Teams for \"te\", it ranks higher next time. Stays on this Mac.", keywords: "learn rank history frequent")
-    static let forgetSearch = SettingsItem(
-        tab: .launcher, section: "Launcher", title: "Launcher history",
-        subtitle: "Clear what the launcher has learned.", keywords: "forget clear search")
+        tab: .launcher, section: "History", title: "Remember what you pick",
+        subtitle: "If you pick Teams for \"te\", it ranks higher next time. Stays on this Mac.",
+        keywords: "learn rank history forget clear")
 
-    static let theme = SettingsItem(
-        tab: .appearance, section: "Look", title: "Theme",
-        subtitle: "What the panel is made of.", keywords: "glass clear frosted solid")
-    static let colorScheme = SettingsItem(
-        tab: .appearance, section: "Look", title: "Appearance",
-        subtitle: "Light or dark, regardless of macOS.", keywords: "light dark system")
-    static let accent = SettingsItem(
-        tab: .appearance, section: "Look", title: "Accent color",
-        subtitle: "Highlights keys, groups and results.", keywords: "colour")
-    static let size = SettingsItem(
-        tab: .appearance, section: "Text", title: "Size",
-        subtitle: "Scales text and panel width.", keywords: "small large")
-    static let font = SettingsItem(tab: .appearance, section: "Text", title: "Font", keywords: "typeface rounded monospaced")
-    static let opacity = SettingsItem(
-        tab: .appearance, section: "Panel", title: "Opacity",
-        subtitle: "Make the panel more see-through.", keywords: "transparent transparency")
-    static let reduceAnimations = SettingsItem(
-        tab: .appearance, section: "Panel", title: "Reduce animations",
-        subtitle: "Fade instead of spring. Follows macOS Reduce Motion.", keywords: "motion")
     static let position = SettingsItem(
         tab: .leaderKey, section: "Panel", title: "Pill placement",
         keywords: "position corner top bottom left right")
     static let screen = SettingsItem(
-        tab: .appearance, section: "Where", title: "Screen",
+        tab: .leaderKey, section: "Panel", title: "Screen",
         keywords: "display monitor screen with the pointer primary screen")
     static let all: [SettingsItem] = [
         permission, launchAtLogin, appVisibility, urlActions,
         trigger, modifier, sameApp, instantSpaces, reactivate,
-        theme, colorScheme, accent, size, font, opacity, reduceAnimations, position, screen,
-        searchEnabled, launcherOnDoubleTap, launcherOnHold, searchDelay, launcherOnTyping, launcherLetters, searchHistory, forgetSearch,
+        position, screen,
+        searchEnabled, launcherOnHold, launcherOnTyping, searchHistory,
     ]
 }

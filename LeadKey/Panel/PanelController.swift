@@ -106,7 +106,6 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// is actually drawn. Showing again mid-fade-out reverses the fade in place.
     private func present(key: Bool) {
         presentation += 1
-        state.reduceAnimations = preferences.reduceAnimations
         state.searchHistoryEnabled = preferences.searchHistoryEnabled
         applyMode()
         let wasFading = isFadingOut
@@ -183,20 +182,6 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     private func applyMode() {
         shownMode = state.mode
-        panel.alphaValue = preferences.panelOpacity
-        applyAppearance()
-    }
-
-    private func applyAppearance() {
-        let style = PanelStyle(
-            theme: preferences.panelTheme, size: preferences.panelSize,
-            font: preferences.panelFont, accent: preferences.panelAccent)
-        if state.style != style { state.style = style }
-        panel.appearance = switch preferences.colorScheme {
-        case .system: nil
-        case .light: NSAppearance(named: .aqua)
-        case .dark: NSAppearance(named: .darkAqua)
-        }
     }
 
     /// Pins the panel window to the chosen corner or edge and aligns the content there, so the
