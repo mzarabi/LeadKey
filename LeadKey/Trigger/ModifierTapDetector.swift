@@ -88,7 +88,9 @@ nonisolated struct ModifierTapDetector: Sendable {
     }
 
     var key: ModifierKey
-    var requireDoubleTap: Bool
+    /// Report a second tap as `.doubleTap` instead of another `.tap`. The first tap still
+    /// reports as a tap straight away, so single taps never wait.
+    var reportsDoubleTap = false
     var maxHoldDuration: TimeInterval
     var doubleTapInterval: TimeInterval
 
@@ -103,26 +105,30 @@ nonisolated struct ModifierTapDetector: Sendable {
 
     init(
         key: ModifierKey,
-        requireDoubleTap: Bool = false,
         maxHoldDuration: TimeInterval = Self.defaultMaxHold,
         doubleTapInterval: TimeInterval = Self.defaultDoubleTapInterval
     ) {
         self.key = key
-        self.requireDoubleTap = requireDoubleTap
         self.maxHoldDuration = maxHoldDuration
         self.doubleTapInterval = doubleTapInterval
     }
 
+    enum Outcome: Sendable { case none, tap, doubleTap }
+
     mutating func handle(_ event: Event) -> Bool {
+        detect(event) != .none
+    }
+
+    mutating func detect(_ event: Event) -> Outcome {
         switch event {
         case .keyDown, .mouseDown:
             interrupt()
-            return false
+            return .none
 
         case let .flagsChanged(keyCode, flags, time):
             guard keyCode == key.keyCode else {
                 interrupt()
-                return false
+                return .none
             }
 
             if flags & key.deviceFlag != 0 {
@@ -135,21 +141,20 @@ nonisolated struct ModifierTapDetector: Sendable {
                     pressStart = time
                     interrupted = false
                 }
-                return false
+                return .none
             }
 
             defer { pressStart = nil }
             guard let start = pressStart, !interrupted, time - start <= maxHoldDuration else {
                 lastTap = nil
-                return false
+                return .none
             }
-            guard requireDoubleTap else { return true }
-            if let last = lastTap, time - last <= doubleTapInterval {
+            if reportsDoubleTap, let last = lastTap, time - last <= doubleTapInterval {
                 lastTap = nil
-                return true
+                return .doubleTap
             }
-            lastTap = time
-            return false
+            lastTap = reportsDoubleTap ? time : nil
+            return .tap
         }
     }
 

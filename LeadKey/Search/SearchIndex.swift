@@ -49,7 +49,7 @@ enum SearchIndex {
                     results.append(SearchResult(
                         id: "config:" + (keys + [node.key]).joined(separator: "\u{1F}"),
                         title: title,
-                        subtitle: labels.isEmpty ? "LeadKey" : labels.joined(separator: " › "),
+                        subtitle: action.kind == .app ? "Application" : labels.isEmpty ? "LeadKey" : labels.joined(separator: " › "),
                         node: node,
                         score: score + 2 + (boosts[itemKey] ?? 0),
                         isFromConfig: true,

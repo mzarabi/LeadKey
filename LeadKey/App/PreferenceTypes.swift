@@ -110,15 +110,3 @@ nonisolated enum PanelAccent: String, PreferenceOption {
 nonisolated enum ColorSchemeOverride: String, PreferenceOption {
     case system, light, dark
 }
-
-nonisolated enum TabBehavior: String, PreferenceOption {
-    case lastApp, cycleWindows, off
-
-    var title: String {
-        switch self {
-        case .lastApp: "Switch to the last app"
-        case .cycleWindows: "Cycle the app's windows"
-        case .off: "Nothing"
-        }
-    }
-}

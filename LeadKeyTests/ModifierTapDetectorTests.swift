@@ -79,29 +79,43 @@ struct ModifierTapDetectorTests {
         #expect(fires(&d, release(.rightCommand, at: 2.1)))
     }
 
-    @Test func doubleTapFiresOnlyOnSecondTap() {
-        var d = ModifierTapDetector(key: .rightCommand, requireDoubleTap: true, doubleTapInterval: 0.4)
-        _ = d.handle(down(.rightCommand, flags: Self.rightCmdDown, at: 1.0))
-        #expect(!fires(&d, release(.rightCommand, at: 1.08)))
-        _ = d.handle(down(.rightCommand, flags: Self.rightCmdDown, at: 1.2))
-        #expect(fires(&d, release(.rightCommand, at: 1.28)))
+    @Test func secondTapReportsAsDoubleTapWhenAsked() {
+        var d = ModifierTapDetector(key: .rightCommand, doubleTapInterval: 0.4)
+        d.reportsDoubleTap = true
+        _ = d.detect(down(.rightCommand, flags: Self.rightCmdDown, at: 1.0))
+        #expect(d.detect(release(.rightCommand, at: 1.08)) == .tap)
+        _ = d.detect(down(.rightCommand, flags: Self.rightCmdDown, at: 1.2))
+        #expect(d.detect(release(.rightCommand, at: 1.28)) == .doubleTap)
+        // A third tap starts over.
+        _ = d.detect(down(.rightCommand, flags: Self.rightCmdDown, at: 1.4))
+        #expect(d.detect(release(.rightCommand, at: 1.48)) == .tap)
     }
 
-    @Test func doubleTapTooSlowDoesNotFire() {
-        var d = ModifierTapDetector(key: .rightCommand, requireDoubleTap: true, doubleTapInterval: 0.4)
-        _ = d.handle(down(.rightCommand, flags: Self.rightCmdDown, at: 1.0))
-        _ = d.handle(release(.rightCommand, at: 1.08))
-        _ = d.handle(down(.rightCommand, flags: Self.rightCmdDown, at: 1.9))
-        #expect(!fires(&d, release(.rightCommand, at: 2.0)))
+    @Test func secondSlowTapIsJustATap() {
+        var d = ModifierTapDetector(key: .rightCommand, doubleTapInterval: 0.4)
+        d.reportsDoubleTap = true
+        _ = d.detect(down(.rightCommand, flags: Self.rightCmdDown, at: 1.0))
+        _ = d.detect(release(.rightCommand, at: 1.08))
+        _ = d.detect(down(.rightCommand, flags: Self.rightCmdDown, at: 1.9))
+        #expect(d.detect(release(.rightCommand, at: 2.0)) == .tap)
+    }
+
+    @Test func twoTapsAreTwoTapsByDefault() {
+        var d = ModifierTapDetector(key: .rightCommand)
+        for start in [1.0, 1.2] {
+            _ = d.detect(down(.rightCommand, flags: Self.rightCmdDown, at: start))
+            #expect(d.detect(release(.rightCommand, at: start + 0.08)) == .tap)
+        }
     }
 
     @Test func doubleTapBrokenByKeyPress() {
-        var d = ModifierTapDetector(key: .rightCommand, requireDoubleTap: true)
-        _ = d.handle(down(.rightCommand, flags: Self.rightCmdDown, at: 1.0))
-        _ = d.handle(release(.rightCommand, at: 1.08))
-        _ = d.handle(.keyDown(time: 1.1))
-        _ = d.handle(down(.rightCommand, flags: Self.rightCmdDown, at: 1.2))
-        #expect(!fires(&d, release(.rightCommand, at: 1.28)))
+        var d = ModifierTapDetector(key: .rightCommand)
+        d.reportsDoubleTap = true
+        _ = d.detect(down(.rightCommand, flags: Self.rightCmdDown, at: 1.0))
+        _ = d.detect(release(.rightCommand, at: 1.08))
+        _ = d.detect(.keyDown(time: 1.1))
+        _ = d.detect(down(.rightCommand, flags: Self.rightCmdDown, at: 1.2))
+        #expect(d.detect(release(.rightCommand, at: 1.28)) == .tap)
     }
 
     @Test func functionKeyTap() {

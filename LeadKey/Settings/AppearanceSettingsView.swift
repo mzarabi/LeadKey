@@ -59,13 +59,6 @@ struct AppearanceSettingsView: View {
             }
 
             SettingsSection(title: "Where") {
-                SettingsRow(.position) {
-                    Picker("", selection: $preferences.panelPosition) {
-                        ForEach(PanelPosition.allCases) { Text($0.title).tag($0) }
-                    }
-                    .labelsHidden()
-                    .settingsMenu()
-                }
                 SettingsRow(.screen) {
                     Picker("", selection: $preferences.panelScreen) {
                         Text("Screen with the pointer").tag(PanelScreen.mouse)
@@ -74,17 +67,6 @@ struct AppearanceSettingsView: View {
                     .labelsHidden()
                     .settingsMenu()
                 }
-            }
-            SettingsSection(title: "Cheatsheet") {
-                SettingsRow(.cheatsheet) {
-                    SettingsSwitch(isOn: $preferences.cheatsheetAfterPause)
-                }
-                SettingsRow(.cheatsheetDelay) {
-                    SettingsSlider(value: $preferences.cheatsheetDelay, range: 0.2...3, step: 0.1) {
-                        Text("\(preferences.cheatsheetDelay, format: .number.precision(.fractionLength(1))) s")
-                    }
-                }
-                .settingsEnabled(preferences.cheatsheetAfterPause)
             }
         }
     }

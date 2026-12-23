@@ -29,15 +29,15 @@ Prefer not to hold? Tap the leader on its own and type the same keys.
 Use a modifier you barely touch, like right ⌘, right ⌥ or fn, as your leader. Pressed on its own it opens LeadKey. Combined with another key it does what it always did, so ⌘C and ⌘V keep working.
 
 **Type to find anything.**
-Search is opt-in and works in Hold mode only: turn it on in Settings › Leader Key › Search. Then hold the leader and start typing a name. LeadKey fuzzy-searches your keys and every installed app, so `team`, `mst` or `ms teams` all find Microsoft Teams. It learns which result you pick for what you type and ranks it higher next time. Use ↑↓ to choose another result, then let go to open it.
+The launcher is opt-in and works in Hold mode only: turn it on in Settings › Launcher. Then hold the leader and start typing a name. LeadKey fuzzy-searches your keys and every installed app, so `team`, `mst` or `ms teams` all find Microsoft Teams. It learns which result you pick for what you type and ranks it higher next time. Use ↑↓ to choose another result, then let go to open it.
 
 **Press again to hide or cycle.**
-If the app is already in front, its key hides it or brings its next window forward. One key launches the app, switches to it and puts it away again. While holding the leader, **Tab** jumps back to the previous app (like rcmd's last-app toggle) or cycles the front app's windows, whichever you pick in Settings › Leader Key.
+If the app is already in front, its key hides it or brings its next window forward. One key launches the app, switches to it and puts it away again.
 
 An app that only has windows on another Space is brought over with the normal macOS switch. Turn on Settings › Leader Key › Switch Spaces instantly to skip the slide. It needs Accessibility and uses private macOS features, so a macOS update can break it. With several displays, keep the pointer on the one you want to switch.
 
 **Stays out of your way.**
-A quick press shows no window at all: the app just opens. Keep holding and a Liquid Glass pill appears in the corner you choose. Pause and the cheatsheet (or, with search on, the results) fades in. Let go and they're gone.
+A quick press shows no window at all: the app just opens. Keep holding and a Liquid Glass pill appears in the corner you choose. With the launcher on, holding a moment longer, or typing a couple of letters that aren't one of your keys, opens it with your most-picked apps or the matches so far, styled separately in Settings › Launcher. Let go and it's gone.
 
 **Edit visually or in YAML.**
 Build your keys on a map of your own keyboard: every assigned key lights up with its app icon, free keys are dashed, and a click on one assigns an app, link, folder, system action, shortcut or group. Drag a key onto another to make a group, or onto a group to move it in. Or edit `config.yaml` directly: it reloads the moment you save, and any problems are listed with the exact item at fault.
@@ -66,7 +66,7 @@ Built in Swift and SwiftUI for macOS 26. LeadKey makes no network connections. I
 
 | Mode | How it works | Best for | Permission |
 | --- | --- | --- | --- |
-| **Tap** (default) | Tap the leader on its own, then type the keys. Double tap is optional. | Long sequences, typing at your own pace | Input Monitoring |
+| **Tap** (default) | Tap the leader on its own, then type the keys. Tap twice to open the launcher. | Long sequences, typing at your own pace | Input Monitoring |
 | **Hold** | Hold the leader and type. A sequence runs as you press its last key. With search turned on, it runs when you let go instead, and anything else is a search. | Speed, and searching apps that have no key (with search on) | Accessibility |
 
 ## Make it yours
@@ -117,11 +117,9 @@ Edit keys in **Settings › Keys**, or by hand in `~/.config/leadkey/config.yaml
 | item keys | Run that item (with search on, it runs when you let go) |
 | any other typing, then release | Open the highlighted search result (search on) |
 | ↑ ↓ / Tab | Choose a different search result |
-| Tab (no search) | Switch to the last app, or cycle the front app's windows (⇧ goes back). Set in Settings › Leader Key; "Nothing" leaves Tab to macOS |
 | ⌥ on the last key | Run the item in the background |
 | ⌃ on a group key | Run everything in the group |
 | ⌫ | Delete the last key |
-| ? | Show or hide the cheatsheet |
 | esc | Cancel |
 
 **While the panel is open** (tap mode)
@@ -132,7 +130,6 @@ Edit keys in **Settings › Keys**, or by hand in `~/.config/leadkey/config.yaml
 | ⌥ + key | Run the action in the background and keep LeadKey open |
 | ⌃ + group key | Run every action in the group |
 | ⌫ | Go back one level |
-| ? | Show or hide the cheatsheet |
 | esc | Close |
 | ⌘ , | Settings |
 
@@ -153,7 +150,7 @@ Any app or web page can open a `leadkey://` URL, so `navigate` can only open the
 
 macOS only lets an app see keys pressed in other apps if you allow it. LeadKey asks for the least each mode needs, and only when you choose that mode.
 
-- **Tap: Input Monitoring.** A listen-only event tap watches for a lone tap of the modifier. It can't change or block keys. LeadKey then takes keyboard focus for the rest of the sequence.
+- **Tap: Input Monitoring.** A listen-only event tap watches for a lone tap of the modifier. It can't change or block keys, so LeadKey takes keyboard focus for the rest of the sequence. If you've also granted Accessibility, Tap mode uses the same key-taking tap as Hold mode instead: the app in front keeps keyboard focus, and clicking or switching apps closes the panel.
 - **Hold: Accessibility.** While you hold the leader, the keys you type would go to the app in front, so LeadKey takes them with an active event tap. Only letters, digits and symbols are taken, and with search off a first key you haven't assigned is left alone unless the panel is already showing. Arrows, Return, F-keys and shortcuts with the other ⌘ pass through, and nothing is taken while a password field is focused. Cycling an app's windows also uses Accessibility.
 
 Search history, settings and your config all stay on your Mac.
@@ -182,7 +179,7 @@ LeadKey/
   Config/     YAML parser + validation, writer, key tree edits, ConfigStore, FileWatcher
   Panel/      NSPanel + SwiftUI views, key handling
   Search/     fuzzy matcher, search index, learned history
-  Actions/    ActionRunner (apps, URLs, folders, shortcuts), system actions, app hide/cycle, last-app tracking, notifications
+  Actions/    ActionRunner (apps, URLs, folders, shortcuts), system actions, app hide/cycle, notifications
   Settings/   Settings window: sidebar pages, keyboard map and key editor
 LeadKeyTests/ Swift Testing tests for the parser, config editing and saving, file watching, triggers, search, app hide/cycle and the URL scheme
 ```

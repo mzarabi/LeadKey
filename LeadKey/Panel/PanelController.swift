@@ -4,14 +4,18 @@ import SwiftUI
 
 final class PanelController: NSObject, NSWindowDelegate {
     let state: PanelState
-    private let preferences: Preferences
+    let preferences: Preferences
     var onOpenSettings: () -> Void = {}
-    var appTracker: AppTracker?
+    /// Whether the event tap can swallow keys while the panel is up (Tap mode with
+    /// Accessibility). Then the panel never takes keyboard focus from the app in front.
+    var keysArriveViaTap: () -> Bool = { false }
+    /// The panel was opened by a tap and its keys come through the event tap.
+    var isTapSession = false
 
     private static let panelSize = NSSize(width: 960, height: 760)
-    private var cheatsheetTask: Task<Void, Never>?
+    var launcherTask: Task<Void, Never>?
 
-    private lazy var panel: LeaderPanel = {
+    lazy var panel: LeaderPanel = {
         let panel = LeaderPanel(size: Self.panelSize)
         let host = NSHostingView(rootView: PanelView(state: state))
         host.sizingOptions = []
@@ -24,13 +28,20 @@ final class PanelController: NSObject, NSWindowDelegate {
     init(config: ConfigStore, preferences: Preferences) {
         self.state = PanelState(config: config)
         self.preferences = preferences
+        super.init()
+        // With no key window to resign, switching apps is how a focus-free panel learns it's no longer wanted.
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { if self?.isTapSession == true { self?.hide() } }
+        }
     }
 
     /// On screen and not on its way out. A panel that's fading out counts as hidden, so
     /// showing it again just reverses the fade.
     var isVisible: Bool { panel.isVisible && !isFadingOut }
 
-    private var isFadingOut = false
+    var isFadingOut = false
     /// Bumped on every present and hide, so a pending order-out from an earlier hide is skipped.
     private var presentation = 0
 
@@ -39,20 +50,16 @@ final class PanelController: NSObject, NSWindowDelegate {
         applyReactivateBehavior()
     }
 
-    private func applyReactivateBehavior() {
+    func applyReactivateBehavior() {
         switch preferences.reactivateBehavior {
         case .hide: hide()
         case .reset: reset()
         }
     }
 
-    private func toggleCheatsheet() {
-        withAnimation(.smooth(duration: 0.2)) { state.showCheatsheet.toggle() }
-    }
-
     /// Runs an action after the panel closes: ⌥ runs it in the background, otherwise it's
     /// activated, honoring the same-app preference.
-    private func perform(_ action: Action, modifiers: NSEvent.ModifierFlags = []) {
+    func perform(_ action: Action, modifiers: NSEvent.ModifierFlags = []) {
         if modifiers.contains(.option) {
             ActionRunner.run(action, activate: false)
         } else {
@@ -60,16 +67,27 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
+    /// Tap mode, second tap: the launcher, with keyboard focus. Typing, ↑↓ and Return go through
+    /// `handleLauncherKey`.
+    func openLauncher() {
+        guard preferences.searchEnabled else { return toggle() }
+        AppCatalog.shared.load()
+        // The pill the first tap opened is dropped at once and the launcher presented fresh,
+        // the same way holding does, so nothing slides over from the pill's corner.
+        if panel.isVisible { dismissInstantly() }
+        reset()
+        state.launcherOpen = true
+        present(key: true)
+    }
+
     func show() {
-        state.leaderSymbol = preferences.modifierKey.symbolName
         reset()
         present(key: true)
     }
 
     /// Hold mode: show without taking keyboard focus (keys arrive through the event tap) and
     /// without resetting the path typed so far.
-    private func showPassive() {
-        state.leaderSymbol = preferences.modifierKey.symbolName
+    func showPassive() {
         present(key: false)
     }
 
@@ -79,12 +97,12 @@ final class PanelController: NSObject, NSWindowDelegate {
         presentation += 1
         state.reduceAnimations = preferences.reduceAnimations
         state.searchHistoryEnabled = preferences.searchHistoryEnabled
-        panel.alphaValue = preferences.panelOpacity
-        applyAppearance()
+        applyMode()
         let wasFading = isFadingOut
         isFadingOut = false
         if !panel.isVisible || !wasFading { position() }
-        if key { panel.makeKeyAndOrderFront(nil) } else { panel.orderFrontRegardless() }
+        isTapSession = key && keysArriveViaTap()
+        if key, !isTapSession { panel.makeKeyAndOrderFront(nil) } else { panel.orderFrontRegardless() }
         guard !state.isShown || wasFading else { return }
 
         let current = presentation
@@ -95,11 +113,22 @@ final class PanelController: NSObject, NSWindowDelegate {
         if wasFading { springIn() } else { DispatchQueue.main.async(execute: springIn) }
     }
 
+    /// Closes the window with no fade, for when another presentation follows straight away.
+    private func dismissInstantly() {
+        launcherTask?.cancel()
+        presentation += 1
+        isFadingOut = false
+        isTapSession = false
+        panel.orderOut(nil)
+        clearContent()
+    }
+
     /// Fades the content out, then orders the window out and clears what it showed. Clearing
     /// afterwards keeps the content from reflowing while it fades.
     func hide() {
-        cheatsheetTask?.cancel()
+        launcherTask?.cancel()
         isHolding = false
+        isTapSession = false
         typed = []
         guard panel.isVisible, !isFadingOut else {
             if !panel.isVisible { clearContent() }
@@ -120,57 +149,61 @@ final class PanelController: NSObject, NSWindowDelegate {
     private func clearContent() {
         state.isShown = false
         state.pathKeys = []
-        state.showCheatsheet = false
+        state.launcherOpen = false
         state.query = ""
+        state.invalidateResults()
+        shownMode = nil
     }
 
     private func reset() {
         state.query = ""
         typed = []
         state.pathKeys = []
-        state.showCheatsheet = false
-        scheduleCheatsheet()
+        state.launcherOpen = false
     }
 
-    /// Opens the cheatsheet for the current level after the configured pause, unless it's
-    /// already open (then it just follows navigation) or turned off (then only ? opens it).
-    private func scheduleCheatsheet() {
-        cheatsheetTask?.cancel()
-        guard preferences.cheatsheetAfterPause, !state.showCheatsheet else { return }
-        let delay = preferences.cheatsheetDelay
-        cheatsheetTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(delay))
-            guard !Task.isCancelled, let self else { return }
-            if !self.isVisible {
-                // Hold mode at the top level: nothing is on screen until now.
-                guard self.isHolding else { return }
-                self.showPassive()
-            }
-            withAnimation(.smooth(duration: 0.2)) { self.state.showCheatsheet = true }
+    /// Opens the launcher once the leader has been held for the search delay: with nothing
+    /// typed it lists what you pick most, and with a short query it shows the matches so far.
+    /// Not while you're partway through a key sequence, where the pill is what you want.
+    func scheduleLauncher() {
+        launcherTask?.cancel()
+        guard preferences.searchEnabled, preferences.launcherOnHold, isHolding,
+              state.pathKeys.isEmpty, !state.launcherOpen else { return }
+        let open = { [weak self] in
+            guard let self, self.isHolding, self.state.pathKeys.isEmpty else { return }
+            if self.typed.isEmpty { self.state.launcherOpen = true }
+            if !self.isVisible { self.showPassive() }
+            self.syncMode()
         }
+        let delay = preferences.searchDelay
+        guard delay > 0 else { return open() }
+        launcherTask = Task {
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled else { return }
+            withAnimation(.smooth(duration: 0.2)) { open() }
+        }
+    }
+
+    /// The launcher always sits in the middle and the pill where you put it, so switching
+    /// between them while the window is up places it again.
+    private var shownMode: PanelState.Mode?
+
+    func syncMode() {
+        guard shownMode != state.mode else { return }
+        applyMode()
+        if panel.isVisible { position() }
+    }
+
+    private func applyMode() {
+        shownMode = state.mode
+        panel.alphaValue = preferences.panelOpacity
+        applyAppearance()
     }
 
     private func applyAppearance() {
-        var style = state.style
-        style.theme = preferences.panelTheme
-        style.scale = preferences.panelSize.scale
-        style.design = switch preferences.panelFont {
-        case .system: .default
-        case .rounded: .rounded
-        case .serif: .serif
-        case .monospaced: .monospaced
-        }
-        style.accent = switch preferences.panelAccent {
-        case .system: nil
-        case .blue: .blue
-        case .purple: .purple
-        case .pink: .pink
-        case .red: .red
-        case .orange: .orange
-        case .yellow: .yellow
-        case .green: .green
-        case .graphite: .gray
-        }
+        let style = PanelStyle(
+            theme: preferences.panelTheme, size: preferences.panelSize,
+            font: preferences.panelFont, accent: preferences.panelAccent)
         if state.style != style { state.style = style }
         panel.appearance = switch preferences.colorScheme {
         case .system: nil
@@ -180,7 +213,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     /// Pins the panel window to the chosen corner or edge and aligns the content there, so the
-    /// pill and the cheatsheet grow away from that spot.
+    /// pill and the launcher grow away from that spot.
     private func position() {
         let mouse = NSEvent.mouseLocation
         let screen: NSScreen? = switch preferences.panelScreen {
@@ -189,13 +222,25 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
         guard let visible = (screen ?? NSScreen.main)?.visibleFrame else { return }
         let size = Self.panelSize
+        // The launcher sits in the upper middle with its top pinned, so the search field stays
+        // put while results come and go. The pill goes where it was put.
+        let launcher = state.mode == .launcher
         let corner = preferences.panelPosition
-        state.alignment = Alignment(
-            horizontal: corner.isLeft ? .leading : corner.isRight ? .trailing : .center,
-            vertical: corner.isTop ? .top : .bottom
-        )
-        let x = corner.isLeft ? visible.minX : corner.isRight ? visible.maxX - size.width : visible.midX - size.width / 2
-        let y = corner.isTop ? visible.maxY - size.height : visible.minY
+        let leading = !launcher && corner.isLeft
+        let trailing = !launcher && corner.isRight
+        let atTop = launcher || corner.isTop
+        // Not animated: the content would otherwise slide over from where it was last shown.
+        var instant = Transaction()
+        instant.disablesAnimations = true
+        withTransaction(instant) {
+            state.alignment = Alignment(
+                horizontal: leading ? .leading : trailing ? .trailing : .center,
+                vertical: atTop ? .top : .bottom
+            )
+        }
+        let x = leading ? visible.minX : trailing ? visible.maxX - size.width : visible.midX - size.width / 2
+        let top = launcher ? visible.midY + visible.height * 0.18 : visible.maxY
+        let y = atTop ? max(visible.minY, top - size.height) : visible.minY
         panel.setFrame(NSRect(origin: NSPoint(x: x, y: y), size: size), display: false)
     }
 
@@ -204,10 +249,16 @@ final class PanelController: NSObject, NSWindowDelegate {
     private func handle(_ event: NSEvent) -> Bool {
         // Keys typed during the fade-out belong to nothing.
         guard !isFadingOut else { return true }
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        return process(
+            keyCode: event.keyCode, characters: event.charactersIgnoringModifiers,
+            flags: event.modifierFlags.intersection(.deviceIndependentFlagsMask))
+    }
 
+    /// One key for the panel, from its own window or from the event tap.
+    /// - Returns: `true` if the key was used.
+    func process(keyCode: UInt16, characters: String?, flags: NSEvent.ModifierFlags) -> Bool {
         if flags.contains(.command) {
-            switch event.charactersIgnoringModifiers {
+            switch characters {
             case ",":
                 hide()
                 onOpenSettings()
@@ -219,11 +270,15 @@ final class PanelController: NSObject, NSWindowDelegate {
             return true
         }
 
-        return handleKey(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers, modifiers: flags)
+        return handleKey(keyCode: keyCode, characters: characters, modifiers: flags)
     }
 
     @discardableResult
     private func handleKey(keyCode: UInt16, characters: String?, modifiers: NSEvent.ModifierFlags) -> Bool {
+        if state.mode == .launcher, !isHolding, let handled = handleLauncherKey(keyCode: keyCode, characters: characters) {
+            return handled
+        }
+
         switch keyCode {
         case UInt16(kVK_Escape):
             hide()
@@ -233,7 +288,6 @@ final class PanelController: NSObject, NSWindowDelegate {
                 hide()
             } else {
                 state.pathKeys.removeLast()
-                scheduleCheatsheet()
             }
             return true
         default:
@@ -244,16 +298,46 @@ final class PanelController: NSObject, NSWindowDelegate {
             return false
         }
 
-        if key == "?", !state.items.contains(where: { $0.key == "?" }) {
-            toggleCheatsheet()
-            return true
-        }
-
         press(key, modifiers: modifiers)
         return true
     }
 
-    private func character(_ characters: String?) -> String? {
+    /// The launcher with keyboard focus (opened by a double tap): typed text is the query.
+    /// - Returns: `nil` to leave the key to the normal handling (Escape).
+    private func handleLauncherKey(keyCode: UInt16, characters: String?) -> Bool? {
+        switch keyCode {
+        case UInt16(kVK_Escape):
+            return nil
+        case UInt16(kVK_Delete):
+            if state.query.isEmpty { hide() } else { state.query.removeLast() }
+        case UInt16(kVK_DownArrow), UInt16(kVK_UpArrow), UInt16(kVK_Tab):
+            stepSelection(back: keyCode == UInt16(kVK_UpArrow))
+        case UInt16(kVK_Return), UInt16(kVK_ANSI_KeypadEnter):
+            if !runSelectedResult() { withAnimation(.linear(duration: 0.3)) { state.rejectCount += 1 } }
+        default:
+            guard let key = character(characters), key.isPrintable else { return true }
+            state.query.append(key)
+        }
+        return true
+    }
+
+    func stepSelection(back: Bool) {
+        state.selectedIndex = PanelState.step(state.selectedIndex, by: back ? -1 : 1, count: state.results.count)
+    }
+
+    /// Runs the highlighted result, remembering the pick.
+    /// - Returns: `false` if there's nothing to run.
+    func runSelectedResult() -> Bool {
+        guard let result = state.selectedResult, let action = result.action else { return false }
+        if preferences.searchHistoryEnabled {
+            SearchHistory.shared.record(query: state.query, itemKey: result.itemKey)
+        }
+        hide()
+        perform(action)
+        return true
+    }
+
+    func character(_ characters: String?) -> String? {
         guard let characters, characters.count == 1 else { return nil }
         return characters
     }
@@ -277,7 +361,6 @@ final class PanelController: NSObject, NSWindowDelegate {
                 node.allActions.forEach { ActionRunner.run($0) }
             } else {
                 withAnimation(.smooth(duration: 0.15)) { state.pathKeys.append(key) }
-                scheduleCheatsheet()
             }
         case .action(let action):
             guard execute else { return true }
@@ -293,24 +376,24 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     // MARK: Hold mode
 
-    private static let selectionKeys: Set<UInt16> = [UInt16(kVK_DownArrow), UInt16(kVK_UpArrow), UInt16(kVK_Tab)]
+    static let selectionKeys: Set<UInt16> = [UInt16(kVK_DownArrow), UInt16(kVK_UpArrow), UInt16(kVK_Tab)]
 
-    private var isHolding = false
-    private var typed: [String] = [] {
+    var isHolding = false
+    var typed: [String] = [] {
         didSet { if typed.isEmpty { typedModifiers = [] } }
     }
     /// Modifiers on each typed key, so deleting a key also drops the modifiers it was typed with.
-    private var typedModifiers: [NSEvent.ModifierFlags] = []
-    private var lastModifiers: NSEvent.ModifierFlags { typedModifiers.last ?? [] }
+    var typedModifiers: [NSEvent.ModifierFlags] = []
+    var lastModifiers: NSEvent.ModifierFlags { typedModifiers.last ?? [] }
 
     /// Modifiers on a held key, minus the trigger itself (so holding ⌥ as the leader isn't "sticky").
-    private func holdModifiers(_ press: KeyPress) -> NSEvent.ModifierFlags {
+    func holdModifiers(_ press: KeyPress) -> NSEvent.ModifierFlags {
         let trigger = preferences.modifierKey.independentFlag
         return NSEvent.ModifierFlags(rawValue: UInt(press.flags & ~trigger))
             .intersection(.deviceIndependentFlagsMask)
     }
 
-    private func holdCharacters(_ press: KeyPress) -> String? {
+    func holdCharacters(_ press: KeyPress) -> String? {
         // With Shift as the leader every key would arrive uppercase.
         preferences.modifierKey.isShift ? press.characters?.lowercased() : press.characters
     }
@@ -322,220 +405,14 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 }
 
-extension PanelController: HoldModeDelegate {
-    func holdArmed() {
-        if isVisible {
-            applyReactivateBehavior()
-        } else {
-            state.pathKeys = []
-            state.showCheatsheet = false
-            state.query = ""
-            typed = []
-        }
-        isHolding = true
-        if preferences.searchEnabled { AppCatalog.shared.load() }
-        scheduleCheatsheet()
-    }
-
-    /// While holding, printable keys are ours: part of a key sequence or a search. With search
-    /// off, an unassigned first key stays a normal shortcut, but once a sequence has started or
-    /// the panel is up it's still taken, so a typo can't fire ⌘X or ⌘Q in the app in front.
-    /// Keys without text (arrows, F-keys, Return, Tab) pass through and end the hold.
-    func holdCanHandle(_ press: KeyPress) -> Bool {
-        guard isHolding else { return false }
-        if press.keyCode == UInt16(kVK_Escape) || press.keyCode == UInt16(kVK_Delete) { return isVisible || !typed.isEmpty }
-        if press.keyCode == UInt16(kVK_Tab), !state.isSearching { return preferences.tabBehavior != .off }
-        if Self.selectionKeys.contains(press.keyCode) { return state.isSearching && isVisible }
-        guard let key = character(holdCharacters(press)) else { return false }
-        if typed.isEmpty, !isVisible, key != "?", isUnassigned(key) { return false }
-        return key.unicodeScalars.allSatisfy { scalar in
-            !scalar.properties.generalCategory.isControlOrPrivateUse
-        }
-    }
-
-    /// Whether typing `key` next would match nothing, with no search to fall back on.
-    private func isUnassigned(_ key: String) -> Bool {
-        guard !preferences.searchEnabled else { return false }
-        if case .search = HoldResolution.resolve(typed + [key], nodes: state.config.nodes) { return true }
-        return false
-    }
-
-    func holdKey(_ press: KeyPress) {
-        switch press.keyCode {
-        case UInt16(kVK_Tab) where !state.isSearching:
-            switch preferences.tabBehavior {
-            case .lastApp: appTracker?.activatePrevious()
-            case .cycleWindows:
-                if let app = NSWorkspace.shared.frontmostApplication {
-                    AppToggle.cycleWindows(of: app, forward: !press.hasShift)
-                }
-            case .off: break
-            }
-            return
-        case UInt16(kVK_DownArrow), UInt16(kVK_UpArrow), UInt16(kVK_Tab):
-            let back = press.keyCode == UInt16(kVK_UpArrow) || (press.keyCode == UInt16(kVK_Tab) && press.hasShift)
-            state.selectedIndex = PanelState.step(
-                state.selectedIndex, by: back ? -1 : 1, count: state.results.count
-            )
-            return
-        case UInt16(kVK_Escape):
-            hide()
-            return
-        case UInt16(kVK_Delete):
-            if typed.isEmpty {
-                hide()
-                isHolding = true
-                return
-            }
-            typed.removeLast()
-            if !typedModifiers.isEmpty { typedModifiers.removeLast() }
-        default:
-            guard let key = character(holdCharacters(press)) else { return }
-            if key == "?", !state.isSearching, !state.items.contains(where: { $0.key == "?" }) {
-                toggleCheatsheet()
-                if state.showCheatsheet, !isVisible { showPassive() }
-                return
-            }
-            guard !isUnassigned(key) else {
-                if !isVisible { showPassive() }
-                withAnimation(.linear(duration: 0.3)) { state.rejectCount += 1 }
-                return
-            }
-            if !preferences.searchEnabled, runOnPress(key, modifiers: holdModifiers(press)) { return }
-            typed.append(key)
-            typedModifiers.append(holdModifiers(press))
-        }
-        showTyped()
-    }
-
-    /// With search off a key can't be the start of a query, so there's no reason to wait for
-    /// the release. The hold stays armed, so more keys can run before letting go.
-    /// - Returns: `true` if `key` ran something.
-    private func runOnPress(_ key: String, modifiers: NSEvent.ModifierFlags) -> Bool {
-        let actions: [Action]
-        var actionModifiers = modifiers
-        switch HoldResolution.resolve(typed + [key], nodes: state.config.nodes) {
-        case .action(let node, _):
-            actions = node.action.map { [$0] } ?? []
-        case .group(let keys) where modifiers.contains(.control):
-            // Looked up from the config: `state.items` can be stale while the panel fades out.
-            var node: Node?
-            var level = state.config.nodes
-            for step in keys {
-                node = level.first { $0.key == step }
-                level = node?.children ?? []
-            }
-            actions = node?.allActions ?? []
-            actionModifiers = []
-        default:
-            return false
-        }
-        hide()
-        isHolding = true
-        actions.forEach { perform($0, modifiers: actionModifiers) }
-        return true
-    }
-
-    private func showTyped() {
-        switch HoldResolution.resolve(typed, nodes: state.config.nodes) {
-        case .empty:
-            state.query = ""
-            state.pathKeys = []
-        case .group(let keys):
-            state.query = ""
-            withAnimation(.smooth(duration: 0.15)) { state.pathKeys = keys }
-        case .action(_, let path):
-            state.query = ""
-            state.pathKeys = Array(path.dropLast())
-        case .search(let query):
-            guard preferences.searchEnabled else { return }
-            state.showCheatsheet = false
-            state.query = query
-            // A quick type-and-release needs no UI; the results appear if you keep holding.
-            if !isVisible { scheduleSearchPanel() }
-            return
-        }
-
-        if !state.pathKeys.isEmpty || state.showCheatsheet {
-            if !isVisible { showPassive() }
-            if !state.isSearching { scheduleCheatsheet() }
-        } else {
-            if isVisible {
-                hide()
-                isHolding = true
-            }
-            scheduleCheatsheet()
-        }
-    }
-
-    private func scheduleSearchPanel() {
-        cheatsheetTask?.cancel()
-        let delay = preferences.searchDelay
-        guard delay > 0 else { return showPassive() }
-        cheatsheetTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(delay))
-            guard !Task.isCancelled, let self, self.isHolding, self.state.isSearching else { return }
-            withAnimation(.smooth(duration: 0.2)) { self.showPassive() }
-        }
-    }
-
-    /// Releasing the leader runs what was typed: the bound action, or the top search result.
-    /// Ending on a group hands the pill keyboard focus so the sequence can be finished.
-    func holdReleased() {
-        guard isHolding else { return }
-        isHolding = false
-        cheatsheetTask?.cancel()
-        let modifiers = lastModifiers
-
-        switch HoldResolution.resolve(typed, nodes: state.config.nodes) {
-        case .empty:
-            hide()
-
-        case .group(let keys):
-            if modifiers.contains(.control) {
-                state.pathKeys = Array(keys.dropLast())
-                press(keys[keys.count - 1], modifiers: modifiers)
-            } else {
-                typed = []
-                if !isVisible { showPassive() }
-                panel.makeKeyAndOrderFront(nil)
-            }
-
-        case .action(let node, _):
-            hide()
-            guard let action = node.action else { return }
-            perform(action, modifiers: modifiers)
-
-        case .search:
-            guard let result = state.selectedResult, let action = result.action else {
-                guard isVisible else { return hide() }
-                withAnimation(.linear(duration: 0.3)) { state.rejectCount += 1 }
-                Task { [weak self] in
-                    try? await Task.sleep(for: .seconds(0.4))
-                    guard let self, !self.isHolding else { return }
-                    self.hide()
-                }
-                return
-            }
-            if preferences.searchHistoryEnabled {
-                SearchHistory.shared.record(query: state.query, itemKey: result.itemKey)
-            }
-            hide()
-            perform(action)
-        }
-    }
-
-    func holdCancelled() {
-        guard isHolding else { return }
-        isHolding = false
-        cheatsheetTask?.cancel()
-        typed = []
-        state.query = ""
-        if isVisible, !panel.isKeyWindow { hide() }
+extension String {
+    /// Whether every character is something you could type, not a control or private-use code.
+    var isPrintable: Bool {
+        unicodeScalars.allSatisfy { !$0.properties.generalCategory.isControlOrPrivateUse }
     }
 }
 
-private extension Unicode.GeneralCategory {
+extension Unicode.GeneralCategory {
     var isControlOrPrivateUse: Bool {
         self == .control || self == .privateUse || self == .format || self == .unassigned
     }

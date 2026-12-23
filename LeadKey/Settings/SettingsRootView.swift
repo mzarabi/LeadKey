@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum SettingsTab: Int, CaseIterable, Identifiable {
-    case general, leaderKey, appearance, keys, about
+    case general, leaderKey, launcher, appearance, keys, about
 
     var id: Int { rawValue }
 
@@ -10,6 +10,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         case .leaderKey: "Leader Key"
         case .general: "General"
         case .appearance: "Appearance"
+        case .launcher: "Launcher"
         case .keys: "Keys"
         case .about: "About"
         }
@@ -20,6 +21,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         case .leaderKey: "command"
         case .general: "gearshape.fill"
         case .appearance: "paintbrush.fill"
+        case .launcher: "magnifyingglass"
         case .keys: "keyboard.fill"
         case .about: "info"
         }
@@ -30,6 +32,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         case .leaderKey: .blue
         case .general: .gray
         case .appearance: .pink
+        case .launcher: .purple
         case .keys: .orange
         case .about: .teal
         }
@@ -37,7 +40,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
 
     var keywords: String {
         switch self {
-        case .leaderKey, .general, .appearance: ""
+        case .leaderKey, .general, .appearance, .launcher: ""
         case .keys: "editor tree groups apps actions config yaml file reload location issues"
         case .about: "version"
         }
@@ -45,13 +48,13 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
 
     var sectionTitle: String {
         switch self {
-        case .leaderKey, .general, .appearance: "Settings"
+        case .leaderKey, .general, .appearance, .launcher: "Settings"
         case .keys: "Config"
         case .about: "LeadKey"
         }
     }
 
-    static let groups: [[SettingsTab]] = [[.general, .leaderKey, .appearance], [.keys], [.about]]
+    static let groups: [[SettingsTab]] = [[.general, .leaderKey, .launcher, .appearance], [.keys], [.about]]
 }
 
 @Observable
@@ -115,6 +118,7 @@ struct SettingsRootView: View {
         case .leaderKey: LeaderKeySettingsView(preferences: model.preferences, trigger: model.trigger)
         case .general: GeneralSettingsView(preferences: model.preferences, trigger: model.trigger)
         case .appearance: AppearanceSettingsView(preferences: model.preferences)
+        case .launcher: LauncherSettingsView(preferences: model.preferences)
         case .keys: KeysSettingsView(model: model)
         case .about: AboutSettingsView()
         }

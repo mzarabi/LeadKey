@@ -6,7 +6,6 @@ final class AppModel {
     let preferences: Preferences
     let config: ConfigStore
     let trigger = TriggerManager()
-    @ObservationIgnored let appTracker = AppTracker()
 
     @ObservationIgnored private(set) lazy var panel = PanelController(config: config, preferences: preferences)
     @ObservationIgnored private lazy var settingsWindow: SettingsWindowController = {
@@ -30,11 +29,12 @@ final class AppModel {
         // Load the config before the trigger can fire, so the first panel is never empty.
         config.start()
 
-        appTracker.start()
-        panel.appTracker = appTracker
         panel.onOpenSettings = { [weak self] in self?.showSettings() }
         trigger.onTrigger = { [weak self] in self?.panel.toggle() }
+        trigger.onDoubleTap = { [weak self] in self?.panel.openLauncher() }
         trigger.holdDelegate = panel
+        trigger.tapDelegate = panel
+        panel.keysArriveViaTap = { [weak self] in self?.trigger.swallowsKeysInTapMode ?? false }
         applyTriggerPreferences()
         observeTriggerPreferences()
         applyDockVisibility()
@@ -109,7 +109,7 @@ final class AppModel {
         trigger.configure(
             mode: preferences.triggerMode,
             key: preferences.modifierKey,
-            doubleTap: preferences.doubleTap
+            launcherOnDoubleTap: preferences.searchEnabled && preferences.launcherOnDoubleTap
         )
     }
 
@@ -117,7 +117,8 @@ final class AppModel {
         withObservationTracking {
             _ = preferences.triggerMode
             _ = preferences.modifierKey
-            _ = preferences.doubleTap
+            _ = preferences.searchEnabled
+            _ = preferences.launcherOnDoubleTap
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.applyTriggerPreferences()

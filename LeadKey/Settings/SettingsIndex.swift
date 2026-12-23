@@ -61,12 +61,10 @@ extension SettingsItem {
 
     static let trigger = SettingsItem(
         tab: .leaderKey, section: "Leader key", title: "Trigger",
-        keywords: "tap hold modifier then type the keys you can also turn on search below")
+        keywords: "tap hold modifier then type the keys you can also turn on the launcher")
     static let modifier = SettingsItem(
         tab: .leaderKey, section: "Leader key", title: "Modifier",
         keywords: "your keys go to LeadKey not the app in front using it in a shortcut like ⌘C won't trigger it")
-    static let doubleTap = SettingsItem(
-        tab: .leaderKey, section: "Leader key", title: "Require a double tap", keywords: "tap twice")
     static let sameApp = SettingsItem(
         tab: .leaderKey, section: "Apps", title: "App key when the app is in front",
         subtitle: "Hide the app, or bring its next window forward.", keywords: "cycle windows same app press again")
@@ -74,29 +72,39 @@ extension SettingsItem {
         tab: .leaderKey, section: "Apps", title: "Switch Spaces instantly",
         subtitle: "Skip the slide when an app is on another Space. Uses private macOS features, so an update can break it. Needs Accessibility.",
         keywords: "desktop animation")
-    static let tabBehavior = SettingsItem(
-        tab: .leaderKey, section: "Tab", title: "Tab while holding the leader key",
-        subtitle: "Switch to the last app, or cycle the front app's windows.", keywords: "previous app")
     static let reactivate = SettingsItem(
         tab: .leaderKey, section: "Panel", title: "Leader key again",
         keywords: "closes leadkey goes back to the top reset hide")
     static let searchEnabled = SettingsItem(
-        tab: .leaderKey, section: "Search (Hold mode only)", title: "Enable search",
+        tab: .launcher, section: "Launcher", title: "Enable launcher",
         subtitle: "Changes when things launch: on, when you let go of the modifier. Off, as soon as you press the key.",
-        keywords: "fuzzy launch apps without giving them a key team microsoft teams your keys always come first")
+        keywords: "search fuzzy launch apps without giving them a key team microsoft teams your keys always come first")
+    static let launcherOnDoubleTap = SettingsItem(
+        tab: .launcher, section: "Launcher", title: "Open with a double tap",
+        subtitle: "Tap mode: tap the modifier twice and the launcher opens. One tap still opens your keys.",
+        keywords: "tap twice")
+    static let launcherOnHold = SettingsItem(
+        tab: .launcher, section: "Launcher", title: "Open after holding",
+        subtitle: "Hold mode: keep holding the modifier and the empty launcher opens, ready for you to type.", keywords: "delay wait")
     static let searchDelay = SettingsItem(
-        tab: .leaderKey, section: "Search (Hold mode only)", title: "Show results after",
-        subtitle: "Keep holding to see the list and pick with ↑↓.", keywords: "delay immediately")
+        tab: .launcher, section: "Launcher", title: "Holding time",
+        keywords: "delay immediately wait seconds")
+    static let launcherOnTyping = SettingsItem(
+        tab: .launcher, section: "Launcher", title: "Open after typing",
+        subtitle: "Hold mode: type letters that aren't one of your keys and the launcher opens. Off, it stays hidden until you let go.",
+        keywords: "letters characters search")
+    static let launcherLetters = SettingsItem(
+        tab: .launcher, section: "Launcher", title: "Letters needed", keywords: "characters count")
     static let searchHistory = SettingsItem(
-        tab: .leaderKey, section: "Search (Hold mode only)", title: "Remember what you pick",
-        subtitle: "If you pick Teams for \"te\", it ranks higher next time. Stays on this Mac.", keywords: "learn rank history")
+        tab: .launcher, section: "Launcher", title: "Remember what you pick",
+        subtitle: "If you pick Teams for \"te\", it ranks higher next time. Stays on this Mac.", keywords: "learn rank history frequent")
     static let forgetSearch = SettingsItem(
-        tab: .leaderKey, section: "Search (Hold mode only)", title: "Search history",
-        subtitle: "Clear what search has learned.", keywords: "forget clear")
+        tab: .launcher, section: "Launcher", title: "Launcher history",
+        subtitle: "Clear what the launcher has learned.", keywords: "forget clear search")
 
     static let theme = SettingsItem(
         tab: .appearance, section: "Look", title: "Theme",
-        subtitle: "What the panel is made of.", keywords: "glass frosted solid")
+        subtitle: "What the panel is made of.", keywords: "glass clear frosted solid")
     static let colorScheme = SettingsItem(
         tab: .appearance, section: "Look", title: "Appearance",
         subtitle: "Light or dark, regardless of macOS.", keywords: "light dark system")
@@ -114,21 +122,15 @@ extension SettingsItem {
         tab: .appearance, section: "Panel", title: "Reduce animations",
         subtitle: "Fade instead of spring. Follows macOS Reduce Motion.", keywords: "motion")
     static let position = SettingsItem(
-        tab: .appearance, section: "Where", title: "Position", keywords: "corner top bottom left right center")
+        tab: .leaderKey, section: "Panel", title: "Pill placement",
+        keywords: "position corner top bottom left right")
     static let screen = SettingsItem(
         tab: .appearance, section: "Where", title: "Screen",
         keywords: "display monitor screen with the pointer primary screen")
-    static let cheatsheet = SettingsItem(
-        tab: .appearance, section: "Cheatsheet", title: "Show cheatsheet after a pause",
-        subtitle: "Show what you can press after a pause. ? toggles it any time.", keywords: "keys list help")
-    static let cheatsheetDelay = SettingsItem(
-        tab: .appearance, section: "Cheatsheet", title: "Pause", keywords: "delay wait seconds")
-
     static let all: [SettingsItem] = [
         permission, launchAtLogin, appVisibility, urlActions,
-        trigger, modifier, doubleTap, sameApp, instantSpaces, tabBehavior, reactivate,
-        searchEnabled, searchDelay, searchHistory, forgetSearch,
+        trigger, modifier, sameApp, instantSpaces, reactivate,
         theme, colorScheme, accent, size, font, opacity, reduceAnimations, position, screen,
-        cheatsheet, cheatsheetDelay,
+        searchEnabled, launcherOnDoubleTap, launcherOnHold, searchDelay, launcherOnTyping, launcherLetters, searchHistory, forgetSearch,
     ]
 }

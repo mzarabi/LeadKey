@@ -39,7 +39,7 @@ struct SettingsSearchTests {
 
     @Test func pageMatchesRowWords() {
         #expect(SettingsTab.appearance.matches("see-through"))
-        #expect(SettingsTab.leaderKey.matches("microsoft teams"))
+        #expect(SettingsTab.launcher.matches("microsoft teams"))
         #expect(!SettingsTab.general.matches("see-through"))
         #expect(SettingsTab.keys.matches("yaml"))
     }

@@ -7,13 +7,26 @@ final class Preferences {
 
     var triggerMode: TriggerMode { didSet { defaults.set(triggerMode.rawValue, forKey: Keys.triggerMode) } }
     var modifierKey: ModifierKey { didSet { defaults.set(modifierKey.rawValue, forKey: Keys.modifierKey) } }
-    var doubleTap: Bool { didSet { defaults.set(doubleTap, forKey: Keys.doubleTap) } }
     var panelScreen: PanelScreen { didSet { defaults.set(panelScreen.rawValue, forKey: Keys.panelScreen) } }
-    var cheatsheetAfterPause: Bool { didSet { defaults.set(cheatsheetAfterPause, forKey: Keys.cheatsheetAfterPause) } }
-    var cheatsheetDelay: Double { didSet { defaults.set(cheatsheetDelay, forKey: Keys.cheatsheetDelay) } }
     var reactivateBehavior: ReactivateBehavior { didSet { defaults.set(reactivateBehavior.rawValue, forKey: Keys.reactivate) } }
     var searchEnabled: Bool { didSet { defaults.set(searchEnabled, forKey: Keys.searchEnabled) } }
+    /// Open the launcher when the leader has been held for `searchDelay`.
+    var launcherOnHold: Bool { didSet { defaults.set(launcherOnHold, forKey: Keys.launcherOnHold) } }
+    /// In Tap mode, a second tap right after the first opens the launcher.
+    var launcherOnDoubleTap: Bool { didSet { defaults.set(launcherOnDoubleTap, forKey: Keys.launcherOnDoubleTap) } }
+    /// Open the launcher once `launcherMinLetters` letters are typed.
+    var launcherOnTyping: Bool { didSet { defaults.set(launcherOnTyping, forKey: Keys.launcherOnTyping) } }
+    /// How long to hold the leader, with nothing typed, before the launcher opens.
     var searchDelay: Double { didSet { defaults.set(searchDelay, forKey: Keys.searchDelay) } }
+    /// Letters typed (that aren't a key sequence) before the launcher opens without waiting.
+    var launcherMinLetters: Int {
+        didSet {
+            let clamped = Self.launcherLettersRange.clamp(launcherMinLetters)
+            if clamped != launcherMinLetters { launcherMinLetters = clamped; return }
+            defaults.set(launcherMinLetters, forKey: Keys.launcherMinLetters)
+        }
+    }
+    static let launcherLettersRange = 1...5
     var sameAppBehavior: SameAppBehavior { didSet { defaults.set(sameAppBehavior.rawValue, forKey: Keys.sameApp) } }
     var instantSpaceSwitch: Bool { didSet { defaults.set(instantSpaceSwitch, forKey: Keys.instantSpaceSwitch) } }
     var panelPosition: PanelPosition { didSet { defaults.set(panelPosition.rawValue, forKey: Keys.panelPosition) } }
@@ -27,7 +40,6 @@ final class Preferences {
     }
     static let opacityRange = 0.5...1.0
     var reduceAnimations: Bool { didSet { defaults.set(reduceAnimations, forKey: Keys.reduceAnimations) } }
-    var tabBehavior: TabBehavior { didSet { defaults.set(tabBehavior.rawValue, forKey: Keys.tabBehavior) } }
     var panelTheme: PanelTheme { didSet { defaults.set(panelTheme.rawValue, forKey: Keys.panelTheme) } }
     var panelSize: PanelSize { didSet { defaults.set(panelSize.rawValue, forKey: Keys.panelSize) } }
     var panelFont: PanelFont { didSet { defaults.set(panelFont.rawValue, forKey: Keys.panelFont) } }
@@ -55,10 +67,7 @@ final class Preferences {
         self.defaults = defaults
         triggerMode = Self.option(defaults, Keys.triggerMode, default: .modifierTap)
         modifierKey = Self.option(defaults, Keys.modifierKey, default: .rightCommand)
-        doubleTap = defaults.bool(forKey: Keys.doubleTap)
         panelScreen = Self.option(defaults, Keys.panelScreen, default: .mouse)
-        cheatsheetAfterPause = defaults.object(forKey: Keys.cheatsheetAfterPause) as? Bool ?? true
-        cheatsheetDelay = defaults.object(forKey: Keys.cheatsheetDelay) as? Double ?? 0.8
         reactivateBehavior = Self.option(defaults, Keys.reactivate, default: .hide)
         searchEnabled = defaults.bool(forKey: Keys.searchEnabled)
         searchDelay = defaults.object(forKey: Keys.searchDelay) as? Double ?? 0.8
@@ -72,13 +81,17 @@ final class Preferences {
         configPath = defaults.string(forKey: Keys.configPath) ?? Self.defaultConfigPath
         panelOpacity = Self.opacityRange.clamp(defaults.object(forKey: Keys.panelOpacity) as? Double ?? 1)
         reduceAnimations = defaults.bool(forKey: Keys.reduceAnimations)
-        tabBehavior = Self.option(defaults, Keys.tabBehavior, default: .lastApp)
         panelTheme = Self.option(defaults, Keys.panelTheme, default: .glass)
         panelSize = Self.option(defaults, Keys.panelSize, default: .medium)
         panelFont = Self.option(defaults, Keys.panelFont, default: .system)
         panelAccent = Self.option(defaults, Keys.panelAccent, default: .system)
         colorScheme = Self.option(defaults, Keys.colorScheme, default: .system)
         searchHistoryEnabled = defaults.object(forKey: Keys.searchHistoryEnabled) as? Bool ?? true
+        launcherOnHold = defaults.object(forKey: Keys.launcherOnHold) as? Bool ?? true
+        launcherOnDoubleTap = defaults.object(forKey: Keys.launcherOnDoubleTap) as? Bool ?? true
+        launcherOnTyping = defaults.object(forKey: Keys.launcherOnTyping) as? Bool ?? true
+        launcherMinLetters = Self.launcherLettersRange.clamp(
+            defaults.object(forKey: Keys.launcherMinLetters) as? Int ?? 2)
         allowURLActions = defaults.bool(forKey: Keys.allowURLActions)
     }
 
@@ -89,22 +102,22 @@ final class Preferences {
     private enum Keys {
         static let triggerMode = "triggerMode"
         static let modifierKey = "modifierKey"
-        static let doubleTap = "doubleTap"
         static let panelScreen = "panelScreen"
-        static let cheatsheetAfterPause = "cheatsheetAfterPause"
-        static let cheatsheetDelay = "cheatsheetDelay"
         static let reactivate = "reactivateBehavior"
         static let sameApp = "sameAppBehavior"
         static let instantSpaceSwitch = "instantSpaceSwitch"
         static let searchEnabled = "searchEnabled"
         static let searchDelay = "searchDelay"
+        static let launcherOnHold = "launcherOnHold"
+        static let launcherOnDoubleTap = "launcherOnDoubleTap"
+        static let launcherOnTyping = "launcherOnTyping"
+        static let launcherMinLetters = "launcherMinLetters"
         static let panelPosition = "panelPosition"
         static let appVisibility = "appVisibility"
         static let legacyShowMenuBarIcon = "showMenuBarIcon"
         static let configPath = "configPath"
         static let panelOpacity = "panelOpacity"
         static let reduceAnimations = "reduceAnimations"
-        static let tabBehavior = "tabBehavior"
         static let panelTheme = "panelTheme"
         static let panelSize = "panelSize"
         static let panelFont = "panelFont"
@@ -115,6 +128,6 @@ final class Preferences {
     }
 }
 
-extension ClosedRange where Bound == Double {
-    func clamp(_ value: Double) -> Double { Swift.min(Swift.max(value, lowerBound), upperBound) }
+extension ClosedRange {
+    func clamp(_ value: Bound) -> Bound { Swift.min(Swift.max(value, lowerBound), upperBound) }
 }

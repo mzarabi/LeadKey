@@ -9,9 +9,9 @@ struct PanelView: View {
             if state.isShown {
                 Group {
                     switch state.mode {
-                    case .search: search
-                    case .cheatsheet: cheatsheet
-                    case .pill: pill
+                    case .launcher: launcher
+                    // Only once you're inside a group: the top level shows nothing.
+                    case .pill: if !state.path.isEmpty { pill }
                     }
                 }
                 .animation(.smooth(duration: 0.18), value: state.mode)
@@ -28,7 +28,8 @@ struct PanelView: View {
     /// Panel in and out: springs in from its corner, sliding a little away from the screen edge,
     /// and fades out quickly. Only fades with Reduce Motion.
     private var appearance: AnyTransition {
-        guard !reduceMotion, !state.reduceAnimations else { return .opacity }
+        // The launcher just appears, like a launcher should.
+        guard !reduceMotion, !state.reduceAnimations, state.mode == .pill else { return .opacity }
         let anchor = state.alignment.unitPoint
         let slide: CGFloat = state.alignment.vertical == .top ? -8 : 8
         return .asymmetric(
@@ -40,73 +41,60 @@ struct PanelView: View {
     }
 
     private var swap: AnyTransition {
-        reduceMotion || state.reduceAnimations ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: state.alignment.unitPoint))
+        reduceMotion || state.reduceAnimations || state.mode == .launcher ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: state.alignment.unitPoint))
     }
 
     private var pill: some View {
-        Breadcrumbs(symbol: nil, path: state.path)
+        Breadcrumbs(path: state.path)
             .padding(.horizontal, 18)
             .padding(.vertical, 9)
-            .panelSurface(in: .capsule)
-            .shadow(color: .black.opacity(0.15), radius: 16, y: 6)
+            .panelSurface()
+            .shadow(color: .black.opacity(0.25), radius: 18, y: 8)
+            .shadow(color: .black.opacity(0.18), radius: 1.5, y: 1)
             .padding(24)
             .transition(swap)
     }
 
-    private var search: some View {
+    /// Raycast-style: a wide, tall input on its own, and results that drop in below it only
+    /// once you've typed something.
+    private var launcher: some View {
         let results = state.results
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
-                Text(state.query)
-                    .fontWeight(.medium)
-                    .lineLimit(1)
-            }
-            .font(state.style.font(14))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            Divider().padding(.horizontal, 8)
-            if results.isEmpty {
-                Text("No matches")
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
-            } else {
-                VStack(spacing: 2) {
-                    ForEach(Array(results.enumerated()), id: \.element.id) { index, result in
-                        ResultRow(result: result, isSelected: index == state.selectedIndex)
-                    }
-                }
-                .padding(8)
-                if results.count > 1 {
-                    Text("↑↓ to choose · release to open")
-                        .font(state.style.font(11))
+            HStack(spacing: 12) {
+                if state.query.isEmpty {
+                    Text("Search apps and actions…")
                         .foregroundStyle(.tertiary)
+                        .lineLimit(1)
+                } else {
+                    Text(state.query)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .font(state.style.font(25))
+            .padding(.horizontal, 20)
+            .frame(height: 70 * state.style.scale)
+            if !state.query.isEmpty {
+                Divider()
+                if results.isEmpty {
+                    Text("No matches")
+                        .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
-                        .padding(.bottom, 8)
+                        .padding(.vertical, 22)
+                } else {
+                    VStack(spacing: 2) {
+                        ForEach(Array(results.enumerated()), id: \.element.id) { index, result in
+                            ResultRow(result: result, isSelected: index == state.selectedIndex)
+                        }
+                    }
+                    .padding(8)
                 }
             }
         }
-        .frame(width: state.style.width(360), alignment: .leading)
-        .panelSurface(in: .rect(cornerRadius: 20))
-        .shadow(color: .black.opacity(0.15), radius: 20, y: 8)
-        .padding(24)
-        .transition(swap)
-    }
-
-    private var cheatsheet: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Breadcrumbs(symbol: state.leaderSymbol, path: state.path)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-            Divider().padding(.horizontal, 8)
-            Cheatsheet(items: state.items)
-                .padding(10)
-        }
-        .frame(width: state.style.width(state.items.count > 8 ? 600 : 340), alignment: .leading)
-        .panelSurface(in: .rect(cornerRadius: 20))
-        .shadow(color: .black.opacity(0.15), radius: 20, y: 8)
+        .frame(width: state.style.width(720), alignment: .leading)
+        .panelSurface(cornerRadius: 24)
+        .shadow(color: .black.opacity(0.3), radius: 32, y: 14)
+        .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
         .padding(24)
         .transition(swap)
     }
@@ -114,23 +102,10 @@ struct PanelView: View {
 
 private struct Breadcrumbs: View {
     @Environment(\.panelStyle) private var style
-    let symbol: String?
     let path: [Node]
 
     var body: some View {
         HStack(spacing: 6) {
-            if let symbol {
-                Image(systemName: symbol)
-                    .font(style.font(13, weight: .semibold))
-                    .frame(width: 26, height: 24)
-                    .background(.tint.opacity(0.2), in: .rect(cornerRadius: 6))
-                    .foregroundStyle(.tint)
-            }
-
-            if path.isEmpty {
-                Text("LeadKey")
-                    .foregroundStyle(.secondary)
-            }
             ForEach(Array(path.enumerated()), id: \.offset) { index, node in
                 if index > 0 {
                     Image(systemName: "chevron.compact.right")
@@ -141,56 +116,8 @@ private struct Breadcrumbs: View {
                     .foregroundStyle(index == path.count - 1 ? .primary : .secondary)
             }
         }
-        .font(style.font(14))
+        .font(style.font(16))
         .lineLimit(1)
-    }
-}
-
-private struct Cheatsheet: View {
-    let items: [Node]
-
-    var body: some View {
-        if items.isEmpty {
-            Text("This group is empty.")
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 20)
-        } else {
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .leading),
-                                count: items.count > 8 ? 2 : 1)
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 2) {
-                ForEach(items) { ItemRow(node: $0) }
-            }
-        }
-    }
-}
-
-private struct ItemRow: View {
-    @Environment(\.panelStyle) private var style
-    let node: Node
-
-    var body: some View {
-        HStack(spacing: 10) {
-            KeyCap(key: node.key, emphasized: node.isGroup)
-            NodeIcon(node: node)
-                .frame(width: 20, height: 20)
-            Text(node.displayLabel)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            Spacer(minLength: 4)
-            if node.isGroup {
-                Text("\(node.children.count)")
-                    .font(style.font(11).monospacedDigit())
-                    .foregroundStyle(.secondary)
-                Image(systemName: "chevron.right")
-                    .font(style.font(11, weight: .semibold))
-                    .foregroundStyle(.tertiary)
-            }
-        }
-        .font(style.font(13))
-        .padding(.horizontal, 6)
-        .padding(.vertical, 5)
-        .contentShape(.rect)
     }
 }
 
@@ -202,25 +129,26 @@ private struct ResultRow: View {
     var body: some View {
         HStack(spacing: 10) {
             NodeIcon(node: result.node)
-                .frame(width: 22, height: 22)
+                .frame(width: 36, height: 36)
             VStack(alignment: .leading, spacing: 1) {
                 Text(result.title)
+                    .font(style.font(16))
                     .lineLimit(1)
                 Text(result.subtitle)
-                    .font(style.font(11))
+                    .font(style.font(12))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
             if isSelected {
                 Image(systemName: "return")
-                    .font(style.font(11, weight: .semibold))
+                    .font(style.font(13, weight: .semibold))
                     .foregroundStyle(.tertiary)
             }
         }
-        .font(style.font(13))
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
+        .font(style.font(14))
+        .padding(.horizontal, 13)
+        .padding(.vertical, 8)
         .background(isSelected ? AnyShapeStyle(.tint.opacity(0.15)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 8))
     }
 }

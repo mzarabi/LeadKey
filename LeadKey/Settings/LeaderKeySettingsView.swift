@@ -21,17 +21,14 @@ struct LeaderKeySettingsView: View {
                 }
                 .settingsEnabled(AXIsProcessTrusted())
             }
-            SettingsSection(title: "Tab") {
-                SettingsRow(.tabBehavior) {
-                    Picker("", selection: $preferences.tabBehavior) {
-                        ForEach(TabBehavior.allCases) { Text($0.title).tag($0) }
+            SettingsSection(title: "Panel") {
+                SettingsRow(.position) {
+                    Picker("", selection: $preferences.panelPosition) {
+                        ForEach(PanelPosition.allCases) { Text($0.title).tag($0) }
                     }
                     .labelsHidden()
                     .settingsMenu()
                 }
-            }
-            .settingsEnabled(preferences.triggerMode == .modifierHold)
-            SettingsSection(title: "Panel") {
                 SettingsRow(.reactivate) {
                     Picker("", selection: $preferences.reactivateBehavior) {
                         Text("Closes LeadKey").tag(ReactivateBehavior.hide)
@@ -41,8 +38,6 @@ struct LeaderKeySettingsView: View {
                     .settingsMenu()
                 }
             }
-            SearchSettingsSection(preferences: preferences)
-                .settingsEnabled(preferences.triggerMode == .modifierHold)
         }
         .animation(.default, value: preferences.triggerMode)
     }
@@ -74,18 +69,14 @@ struct LeaderKeySettingsSections: View {
                     .labelsHidden()
                     .settingsMenu()
                 }
-                SettingsRow(.doubleTap) {
-                    SettingsSwitch(isOn: $preferences.doubleTap)
-                }
-                .settingsEnabled(preferences.triggerMode == .modifierTap)
             }
         }
     }
 
     private var modeDescription: String {
         switch preferences.triggerMode {
-        case .modifierTap: "Tap the modifier, then type the keys."
-        case .modifierHold: "Hold the modifier and type your keys. You can also turn on Search below."
+        case .modifierTap: "Tap the modifier, then type the keys. Tap twice for the Launcher."
+        case .modifierHold: "Hold the modifier and type your keys. You can also turn on the Launcher."
         }
     }
 

@@ -141,6 +141,25 @@ struct SearchDelayTests {
     }
 }
 
+@MainActor
+struct LauncherPreferencesTests {
+    func freshDefaults() -> UserDefaults {
+        let name = "LauncherPreferencesTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return defaults
+    }
+
+    @Test func minLettersDefaultsToTwoAndIsClamped() {
+        let defaults = freshDefaults()
+        let preferences = Preferences(defaults: defaults)
+        #expect(preferences.launcherMinLetters == 2)
+        preferences.launcherMinLetters = 9
+        #expect(preferences.launcherMinLetters == Preferences.launcherLettersRange.upperBound)
+        #expect(Preferences(defaults: defaults).launcherMinLetters == Preferences.launcherLettersRange.upperBound)
+    }
+}
+
 struct SelectionStepTests {
     @Test func movesDown() { #expect(PanelState.step(0, by: 1, count: 3) == 1) }
     @Test func wrapsPastTheEnd() { #expect(PanelState.step(2, by: 1, count: 3) == 0) }
