@@ -45,8 +45,6 @@ private struct MenuContent: View {
             Divider()
         }
 
-        Button("Open LeadKey") { model.panel.show() }
-        Button("Edit Keys…") { model.showSettings(tab: .keys) }
         Button("Settings…") { model.showSettings() }
             .keyboardShortcut(",")
 
@@ -54,8 +52,6 @@ private struct MenuContent: View {
 
         Button("Reload Config") { model.reload() }
             .keyboardShortcut("r")
-        Button("Open Config in Editor") { model.config.openInEditor() }
-        Button("Reveal Config in Finder") { model.config.revealInFinder() }
 
         Divider()
 

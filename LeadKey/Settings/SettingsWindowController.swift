@@ -46,9 +46,18 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             window.setContentSize(size)
         }
         if !window.isVisible { window.center() }
-        showWindow(nil)
-        NSApp.activate()
+        // Tell the app first: it turns into a regular (Dock) app while Settings is open, and a
+        // menu bar-only app can't reliably take focus.
         onVisibilityChange(true)
+        bringToFront()
+        // The policy switch settles on the next turn; activating only once can lose to it.
+        DispatchQueue.main.async { [weak self] in self?.bringToFront() }
+    }
+
+    private func bringToFront() {
+        NSApp.activate()
+        window?.makeKeyAndOrderFront(nil)
+        window?.orderFrontRegardless()
     }
 
     func windowWillClose(_ notification: Notification) {
