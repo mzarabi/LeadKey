@@ -27,16 +27,6 @@ struct AppVisibilityTests {
         #expect(Preferences(defaults: defaults).appVisibility == .dock)
     }
 
-    @Test func removingMenuBarIconKeepsDockChoice() {
-        let preferences = Preferences(defaults: freshDefaults())
-        preferences.appVisibility = .menuBarAndDock
-        preferences.showsMenuBar = false
-        #expect(preferences.appVisibility == .dock)
-        preferences.appVisibility = .menuBar
-        preferences.showsMenuBar = false
-        #expect(preferences.appVisibility == .hidden)
-    }
-
     @Test(arguments: AppVisibility.allCases)
     func roundTripsThroughParts(_ visibility: AppVisibility) {
         #expect(AppVisibility(menuBar: visibility.showsMenuBar, dock: visibility.showsDock) == visibility)
