@@ -52,12 +52,8 @@ final class Preferences {
     /// Whether `leadkey://navigate` may run actions. Off by default: any app or web page can open URLs.
     var allowURLActions: Bool { didSet { defaults.set(allowURLActions, forKey: Keys.allowURLActions) } }
 
-    /// The menu bar half of `appVisibility`, for `MenuBarExtra(isInserted:)`. Removing the icon
-    /// by ⌘-dragging it out of the menu bar sets this to `false`.
-    var showsMenuBar: Bool {
-        get { appVisibility.showsMenuBar }
-        set { appVisibility = AppVisibility(menuBar: newValue, dock: appVisibility.showsDock) }
-    }
+    /// The menu bar half of `appVisibility`, for `MenuBarExtra(isInserted:)`.
+    var showsMenuBar: Bool { appVisibility.showsMenuBar }
 
     var configURL: URL { URL(filePath: expandTilde(configPath)) }
 

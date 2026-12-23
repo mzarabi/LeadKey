@@ -5,9 +5,12 @@ struct LeadKeyApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        @Bindable var preferences = appDelegate.model.preferences
+        let preferences = appDelegate.model.preferences
+        // Read-only on purpose: macOS reports even a reorder drag as a removal, so the icon is only
+        // hidden from the Settings picker, never by writing `false` back from here.
+        let inserted = Binding(get: { preferences.showsMenuBar }, set: { _ in })
 
-        MenuBarExtra(isInserted: $preferences.showsMenuBar) {
+        MenuBarExtra(isInserted: inserted) {
             MenuContent(model: appDelegate.model)
         } label: {
             MenuBarLabel(model: appDelegate.model)
