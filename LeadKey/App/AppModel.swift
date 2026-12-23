@@ -32,7 +32,7 @@ final class AppModel {
         panel.onOpenSettings = { [weak self] in self?.showSettings() }
         trigger.onTrigger = { [weak self] in self?.panel.toggle() }
         trigger.onDoubleTap = { [weak self] in self?.panel.openLauncher() }
-        trigger.holdDelegate = panel
+        trigger.holdDelegate = panel.hold
         trigger.tapDelegate = panel
         panel.keysArriveViaTap = { [weak self] in self?.trigger.swallowsKeysInTapMode ?? false }
         applyTriggerPreferences()

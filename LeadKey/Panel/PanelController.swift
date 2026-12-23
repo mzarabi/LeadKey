@@ -9,13 +9,24 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// Whether the event tap can swallow keys while the panel is up (Tap mode with
     /// Accessibility). Then the panel never takes keyboard focus from the app in front.
     var keysArriveViaTap: () -> Bool = { false }
-    /// The panel was opened by a tap and its keys come through the event tap.
-    var isTapSession = false
+    /// Where the panel's keys come from.
+    private enum KeySource {
+        /// Not taking keys itself: hold mode feeds `HoldMode`, or nothing is showing.
+        case none
+        /// The panel is the key window and gets them as ordinary key events.
+        case window
+        /// Opened by a tap, with keys arriving through the event tap, so the app in front keeps focus.
+        case tap
+    }
+
+    private var keySource = KeySource.none
 
     private static let panelSize = NSSize(width: 960, height: 760)
-    var launcherTask: Task<Void, Never>?
 
-    lazy var panel: LeaderPanel = {
+    /// Hold mode's typing and timing; the event tap talks to it directly.
+    private(set) lazy var hold = HoldMode(panel: self)
+
+    private lazy var panel: LeaderPanel = {
         let panel = LeaderPanel(size: Self.panelSize)
         let host = NSHostingView(rootView: PanelView(state: state))
         host.sizingOptions = []
@@ -33,7 +44,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { if self?.isTapSession == true { self?.hide() } }
+            MainActor.assumeIsolated { if self?.keySource == .tap { self?.hide() } }
         }
     }
 
@@ -41,7 +52,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// showing it again just reverses the fade.
     var isVisible: Bool { panel.isVisible && !isFadingOut }
 
-    var isFadingOut = false
+    private var isFadingOut = false
     /// Bumped on every present and hide, so a pending order-out from an earlier hide is skipped.
     private var presentation = 0
 
@@ -101,8 +112,8 @@ final class PanelController: NSObject, NSWindowDelegate {
         let wasFading = isFadingOut
         isFadingOut = false
         if !panel.isVisible || !wasFading { position() }
-        isTapSession = key && keysArriveViaTap()
-        if key, !isTapSession { panel.makeKeyAndOrderFront(nil) } else { panel.orderFrontRegardless() }
+        keySource = !key ? .none : keysArriveViaTap() ? .tap : .window
+        if keySource == .window { panel.makeKeyAndOrderFront(nil) } else { panel.orderFrontRegardless() }
         guard !state.isShown || wasFading else { return }
 
         let current = presentation
@@ -115,10 +126,10 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     /// Closes the window with no fade, for when another presentation follows straight away.
     private func dismissInstantly() {
-        launcherTask?.cancel()
+        hold.reset()
         presentation += 1
         isFadingOut = false
-        isTapSession = false
+        keySource = .none
         panel.orderOut(nil)
         clearContent()
     }
@@ -126,10 +137,8 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// Fades the content out, then orders the window out and clears what it showed. Clearing
     /// afterwards keeps the content from reflowing while it fades.
     func hide() {
-        launcherTask?.cancel()
-        isHolding = false
-        isTapSession = false
-        typed = []
+        hold.reset()
+        keySource = .none
         guard panel.isVisible, !isFadingOut else {
             if !panel.isVisible { clearContent() }
             return
@@ -157,31 +166,9 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     private func reset() {
         state.query = ""
-        typed = []
+        hold.reset()
         state.pathKeys = []
         state.launcherOpen = false
-    }
-
-    /// Opens the launcher once the leader has been held for the search delay: with nothing
-    /// typed it lists what you pick most, and with a short query it shows the matches so far.
-    /// Not while you're partway through a key sequence, where the pill is what you want.
-    func scheduleLauncher() {
-        launcherTask?.cancel()
-        guard preferences.searchEnabled, preferences.launcherOnHold, isHolding,
-              state.pathKeys.isEmpty, !state.launcherOpen else { return }
-        let open = { [weak self] in
-            guard let self, self.isHolding, self.state.pathKeys.isEmpty else { return }
-            if self.typed.isEmpty { self.state.launcherOpen = true }
-            if !self.isVisible { self.showPassive() }
-            self.syncMode()
-        }
-        let delay = preferences.searchDelay
-        guard delay > 0 else { return open() }
-        launcherTask = Task {
-            try? await Task.sleep(for: .seconds(delay))
-            guard !Task.isCancelled else { return }
-            withAnimation(.smooth(duration: 0.2)) { open() }
-        }
     }
 
     /// The launcher always sits in the middle and the pill where you put it, so switching
@@ -256,7 +243,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     /// One key for the panel, from its own window or from the event tap.
     /// - Returns: `true` if the key was used.
-    func process(keyCode: UInt16, characters: String?, flags: NSEvent.ModifierFlags) -> Bool {
+    private func process(keyCode: UInt16, characters: String?, flags: NSEvent.ModifierFlags) -> Bool {
         if flags.contains(.command) {
             switch characters {
             case ",":
@@ -275,7 +262,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     @discardableResult
     private func handleKey(keyCode: UInt16, characters: String?, modifiers: NSEvent.ModifierFlags) -> Bool {
-        if state.mode == .launcher, !isHolding, let handled = handleLauncherKey(keyCode: keyCode, characters: characters) {
+        if state.mode == .launcher, !hold.isHolding, let handled = handleLauncherKey(keyCode: keyCode, characters: characters) {
             return handled
         }
 
@@ -294,7 +281,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             break
         }
 
-        guard let key = character(characters) else {
+        guard let key = Self.character(characters) else {
             return false
         }
 
@@ -315,7 +302,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         case UInt16(kVK_Return), UInt16(kVK_ANSI_KeypadEnter):
             if !runSelectedResult() { withAnimation(.linear(duration: 0.3)) { state.rejectCount += 1 } }
         default:
-            guard let key = character(characters), key.isPrintable else { return true }
+            guard let key = Self.character(characters), key.isPrintable else { return true }
             state.query.append(key)
         }
         return true
@@ -324,6 +311,14 @@ final class PanelController: NSObject, NSWindowDelegate {
     func stepSelection(back: Bool) {
         state.selectedIndex = PanelState.step(state.selectedIndex, by: back ? -1 : 1, count: state.results.count)
     }
+
+    /// Takes keyboard focus, for finishing a key sequence after the leader was let go.
+    func takeKeyboardFocus() {
+        keySource = .window
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    var hasKeyboardFocus: Bool { panel.isKeyWindow }
 
     /// Runs the highlighted result, remembering the pick.
     /// - Returns: `false` if there's nothing to run.
@@ -337,7 +332,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         return true
     }
 
-    func character(_ characters: String?) -> String? {
+    static func character(_ characters: String?) -> String? {
         guard let characters, characters.count == 1 else { return nil }
         return characters
     }
@@ -374,30 +369,6 @@ final class PanelController: NSObject, NSWindowDelegate {
         return true
     }
 
-    // MARK: Hold mode
-
-    static let selectionKeys: Set<UInt16> = [UInt16(kVK_DownArrow), UInt16(kVK_UpArrow), UInt16(kVK_Tab)]
-
-    var isHolding = false
-    var typed: [String] = [] {
-        didSet { if typed.isEmpty { typedModifiers = [] } }
-    }
-    /// Modifiers on each typed key, so deleting a key also drops the modifiers it was typed with.
-    var typedModifiers: [NSEvent.ModifierFlags] = []
-    var lastModifiers: NSEvent.ModifierFlags { typedModifiers.last ?? [] }
-
-    /// Modifiers on a held key, minus the trigger itself (so holding ⌥ as the leader isn't "sticky").
-    func holdModifiers(_ press: KeyPress) -> NSEvent.ModifierFlags {
-        let trigger = preferences.modifierKey.independentFlag
-        return NSEvent.ModifierFlags(rawValue: UInt(press.flags & ~trigger))
-            .intersection(.deviceIndependentFlagsMask)
-    }
-
-    func holdCharacters(_ press: KeyPress) -> String? {
-        // With Shift as the leader every key would arrive uppercase.
-        preferences.modifierKey.isShift ? press.characters?.lowercased() : press.characters
-    }
-
     // MARK: NSWindowDelegate
 
     func windowDidResignKey(_ notification: Notification) {
@@ -412,8 +383,23 @@ extension String {
     }
 }
 
-extension Unicode.GeneralCategory {
+private extension Unicode.GeneralCategory {
     var isControlOrPrivateUse: Bool {
         self == .control || self == .privateUse || self == .format || self == .unassigned
+    }
+}
+
+/// Tap mode with Accessibility: the event tap hands the panel its keys, so it never has to
+/// become the key window and the app you were using keeps keyboard focus.
+extension PanelController: TapSessionDelegate {
+    var isTapSessionOpen: Bool { keySource == .tap && isVisible }
+
+    func tapSessionHandle(_ press: KeyPress) -> Bool {
+        let flags = NSEvent.ModifierFlags(rawValue: UInt(press.flags)).intersection(.deviceIndependentFlagsMask)
+        return process(keyCode: press.keyCode, characters: press.characters, flags: flags)
+    }
+
+    func tapSessionEnded() {
+        hide()
     }
 }
