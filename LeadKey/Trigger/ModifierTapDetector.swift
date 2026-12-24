@@ -132,7 +132,6 @@ nonisolated struct ModifierTapDetector: Sendable {
             }
 
             if flags & key.deviceFlag != 0 {
-                // Key went down. Only arm if no other modifier is already held.
                 let others = ModifierKey.allDeviceFlags & ~key.deviceFlag
                 if flags & others != 0 {
                     pressStart = nil

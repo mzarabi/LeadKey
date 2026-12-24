@@ -27,7 +27,6 @@ struct PanelView: View {
     /// Panel in and out: springs in from its corner, sliding a little away from the screen edge,
     /// and fades out quickly. Only fades with Reduce Motion.
     private var appearance: AnyTransition {
-        // The launcher just appears, like a launcher should.
         guard !reduceMotion, state.mode == .pill else { return .opacity }
         let anchor = state.alignment.unitPoint
         let slide: CGFloat = state.alignment.vertical == .top ? -8 : 8

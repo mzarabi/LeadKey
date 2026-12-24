@@ -13,7 +13,6 @@ func commandGlyph() -> CGPath {
         glyph.move(to: CGPoint(x: v, y: -160)); glyph.addLine(to: CGPoint(x: v, y: 160))
     }
     for (cx, cy): (CGFloat, CGFloat) in [(160, 160), (-160, -160), (160, -160), (-160, 160)] {
-        // Each loop is three quarters of a circle; the quarter facing the middle is left open.
         let start = atan2(-cy, -cx) + .pi / 4
         let center = CGPoint(x: cx, y: cy)
         glyph.move(to: CGPoint(x: cx + 70 * cos(start), y: cy + 70 * sin(start)))

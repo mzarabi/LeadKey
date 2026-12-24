@@ -2,9 +2,11 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
+    private var statusItem: StatusItemController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         model.start()
+        statusItem = StatusItemController(model: model)
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
