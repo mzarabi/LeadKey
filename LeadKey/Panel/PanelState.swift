@@ -52,6 +52,7 @@ final class PanelState {
             query: query,
             configLoaded: config.lastLoaded,
             appCount: apps.count,
+            paneCount: AppCatalog.shared.panes.count,
             history: searchHistoryEnabled
         )
         if let cached = resultsCache, cached.key == key { return cached.results }
@@ -59,6 +60,7 @@ final class PanelState {
             for: query,
             nodes: config.nodes,
             apps: apps,
+            panes: AppCatalog.shared.panes,
             limit: 8,
             boosts: searchHistoryEnabled ? SearchHistory.shared.boosts(for: query) : [:]
         )
@@ -70,6 +72,7 @@ final class PanelState {
         var query: String
         var configLoaded: Date?
         var appCount: Int
+        var paneCount: Int
         var history: Bool
     }
 

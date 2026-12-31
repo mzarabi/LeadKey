@@ -63,6 +63,18 @@ struct SearchIndexTests {
         #expect(result?.subtitle == "Open")
     }
 
+    @Test func resultsCarryTheirKeys() {
+        #expect(search("github").first?.keys.count == 2)
+        #expect(search("team").first?.keys == [])
+    }
+
+    @Test func findsSettingsPages() {
+        let panes = SettingsPanes.scan()
+        let results = SearchIndex.results(for: "bluetooth", nodes: nodes, apps: apps, panes: panes, appPath: { $0 })
+        #expect(results.first?.subtitle == "System Settings")
+        #expect(results.first?.action?.value == "x-apple.systempreferences:com.apple.BluetoothSettings")
+    }
+
     @Test func respectsLimit() {
         #expect(search("e", limit: 1).count == 1)
     }

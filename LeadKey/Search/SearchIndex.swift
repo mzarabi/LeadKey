@@ -10,18 +10,22 @@ nonisolated struct SearchResult: Identifiable, Hashable, Sendable {
     /// Identifies the target rather than where it came from (an app's resolved path, or the
     /// action's kind and value), so search history carries over when an app moves into the config.
     var itemKey: String
+    /// The keys that run it without searching, empty for an app that has none.
+    var keys: [String] = []
 
     var action: Action? { node.action }
 }
 
 enum SearchIndex {
-    /// Config actions first among equals, then installed apps that aren't already in the config.
+    /// Config actions first among equals, then installed apps and System Settings pages that aren't
+    /// already in the config.
     /// - Parameter appPath: resolves an `app:` value to a path, to skip installed apps the
     ///   config already has. Defaults to `AppResolver`.
     static func results(
         for query: String,
         nodes: [Node],
         apps: [AppEntry],
+        panes: [SettingsPane] = [],
         limit: Int = 6,
         appPath: (String) -> String? = { AppResolver.url(for: $0)?.path },
         boosts: [String: Int] = [:]
@@ -29,6 +33,7 @@ enum SearchIndex {
         guard !query.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
         var results: [SearchResult] = []
         var configApps: Set<String> = []
+        var configURLs: Set<String> = []
 
         func walk(_ level: [Node], keys: [String], labels: [String]) {
             for node in level {
@@ -41,6 +46,7 @@ enum SearchIndex {
                         itemKey = "app:" + canonical(path)
                         configApps.insert(canonical(path))
                     }
+                    if action.kind == .url { configURLs.insert(action.value) }
                     let title = node.displayLabel
                     let full = (labels + [title]).joined(separator: " › ")
                     let byTitle = FuzzyMatcher.score(query, in: title)
@@ -53,7 +59,8 @@ enum SearchIndex {
                         node: node,
                         score: score + 2 + (boosts[itemKey] ?? 0),
                         isFromConfig: true,
-                        itemKey: itemKey
+                        itemKey: itemKey,
+                        keys: keys + [node.key]
                     ))
                 }
             }
@@ -75,11 +82,32 @@ enum SearchIndex {
             ))
         }
 
+        results += paneResults(for: query, panes: panes, excluding: configURLs, boosts: boosts)
+
         return Array(results.sorted {
             if $0.score != $1.score { return $0.score > $1.score }
             if $0.isFromConfig != $1.isFromConfig { return $0.isFromConfig }
             return $0.title.localizedStandardCompare($1.title) == .orderedAscending
         }.prefix(limit))
+    }
+
+    private static func paneResults(
+        for query: String, panes: [SettingsPane], excluding configURLs: Set<String>, boosts: [String: Int]
+    ) -> [SearchResult] {
+        panes.compactMap { pane in
+            guard let score = FuzzyMatcher.score(query, in: pane.name), !configURLs.contains(pane.url) else { return nil }
+            let itemKey = "url:" + pane.url
+            return SearchResult(
+                id: "pane:" + pane.id,
+                title: pane.name,
+                subtitle: "System Settings",
+                node: Node(key: "", label: pane.name, icon: "gearshape", content: .action(Action(kind: .url, value: pane.url))),
+                // An app wins over a page that matches just as well.
+                score: score - 1 + (boosts[itemKey] ?? 0),
+                isFromConfig: false,
+                itemKey: itemKey
+            )
+        }
     }
 
     /// Resolving symlinks hits the filesystem, and every search resolves every installed app,

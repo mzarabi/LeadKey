@@ -12,6 +12,7 @@ final class AppCatalog {
     static let shared = AppCatalog()
 
     private(set) var apps: [AppEntry] = []
+    private(set) var panes: [SettingsPane] = []
     private(set) var isLoaded = false
     @ObservationIgnored private var loading: Task<Void, Never>?
 
@@ -23,6 +24,11 @@ final class AppCatalog {
             let apps = await Task.detached(priority: .userInitiated) { Self.scan() }.value
             if apps != self.apps { self.apps = apps }
             self.isLoaded = true
+            // Only a macOS update changes these, and it restarts the app. Read after the apps, so
+            // they don't wait for it.
+            if self.panes.isEmpty {
+                self.panes = await Task.detached(priority: .userInitiated) { SettingsPanes.scan() }.value
+            }
             self.loading = nil
         }
     }

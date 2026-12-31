@@ -151,6 +151,11 @@ private struct ResultRow: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
+            HStack(spacing: 4) {
+                ForEach(Array(result.keys.enumerated()), id: \.offset) { _, key in
+                    KeyCap(key: key)
+                }
+            }
             if isSelected {
                 Image(systemName: "return")
                     .font(style.font(13, weight: .semibold))
