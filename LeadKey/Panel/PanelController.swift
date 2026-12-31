@@ -88,6 +88,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         if panel.isVisible { dismissInstantly() }
         reset()
         state.launcherOpen = true
+        state.canCopy = true
         present(key: true)
     }
 
@@ -159,12 +160,14 @@ final class PanelController: NSObject, NSWindowDelegate {
         state.pathKeys = []
         state.launcherOpen = false
         state.query = ""
+        state.canCopy = false
         state.invalidateResults()
         shownMode = nil
     }
 
     private func reset() {
         state.query = ""
+        state.canCopy = false
         hold.reset()
         state.pathKeys = []
         state.launcherOpen = false
@@ -285,7 +288,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         case UInt16(kVK_DownArrow), UInt16(kVK_UpArrow), UInt16(kVK_Tab):
             stepSelection(back: keyCode == UInt16(kVK_UpArrow))
         case UInt16(kVK_Return), UInt16(kVK_ANSI_KeypadEnter):
-            if !runSelectedResult() { withAnimation(.linear(duration: 0.3)) { state.rejectCount += 1 } }
+            if !copyAnswer(), !runSelectedResult() { withAnimation(.linear(duration: 0.3)) { state.rejectCount += 1 } }
         default:
             guard let key = Self.character(characters), key.isPrintable else { return true }
             state.query.append(key)
@@ -304,6 +307,15 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     var hasKeyboardFocus: Bool { panel.isKeyWindow }
+
+    /// - Returns: `false` if the query has no answer to copy.
+    private func copyAnswer() -> Bool {
+        guard let answer = state.answer else { return false }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(answer.output, forType: .string)
+        hide()
+        return true
+    }
 
     /// Runs the highlighted result, remembering the pick.
     /// - Returns: `false` if there's nothing to run.

@@ -36,6 +36,7 @@ final class HoldMode: HoldModeDelegate {
             state.query = ""
             sequence.clear()
         }
+        state.canCopy = false
         isHolding = true
         if preferences.searchEnabled { AppCatalog.shared.load() }
         scheduleLauncher()
@@ -157,7 +158,8 @@ final class HoldMode: HoldModeDelegate {
             state.query = query
             // A quick type-and-release needs no UI. Enough letters, or enough time, brings up the launcher.
             let typedEnough = preferences.launcherOnTyping && query.count >= preferences.launcherMinLetters
-            if typedEnough || panel.isVisible {
+            // An answer is only there to be read, so it can't wait for the delay.
+            if typedEnough || panel.isVisible || state.answer != nil {
                 launcherTask?.cancel()
                 if !panel.isVisible { panel.showPassive() }
                 panel.syncMode()
@@ -232,6 +234,8 @@ final class HoldMode: HoldModeDelegate {
             panel.perform(action, modifiers: modifiers)
 
         case .search:
+            // Already read while holding: letting go just closes the panel.
+            guard state.answer == nil else { return panel.hide() }
             guard !panel.runSelectedResult() else { return }
             guard panel.isVisible else { return panel.hide() }
             withAnimation(.linear(duration: 0.3)) { state.rejectCount += 1 }

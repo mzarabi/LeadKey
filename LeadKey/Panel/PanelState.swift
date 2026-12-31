@@ -33,6 +33,11 @@ final class PanelState {
         isSearching || launcherOpen ? .launcher : .pill
     }
 
+    /// Shown in place of results when the query is a sum or a unit conversion.
+    var answer: QuickAnswer? { QuickAnswer(query) }
+    /// Whether Return can copy the answer: only when the launcher has keyboard input of its own.
+    var canCopy = false
+
     var selectedResult: SearchResult? {
         let results = results
         return results.indices.contains(selectedIndex) ? results[selectedIndex] : results.first
@@ -46,7 +51,7 @@ final class PanelState {
     /// Best matches for `query`; the first one runs when the leader is released.
     /// Cached, because the views and the key handler read it several times per keystroke.
     var results: [SearchResult] {
-        guard isSearching else { return [] }
+        guard isSearching, answer == nil else { return [] }
         let apps = AppCatalog.shared.apps
         let key = ResultsKey(
             query: query,

@@ -69,7 +69,10 @@ struct PanelView: View {
             .frame(height: 70 * state.style.scale)
             if !state.query.isEmpty {
                 Divider()
-                if results.isEmpty {
+                if let answer = state.answer {
+                    AnswerRow(answer: answer, canCopy: state.canCopy)
+                        .padding(8)
+                } else if results.isEmpty {
                     Text("No matches")
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
@@ -129,6 +132,36 @@ private struct Breadcrumbs: View {
         }
         .font(style.font(16))
         .lineLimit(1)
+    }
+}
+
+private struct AnswerRow: View {
+    @Environment(\.panelStyle) private var style
+    let answer: QuickAnswer
+    let canCopy: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: answer.symbol)
+                .font(style.font(18))
+                .frame(width: 36, height: 36)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(answer.output)
+                    .font(style.font(22, weight: .semibold))
+                Text(answer.input)
+                    .font(style.font(12))
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            Spacer(minLength: 4)
+            if canCopy {
+                Label("Copy", systemImage: "return")
+                    .font(style.font(12))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.horizontal, 13)
+        .padding(.vertical, 8)
     }
 }
 
