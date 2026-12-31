@@ -29,7 +29,7 @@ Prefer not to hold? Tap the leader on its own and type the same keys.
 Use a modifier you barely touch, like right ⌘, right ⌥ or fn, as your leader. Pressed on its own it opens LeadKey. Combined with another key it does what it always did, so ⌘C and ⌘V keep working.
 
 **Type to find anything.**
-The launcher is opt-in and works in Hold mode only: turn it on in Settings › Launcher. Then hold the leader and start typing a name. LeadKey fuzzy-searches your keys and every installed app, so `team`, `mst` or `ms teams` all find Microsoft Teams. It learns which result you pick for what you type and ranks it higher next time. Use ↑↓ to choose another result, then let go to open it.
+The launcher is opt-in: turn it on in Settings › Launcher. Then tap the leader twice and type a name, or in Hold mode just hold it and start typing. LeadKey fuzzy-searches your keys and every installed app, so `team`, `mst` or `ms teams` all find Microsoft Teams. It learns which result you pick for what you type and ranks it higher next time. Use ↑↓ to choose another result, then press Return, or let go in Hold mode, to open it.
 
 **Press again to hide or cycle.**
 If the app is already in front, its key hides it or brings its next window forward. One key launches the app, switches to it and puts it away again.
