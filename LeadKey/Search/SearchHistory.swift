@@ -50,6 +50,12 @@ final class SearchHistory {
         (picks[Self.normalize(query)] ?? [:]).mapValues { $0 * Self.pointsPerPick }
     }
 
+    /// How often each result was run, over everything typed. A pick counts once per prefix of
+    /// what was typed, so this ranks results against each other rather than counting launches.
+    func totals() -> [String: Int] {
+        picks.values.reduce(into: [:]) { totals, counts in totals.merge(counts, uniquingKeysWith: +) }
+    }
+
     func clear() {
         picks = [:]
         order = []

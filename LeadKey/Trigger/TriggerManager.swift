@@ -164,8 +164,18 @@ final class TriggerManager {
         refreshAccess()
     }
 
+    /// For features that need Accessibility whichever way LeadKey is triggered.
+    func requestAccessibility() {
+        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
+        _ = AXIsProcessTrustedWithOptions(options)
+        openPrivacySettings(pane: "Privacy_Accessibility")
+    }
+
     func openPrivacySettings() {
-        let pane = mode == .modifierHold ? "Privacy_Accessibility" : "Privacy_ListenEvent"
+        openPrivacySettings(pane: mode == .modifierHold ? "Privacy_Accessibility" : "Privacy_ListenEvent")
+    }
+
+    private func openPrivacySettings(pane: String) {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") {
             NSWorkspace.shared.open(url)
         }

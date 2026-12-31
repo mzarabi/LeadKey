@@ -1,3 +1,4 @@
+import ApplicationServices
 import ServiceManagement
 import SwiftUI
 
@@ -6,6 +7,7 @@ struct GeneralSettingsView: View {
     let trigger: TriggerManager
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginItemError: String?
+    @State private var isTrusted = AXIsProcessTrusted()
 
     var body: some View {
         SettingsPage {
@@ -29,13 +31,63 @@ struct GeneralSettingsView: View {
                 }
             }
 
+            SettingsSection(title: "Apps") {
+                SettingsRow(.sameApp) {
+                    Picker("", selection: $preferences.sameAppBehavior) {
+                        ForEach(SameAppBehavior.allCases) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
+                }
+                SettingsRow(.instantSpaces) {
+                    if isTrusted {
+                        SettingsSwitch(isOn: $preferences.instantSpaceSwitch)
+                    } else {
+                        Button("Grant Access…") { trigger.requestAccessibility() }
+                    }
+                }
+            }
+            SettingsSection(title: "Panel") {
+                SettingsRow(.position) {
+                    Picker("", selection: $preferences.panelPosition) {
+                        ForEach(PanelPosition.allCases) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
+                }
+                SettingsRow(.screen) {
+                    Picker("", selection: $preferences.panelScreen) {
+                        Text("Screen with the pointer").tag(PanelScreen.mouse)
+                        Text("Primary screen").tag(PanelScreen.primary)
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
+                }
+                SettingsRow(.reactivate) {
+                    Picker("", selection: $preferences.reactivateBehavior) {
+                        Text("Closes LeadKey").tag(ReactivateBehavior.hide)
+                        Text("Goes back to the top").tag(ReactivateBehavior.reset)
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
+                }
+            }
             SettingsSection(title: "Automation") {
                 SettingsRow(.urlActions) {
                     SettingsSwitch(isOn: $preferences.allowURLActions)
                 }
             }
         }
-        .onAppear { trigger.refreshAccess() }
+        .onAppear(perform: refreshAccess)
+        // Access is granted in System Settings, so look again on the way back.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            refreshAccess()
+        }
+    }
+
+    private func refreshAccess() {
+        trigger.refreshAccess()
+        isTrusted = AXIsProcessTrusted()
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {

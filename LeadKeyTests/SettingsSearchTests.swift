@@ -49,7 +49,7 @@ struct SettingsSearchTests {
         #expect(SettingsItem.instantSpaces.matches("space"))
         #expect(SettingsItem.instantSpaces.matches("spaces instant"))
         #expect(!SettingsTab.launcher.matches("space"))
-        #expect(SettingsTab.leaderKey.matches("space"))
+        #expect(SettingsTab.general.matches("space"))
     }
 
     @Test func everyListedItemBelongsToTheListOnce() {

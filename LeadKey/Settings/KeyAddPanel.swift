@@ -17,7 +17,9 @@ struct KeyAddPanel: View {
     let onPickApp: (AppEntry) -> Void
     let onCreate: (Node) -> String?
     let draft: AddDraft
+    /// Paths of apps that have a key anywhere in the config.
     let assigned: Set<String>
+    let picks: [String: Int]
     let onChooseFolder: () -> Void
 
     private let catalog = AppCatalog.shared
@@ -30,12 +32,7 @@ struct KeyAddPanel: View {
         if !text.isEmpty {
             return Array(catalog.apps.filter { $0.name.localizedStandardContains(text) }.prefix(8))
         }
-        let running = runningApps.filter { !assigned.contains($0.path) }
-        return Array((running.isEmpty ? startingWithKey : running).prefix(running.isEmpty ? 4 : 8))
-    }
-
-    private var startingWithKey: [AppEntry] {
-        catalog.apps.filter { !assigned.contains($0.path) && $0.name.lowercased().hasPrefix(key.lowercased()) }
+        return AppSuggestions.order(for: key, apps: catalog.apps, running: runningApps, assigned: assigned, picks: picks)
     }
 
     private var runningApps: [AppEntry] {

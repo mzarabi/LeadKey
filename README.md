@@ -34,7 +34,7 @@ The launcher is opt-in: turn it on in Settings › Launcher. Then tap the leader
 **Press again to hide or cycle.**
 If the app is already in front, its key hides it or brings its next window forward. One key launches the app, switches to it and puts it away again.
 
-An app that only has windows on another Space is brought over with the normal macOS switch. Turn on Settings › Leader Key › Switch Spaces instantly to skip the slide. It needs Accessibility and uses private macOS features, so a macOS update can break it. With several displays, keep the pointer on the one you want to switch.
+An app that only has windows on another Space is brought over with the normal macOS switch. Turn on Settings › General › Switch Spaces instantly to skip the slide. It needs Accessibility and uses private macOS features, so a macOS update can break it. With several displays, keep the pointer on the one you want to switch.
 
 **Stays out of your way.**
 A quick press shows no window at all: the app just opens. Keep holding and a Liquid Glass pill appears in the corner you choose. With the launcher on, holding a moment longer, or typing a couple of letters that aren't one of your keys, opens it with your most-picked apps or the matches so far, styled separately in Settings › Launcher. Let go and it's gone.

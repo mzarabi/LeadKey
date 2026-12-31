@@ -164,7 +164,10 @@ private struct MapKey: View {
                         .frame(width: 20, height: 20)
                     Text(node.displayLabel)
                         .font(.system(size: 9.5, weight: .medium))
-                        .lineLimit(1)
+                        // Small keys only have the height for one line.
+                        .lineLimit(size.height >= 62 ? 2 : 1)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.85)
                         .frame(maxWidth: size.width - 6)
                 } else {
                     Image(systemName: "plus")

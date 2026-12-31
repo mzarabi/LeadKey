@@ -202,6 +202,19 @@ struct SearchHistoryTests {
         #expect(history.boosts(for: "te") == ["teams": SearchHistory.maxPicks * SearchHistory.pointsPerPick])
     }
 
+    @Test func suggestsOftenSearchedAppsForTheLetterFirst() {
+        let history = SearchHistory(defaults: freshDefaults())
+        history.record(query: "jo", itemKey: "app:/Applications/Journal.app")
+        let apps = ["JetBrains Toolbox", "Journal", "Jumper", "Mail"].map {
+            AppEntry(path: "/Applications/\($0).app", name: $0)
+        }
+        let names = AppSuggestions.order(
+            for: "j", apps: apps, running: [apps[3], apps[0]],
+            assigned: ["/Applications/Jumper.app"], picks: history.totals()
+        ).map(\.name)
+        #expect(names == ["Journal", "JetBrains Toolbox", "Mail"])
+    }
+
     @Test func pickingSomethingElseLowersTheOthers() {
         let history = SearchHistory(defaults: freshDefaults())
         history.record(query: "te", itemKey: "teams")

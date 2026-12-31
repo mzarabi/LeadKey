@@ -21,6 +21,10 @@ struct KeysSettingsView: View {
         level.filter { !KeyboardMapView.allKeys.contains($0.key) }
     }
 
+    private var assignedApps: Set<String> {
+        Set(config.nodes.flatMap(\.allActions).filter { $0.kind == .app }.compactMap { AppResolver.url(for: $0.value)?.path })
+    }
+
     private func matches(_ node: Node) -> Bool {
         let text = query.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return true }
@@ -215,7 +219,8 @@ struct KeysSettingsView: View {
                 onPickApp: { addApp($0, key: key) },
                 onCreate: { create($0) },
                 draft: draft,
-                assigned: Set(level.compactMap { $0.action?.kind == .app ? $0.action?.value : nil }),
+                assigned: assignedApps,
+                picks: model.preferences.searchHistoryEnabled ? SearchHistory.shared.totals() : [:],
                 onChooseFolder: { chooseFolder(for: key) }
             )
         }

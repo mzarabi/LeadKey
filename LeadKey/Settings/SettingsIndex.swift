@@ -66,19 +66,18 @@ extension SettingsItem {
         tab: .leaderKey, section: "Leader key", title: "Modifier",
         keywords: "your keys go to LeadKey not the app in front using it in a shortcut like ⌘C won't trigger it")
     static let sameApp = SettingsItem(
-        tab: .leaderKey, section: "Apps", title: "App key when the app is in front",
+        tab: .general, section: "Apps", title: "App key when the app is in front",
         subtitle: "Hide the app, or bring its next window forward.", keywords: "cycle windows same app press again")
     static let instantSpaces = SettingsItem(
-        tab: .leaderKey, section: "Apps", title: "Switch Spaces instantly",
+        tab: .general, section: "Apps", title: "Switch Spaces instantly",
         subtitle: "Skip the slide when an app is on another Space. Uses private macOS features, so an update can break it. Needs Accessibility.",
         keywords: "desktop animation")
     static let reactivate = SettingsItem(
-        tab: .leaderKey, section: "Panel", title: "Leader key again",
+        tab: .general, section: "Panel", title: "Leader key again",
         keywords: "closes leadkey goes back to the top reset hide")
     static let searchEnabled = SettingsItem(
         tab: .launcher, section: "Launcher", title: "Enable launcher",
-        subtitle: "Hold mode: your keys then run when you let go of the modifier.",
-        keywords: "search fuzzy launch apps without giving them a key team microsoft teams double tap")
+        keywords: "hold mode keys run when you let go search fuzzy launch apps without giving them a key team microsoft teams double tap")
     static let launcherOnHold = SettingsItem(
         tab: .launcher, section: "Hold mode", title: "Open after holding",
         subtitle: "Keep holding the modifier and an empty launcher opens.", keywords: "delay wait seconds immediately never")
@@ -89,18 +88,21 @@ extension SettingsItem {
     static let searchHistory = SettingsItem(
         tab: .launcher, section: "History", title: "Remember what you pick",
         subtitle: "If you pick Teams for \"te\", it ranks higher next time. Stays on this Mac.",
-        keywords: "learn rank history forget clear")
+        keywords: "learn rank history")
+    static let forgetHistory = SettingsItem(
+        tab: .launcher, section: "History", title: "Forget what you've picked",
+        keywords: "history clear delete reset")
 
     static let position = SettingsItem(
-        tab: .leaderKey, section: "Panel", title: "Pill placement",
+        tab: .general, section: "Panel", title: "Pill placement",
         keywords: "position corner top bottom left right")
     static let screen = SettingsItem(
-        tab: .leaderKey, section: "Panel", title: "Screen",
+        tab: .general, section: "Panel", title: "Screen",
         keywords: "display monitor screen with the pointer primary screen")
     static let all: [SettingsItem] = [
-        permission, launchAtLogin, appVisibility, urlActions,
-        trigger, modifier, sameApp, instantSpaces, reactivate,
-        position, screen,
-        searchEnabled, launcherOnHold, launcherOnTyping, searchHistory,
+        permission, launchAtLogin, appVisibility, sameApp, instantSpaces,
+        position, screen, reactivate, urlActions,
+        trigger, modifier,
+        searchEnabled, launcherOnHold, launcherOnTyping, searchHistory, forgetHistory,
     ]
 }

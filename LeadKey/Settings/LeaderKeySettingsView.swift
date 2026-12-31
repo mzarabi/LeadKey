@@ -1,4 +1,3 @@
-import ApplicationServices
 import SwiftUI
 
 struct LeaderKeySettingsView: View {
@@ -8,44 +7,6 @@ struct LeaderKeySettingsView: View {
     var body: some View {
         SettingsPage {
             LeaderKeySettingsSections(preferences: preferences, trigger: trigger)
-            SettingsSection(title: "Apps") {
-                SettingsRow(.sameApp) {
-                    Picker("", selection: $preferences.sameAppBehavior) {
-                        ForEach(SameAppBehavior.allCases) { Text($0.title).tag($0) }
-                    }
-                    .labelsHidden()
-                    .settingsMenu()
-                }
-                SettingsRow(.instantSpaces) {
-                    SettingsSwitch(isOn: $preferences.instantSpaceSwitch)
-                }
-                .settingsEnabled(AXIsProcessTrusted())
-            }
-            SettingsSection(title: "Panel") {
-                SettingsRow(.position) {
-                    Picker("", selection: $preferences.panelPosition) {
-                        ForEach(PanelPosition.allCases) { Text($0.title).tag($0) }
-                    }
-                    .labelsHidden()
-                    .settingsMenu()
-                }
-                SettingsRow(.screen) {
-                    Picker("", selection: $preferences.panelScreen) {
-                        Text("Screen with the pointer").tag(PanelScreen.mouse)
-                        Text("Primary screen").tag(PanelScreen.primary)
-                    }
-                    .labelsHidden()
-                    .settingsMenu()
-                }
-                SettingsRow(.reactivate) {
-                    Picker("", selection: $preferences.reactivateBehavior) {
-                        Text("Closes LeadKey").tag(ReactivateBehavior.hide)
-                        Text("Goes back to the top").tag(ReactivateBehavior.reset)
-                    }
-                    .labelsHidden()
-                    .settingsMenu()
-                }
-            }
         }
         .animation(.default, value: preferences.triggerMode)
     }
