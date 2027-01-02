@@ -5,9 +5,9 @@ import Testing
 @MainActor
 struct SettingsSearchTests {
     private func height(query: String) -> CGFloat {
-        let view = SettingsSection(title: "Hold mode") {
-            SettingsRow(.launcherOnHold) { Text("a") }
-            SettingsRow(.launcherOnTyping) { Text("b") }.settingsEnabled(false)
+        let view = SettingsSection(title: "History") {
+            SettingsRow(.searchHistory) { Text("a") }
+            SettingsRow(.forgetHistory) { Text("b") }.settingsEnabled(false)
         }
         .environment(\.settingsQuery, query)
         .frame(width: 400)
@@ -16,17 +16,17 @@ struct SettingsSearchTests {
     }
 
     @Test func noQueryShowsEveryRow() {
-        #expect(height(query: "") > height(query: "holding"))
+        #expect(height(query: "") > height(query: "remember"))
     }
 
     @Test func rowsThatDontMatchAreHidden() {
-        #expect(height(query: "holding") > 0)
-        #expect(height(query: "holding") < height(query: ""))
+        #expect(height(query: "remember") > 0)
+        #expect(height(query: "remember") < height(query: ""))
     }
 
     @Test func rowsWrappedInModifiersStillMatch() {
-        #expect(height(query: "typing") > 0)
-        #expect(height(query: "typing") < height(query: ""))
+        #expect(height(query: "forget") > 0)
+        #expect(height(query: "forget") < height(query: ""))
     }
 
     @Test func aSectionWithNoMatchDisappears() {
@@ -34,7 +34,7 @@ struct SettingsSearchTests {
     }
 
     @Test func aMatchingSectionTitleShowsAllRows() {
-        #expect(height(query: "hold mode") == height(query: ""))
+        #expect(height(query: "history") == height(query: ""))
     }
 
     @Test func pageMatchesRowWords() {

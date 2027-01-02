@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Your whole Mac, two keystrokes away.</strong><br>
-  Hold a key, type a letter. Open apps, sites, folders and scripts without the mouse.
+  Tap a key, type a letter. Open apps, sites, folders and scripts without the mouse.
 </p>
 
 <p align="center">macOS 26+ · Swift &amp; SwiftUI · MIT<br>Signed and notarized by Apple</p>
@@ -16,12 +16,10 @@
 ## How it feels
 
 ```
-hold ⌘   t                   →  Terminal
-hold ⌘   o  m                →  Messages
-hold ⌘   team      release   →  Microsoft Teams   (search on)
+tap ⌘   t                    →  Terminal
+tap ⌘   o  m                 →  Messages
+tap ⌘ ⌘ team      return     →  Microsoft Teams   (launcher on)
 ```
-
-Prefer not to hold? Tap the leader on its own and type the same keys.
 
 ## Features
 
@@ -29,9 +27,9 @@ Prefer not to hold? Tap the leader on its own and type the same keys.
 - **Search anything.** Turn on the launcher and fuzzy-search your keys, apps and System Settings pages. `mst` finds Microsoft Teams, and LeadKey learns what you pick.
 - **Quick answers.** Type `12*4`, `72f` or `10km` to get the result, offline.
 - **Press again to hide.** If the app is already in front, its key hides it or cycles its windows.
-- **Out of the way.** A quick press shows nothing. Hold and a small glass pill appears in the corner you choose.
+- **Out of the way.** A small glass pill appears in the corner you choose, and goes away when you are done.
 - **Edit visually or in YAML.** Build keys on a map of your own keyboard, or edit `config.yaml`. It reloads when you save.
-- **Private.** No network connections. It asks only for the one permission your trigger mode needs, and takes nothing while a password field is focused.
+- **Private.** No network connections. It asks only for Input Monitoring, and takes nothing while a password field is focused.
 
 ## Install
 
@@ -41,17 +39,8 @@ brew install --cask mzarabi/tap/leadkey
 
 ## Getting started
 
-1. Pick your leader in **Settings › Leader Key**: a lone tap or a hold.
-2. Grant the permission it asks for (Tap: Input Monitoring, Hold: Accessibility).
-3. Press the leader, then `?` to see every key. A starter config is ready on first launch.
-
-## Tap or hold
-
-| | Tap (default) | Hold |
-| --- | --- | --- |
-| **How** | Tap the leader, then type keys | Hold the leader and type |
-| **Best for** | Long sequences, your own pace | Speed |
-| **Permission** | Input Monitoring | Accessibility |
+1. Grant Input Monitoring when asked, so LeadKey can notice a tap of the leader. Accessibility is optional: with it, the app in front keeps focus while you type.
+2. Tap the leader, then `?` to see every key. A starter config is ready on first launch.
 
 ## Your keys
 
@@ -110,7 +99,7 @@ More examples:
 
 <br>
 
-Turn it on in **Settings › Launcher**. Tap the leader twice and type, or in Hold mode hold it and start typing. Use ↑↓ to choose a result, then Return (or let go in Hold mode) to open it. Where Return is used on an answer, it copies it.
+Turn it on in **Settings › Launcher**. Tap the leader twice and type. Use ↑↓ to choose a result, then Return to open it. Where Return is used on an answer, it copies it.
 
 Unit conversions cover temperature, length, weight, volume and speed.
 
@@ -121,19 +110,7 @@ Unit conversions cover temperature, length, weight, volume and speed.
 
 <br>
 
-**While holding the leader**
-
-| Key | Does |
-| --- | --- |
-| item keys | Run that item (with search on, it runs when you let go) |
-| other typing, then release | Open the highlighted search result |
-| ↑ ↓ / Tab | Choose a different search result |
-| ⌥ on the last key | Run in the background |
-| ⌃ on a group key | Run everything in the group |
-| ⌫ | Delete the last key |
-| esc | Cancel |
-
-**While the panel is open** (tap mode)
+**While the panel is open**
 
 | Key | Does |
 | --- | --- |
@@ -169,10 +146,10 @@ Any app or web page can open a `leadkey://` URL, so `navigate` can only open the
 
 <br>
 
-macOS only lets an app see keys pressed in other apps if you allow it. LeadKey asks for the least each mode needs.
+macOS only lets an app see keys pressed in other apps if you allow it. LeadKey asks for the least it needs.
 
-- **Tap: Input Monitoring.** A listen-only event tap watches for a lone tap of the modifier. It can't change or block keys, so LeadKey takes keyboard focus for the rest of the sequence. If you've also granted Accessibility, Tap mode uses the same key-taking tap as Hold mode: the app in front keeps focus, and clicking or switching apps closes the panel.
-- **Hold: Accessibility.** While you hold the leader, LeadKey takes the keys you type with an active event tap. Only letters, digits and symbols are taken. With search off, a first key you haven't assigned is left alone unless the panel is already showing. Arrows, Return, F-keys and shortcuts with the other ⌘ pass through, and nothing is taken while a password field is focused. Cycling an app's windows also uses Accessibility.
+- **Input Monitoring.** A listen-only event tap watches for a lone tap of the modifier. It can't change or block keys, so LeadKey takes keyboard focus for the rest of the sequence.
+- **Accessibility (optional).** With it, the tap takes the keys you type while the panel is open, so the app in front keeps focus. Only letters, digits and symbols are taken, clicking or switching apps closes the panel, and nothing is taken while a password field is focused. Cycling an app's windows also uses Accessibility.
 
 Search history, settings and your config all stay on your Mac.
 
@@ -210,7 +187,7 @@ make generate   # just regenerate LeadKey.xcodeproj from project.yml
 ```
 LeadKey/
   App/        entry point, AppModel (wiring), Preferences and its option types, URL scheme
-  Trigger/    ModifierTapDetector and ModifierHoldSession (pure state machines), EventTapMonitor, TriggerManager
+  Trigger/    ModifierTapDetector (pure state machine), EventTapMonitor, TriggerManager
   Config/     YAML parser + validation, writer, key tree edits, ConfigStore, FileWatcher
   Panel/      NSPanel + SwiftUI views, key handling
   Search/     fuzzy matcher, search index, learned history

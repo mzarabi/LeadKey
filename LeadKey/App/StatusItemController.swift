@@ -32,7 +32,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         if model.trigger.needsPermission {
-            add(to: menu, "Allow \(model.trigger.mode.permissionName)…", #selector(requestAccess), warning: true)
+            add(to: menu, "Allow Input Monitoring…", #selector(requestAccess), warning: true)
             menu.addItem(.separator())
         }
         if model.config.hasProblems {

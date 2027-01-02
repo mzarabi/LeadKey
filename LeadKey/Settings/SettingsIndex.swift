@@ -49,7 +49,7 @@ extension SettingsTab {
 extension SettingsItem {
     static let permission = SettingsItem(
         tab: .general, section: "Permission", title: "Permission",
-        keywords: "accessibility input monitoring access granted grant needed to take your keys while you hold the leader notice a modifier tap")
+        keywords: "accessibility input monitoring access granted grant needed to notice a modifier tap")
     static let launchAtLogin = SettingsItem(
         tab: .general, section: "Startup", title: "Launch at login", keywords: "startup")
     static let appVisibility = SettingsItem(
@@ -59,12 +59,9 @@ extension SettingsItem {
         tab: .general, section: "Automation", title: "Let leadkey:// URLs run actions",
         subtitle: "Off: URLs can still open the panel and navigate, but never run anything.")
 
-    static let trigger = SettingsItem(
-        tab: .leaderKey, section: "Leader key", title: "Trigger",
-        keywords: "tap hold modifier then type the keys you can also turn on the launcher")
     static let modifier = SettingsItem(
-        tab: .leaderKey, section: "Leader key", title: "Modifier",
-        keywords: "your keys go to LeadKey not the app in front using it in a shortcut like ⌘C won't trigger it")
+        tab: .general, section: "Leader key", title: "Modifier",
+        keywords: "using it in a shortcut like ⌘C won't trigger it")
     static let sameApp = SettingsItem(
         tab: .general, section: "Apps", title: "App key when the app is in front",
         subtitle: "Hide the app, or bring its next window forward.", keywords: "cycle windows same app press again")
@@ -77,14 +74,7 @@ extension SettingsItem {
         keywords: "closes leadkey goes back to the top reset hide")
     static let searchEnabled = SettingsItem(
         tab: .launcher, section: "Launcher", title: "Enable launcher",
-        keywords: "hold mode keys run when you let go search fuzzy launch apps without giving them a key team microsoft teams double tap")
-    static let launcherOnHold = SettingsItem(
-        tab: .launcher, section: "Hold mode", title: "Open after holding",
-        subtitle: "Keep holding the modifier and an empty launcher opens.", keywords: "delay wait seconds immediately never")
-    static let launcherOnTyping = SettingsItem(
-        tab: .launcher, section: "Hold mode", title: "Open after typing",
-        subtitle: "Letters that aren't one of your keys. Never keeps it hidden until you let go.",
-        keywords: "letters characters search never")
+        keywords: "search fuzzy launch apps without giving them a key team microsoft teams double tap")
     static let searchHistory = SettingsItem(
         tab: .launcher, section: "History", title: "Remember what you pick",
         subtitle: "If you pick Teams for \"te\", it ranks higher next time. Stays on this Mac.",
@@ -102,7 +92,7 @@ extension SettingsItem {
     static let all: [SettingsItem] = [
         permission, launchAtLogin, appVisibility, sameApp, instantSpaces,
         position, screen, reactivate, urlActions,
-        trigger, modifier,
-        searchEnabled, launcherOnHold, launcherOnTyping, searchHistory, forgetHistory,
+        modifier,
+        searchEnabled, searchHistory, forgetHistory,
     ]
 }

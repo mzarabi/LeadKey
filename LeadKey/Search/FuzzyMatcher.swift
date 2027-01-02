@@ -1,6 +1,6 @@
 import Foundation
 
-/// Scores how well a typed query matches a name, for hold-type-release search.
+/// Scores how well a typed query matches a name, for launcher search.
 ///
 /// The query's characters must appear in the text in order (case-insensitive). Matches at the
 /// start of the text or of a word, and runs of consecutive characters, score higher; gaps and

@@ -121,29 +121,3 @@ enum SearchIndex {
         return resolved
     }
 }
-
-/// What the keys typed during a hold mean, decided when the leader is released.
-nonisolated enum HoldResolution: Equatable, Sendable {
-    case empty
-    case group([String])
-    /// An exact path ending on an action. `path` includes the action's own key.
-    case action(Node, path: [String])
-    case search(String)
-
-    static func resolve(_ typed: [String], nodes: [Node]) -> HoldResolution {
-        guard !typed.isEmpty else { return .empty }
-        var level = nodes
-        for (index, key) in typed.enumerated() {
-            guard let node = level.first(where: { $0.key == key }) else { break }
-            switch node.content {
-            case .group(let children):
-                level = children
-                if index == typed.count - 1 { return .group(typed) }
-            case .action:
-                if index == typed.count - 1 { return .action(node, path: typed) }
-                return .search(typed.joined())
-            }
-        }
-        return .search(typed.joined())
-    }
-}

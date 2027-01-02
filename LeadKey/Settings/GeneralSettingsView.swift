@@ -11,7 +11,17 @@ struct GeneralSettingsView: View {
 
     var body: some View {
         SettingsPage {
-            PermissionSettingsSection(preferences: preferences, trigger: trigger)
+            PermissionSettingsSection(trigger: trigger)
+
+            SettingsSection(title: "Leader key") {
+                SettingsRow(.modifier, subtitle: "Using it in a shortcut, like ⌘C, won't trigger it.") {
+                    Picker("", selection: $preferences.modifierKey) {
+                        ForEach(ModifierKey.allCases) { Text($0.displayName).tag($0) }
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
+                }
+            }
 
             SettingsSection(title: "Startup") {
                 SettingsRow(.launchAtLogin, subtitle: loginItemError) {
@@ -101,6 +111,29 @@ struct GeneralSettingsView: View {
         } catch {
             loginItemError = error.localizedDescription
             launchAtLogin = SMAppService.mainApp.status == .enabled
+        }
+    }
+}
+
+struct PermissionSettingsSection: View {
+    let trigger: TriggerManager
+
+    var body: some View {
+        SettingsSection(title: "Permission") {
+            if trigger.hasPermission {
+                SettingsRow(.permission, title: "Input Monitoring") {
+                    Label("Granted", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                }
+            } else {
+                SettingsRow(
+                    .permission,
+                    title: "Input Monitoring",
+                    subtitle: "Needed to notice a modifier tap. Still stuck? Reopen LeadKey."
+                ) {
+                    Button("Grant Access…") { trigger.requestAccess() }
+                }
+            }
         }
     }
 }

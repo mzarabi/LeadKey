@@ -11,20 +11,17 @@ final class PanelController: NSObject, NSWindowDelegate {
     var keysArriveViaTap: () -> Bool = { false }
     /// Where the panel's keys come from.
     private enum KeySource {
-        /// Not taking keys itself: hold mode feeds `HoldMode`, or nothing is showing.
+        /// Nothing is showing.
         case none
         /// The panel is the key window and gets them as ordinary key events.
         case window
-        /// Opened by a tap, with keys arriving through the event tap, so the app in front keeps focus.
+        /// With keys arriving through the event tap, so the app in front keeps focus.
         case tap
     }
 
     private var keySource = KeySource.none
 
     private static let panelSize = NSSize(width: 960, height: 760)
-
-    /// Hold mode's typing and timing; the event tap talks to it directly.
-    private(set) lazy var hold = HoldMode(panel: self)
 
     private lazy var panel: LeaderPanel = {
         let panel = LeaderPanel(size: Self.panelSize)
@@ -84,35 +81,29 @@ final class PanelController: NSObject, NSWindowDelegate {
         guard preferences.searchEnabled else { return toggle() }
         AppCatalog.shared.load()
         // The pill the first tap opened is dropped at once and the launcher presented fresh,
-        // the same way holding does, so nothing slides over from the pill's corner.
+        // so nothing slides over from the pill's corner.
         if panel.isVisible { dismissInstantly() }
         reset()
         state.launcherOpen = true
         state.canCopy = true
-        present(key: true)
+        present()
     }
 
     func show() {
         reset()
-        present(key: true)
-    }
-
-    /// Hold mode: show without taking keyboard focus (keys arrive through the event tap) and
-    /// without resetting the path typed so far.
-    func showPassive() {
-        present(key: false)
+        present()
     }
 
     /// Orders the window in, then springs the content in on the next turn so the insertion
     /// is actually drawn. Showing again mid-fade-out reverses the fade in place.
-    private func present(key: Bool) {
+    private func present() {
         presentation += 1
         state.searchHistoryEnabled = preferences.searchHistoryEnabled
         applyMode()
         let wasFading = isFadingOut
         isFadingOut = false
         if !panel.isVisible || !wasFading { position() }
-        keySource = !key ? .none : keysArriveViaTap() ? .tap : .window
+        keySource = keysArriveViaTap() ? .tap : .window
         if keySource == .window { panel.makeKeyAndOrderFront(nil) } else { panel.orderFrontRegardless() }
         guard !state.isShown || wasFading else { return }
 
@@ -126,7 +117,6 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     /// Closes the window with no fade, for when another presentation follows straight away.
     private func dismissInstantly() {
-        hold.reset()
         presentation += 1
         isFadingOut = false
         keySource = .none
@@ -137,7 +127,6 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// Fades the content out, then orders the window out and clears what it showed. Clearing
     /// afterwards keeps the content from reflowing while it fades.
     func hide() {
-        hold.reset()
         keySource = .none
         guard panel.isVisible, !isFadingOut else {
             if !panel.isVisible { clearContent() }
@@ -168,7 +157,6 @@ final class PanelController: NSObject, NSWindowDelegate {
     private func reset() {
         state.query = ""
         state.canCopy = false
-        hold.reset()
         state.pathKeys = []
         state.launcherOpen = false
     }
@@ -250,7 +238,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     @discardableResult
     private func handleKey(keyCode: UInt16, characters: String?, modifiers: NSEvent.ModifierFlags) -> Bool {
-        if state.mode == .launcher, !hold.isHolding, let handled = handleLauncherKey(keyCode: keyCode, characters: characters) {
+        if state.mode == .launcher, let handled = handleLauncherKey(keyCode: keyCode, characters: characters) {
             return handled
         }
 
@@ -299,14 +287,6 @@ final class PanelController: NSObject, NSWindowDelegate {
     func stepSelection(back: Bool) {
         state.selectedIndex = PanelState.step(state.selectedIndex, by: back ? -1 : 1, count: state.results.count)
     }
-
-    /// Takes keyboard focus, for finishing a key sequence after the leader was let go.
-    func takeKeyboardFocus() {
-        keySource = .window
-        panel.makeKeyAndOrderFront(nil)
-    }
-
-    var hasKeyboardFocus: Bool { panel.isKeyWindow }
 
     /// - Returns: `false` if the query has no answer to copy.
     private func copyAnswer() -> Bool {

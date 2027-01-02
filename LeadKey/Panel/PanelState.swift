@@ -12,15 +12,15 @@ final class PanelState {
     var rejectCount = 0
     let style = PanelStyle()
     var searchHistoryEnabled = true
-    /// Hold-type-release search: what's been typed once it stopped being a path in the tree.
+    /// What's been typed in the launcher.
     var query = "" {
         didSet { if query != oldValue { selectedIndex = 0 } }
     }
-    /// The highlighted search result, moved with ↑↓ or Tab. It runs on release.
+    /// The highlighted search result, moved with ↑↓ or Tab. Return runs it.
     var selectedIndex = 0
 
     var isSearching: Bool { !query.isEmpty }
-    /// The launcher was opened by holding the leader with nothing typed: just the empty field.
+    /// The launcher is open, even with nothing typed yet: just the empty field.
     var launcherOpen = false
 
     /// Drives the content's appear/disappear transition. The window is ordered in before this
@@ -48,7 +48,7 @@ final class PanelState {
         return ((index + delta) % count + count) % count
     }
 
-    /// Best matches for `query`; the first one runs when the leader is released.
+    /// Best matches for `query`; Return runs the highlighted one.
     /// Cached, because the views and the key handler read it several times per keystroke.
     var results: [SearchResult] {
         guard isSearching, answer == nil else { return [] }

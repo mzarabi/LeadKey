@@ -4,8 +4,8 @@ import CoreGraphics
 
 /// A session-level `CGEventTap` for modifier, key and mouse-down events.
 ///
-/// - `.listenOnly` (tap mode) can only watch. It needs **Input Monitoring**.
-/// - `.active` (hold mode) can swallow events by returning `true` from `onEvent`. It needs
+/// - `.listenOnly` can only watch. It needs **Input Monitoring**.
+/// - `.active` can swallow events by returning `true` from `onEvent`. It needs
 ///   **Accessibility**.
 final class EventTapMonitor {
     enum Mode { case listenOnly, active }
@@ -81,8 +81,8 @@ private enum TapEvent: Sendable {
     case disabled
     case input(KeyEvent)
 
-    /// `captureCharacters` is only needed when the tap can act on typed keys (hold mode). In tap
-    /// mode only timing matters, so what was typed never leaves the event.
+    /// `captureCharacters` is only needed when the tap can act on typed keys (a tap
+    /// session). Otherwise only timing matters, so what was typed never leaves the event.
     nonisolated init?(type: CGEventType, event: CGEvent, captureCharacters: Bool) {
         let now = ProcessInfo.processInfo.systemUptime
         let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))

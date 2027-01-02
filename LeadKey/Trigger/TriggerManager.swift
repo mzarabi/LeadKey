@@ -2,20 +2,6 @@ import AppKit
 import ApplicationServices
 import Observation
 
-nonisolated enum TriggerMode: String, CaseIterable, Identifiable, Sendable {
-    case modifierTap
-    case modifierHold
-
-    var id: String { rawValue }
-
-    var permissionName: String {
-        switch self {
-        case .modifierTap: "Input Monitoring"
-        case .modifierHold: "Accessibility"
-        }
-    }
-}
-
 /// Tap mode with an active tap: while the panel is up, its keys come through the tap.
 protocol TapSessionDelegate: AnyObject {
     var isTapSessionOpen: Bool { get }
@@ -25,38 +11,27 @@ protocol TapSessionDelegate: AnyObject {
     func tapSessionEnded()
 }
 
-protocol HoldModeDelegate: AnyObject {
-    func holdArmed()
-    func holdCanHandle(_ press: KeyPress) -> Bool
-    func holdKey(_ press: KeyPress)
-    func holdReleased()
-    func holdCancelled()
-}
-
 @Observable
 final class TriggerManager {
-    private(set) var mode: TriggerMode = .modifierTap
     private(set) var hasPermission = true
     private(set) var isTapRunning = false
 
     @ObservationIgnored var onTrigger: () -> Void = {}
     /// A second tap soon after the first, when the launcher is on (it follows `onTrigger`).
     @ObservationIgnored var onDoubleTap: () -> Void = {}
-    @ObservationIgnored weak var holdDelegate: HoldModeDelegate?
     @ObservationIgnored weak var tapDelegate: TapSessionDelegate?
     /// Keys swallowed on the way down, so their key-ups and repeats don't reach the app either.
     @ObservationIgnored private var swallowedKeys: Set<UInt16> = []
 
     /// Whether Tap mode can take keys without the panel needing keyboard focus.
-    var swallowsKeysInTapMode: Bool { mode == .modifierTap && isTapRunning && monitor.mode == .active }
+    var swallowsKeysInTapMode: Bool { isTapRunning && monitor.mode == .active }
 
-    /// Tap mode listens only, unless Accessibility is granted. Then its tap can hold on to the
-    /// keys typed after a tap, like Hold mode, and the panel needn't take focus.
-    private var wantsActiveTap: Bool { mode == .modifierHold || AXIsProcessTrusted() }
+    /// The tap listens only, unless Accessibility is granted. Then it can take the keys typed
+    /// after a tap, and the panel needn't take focus.
+    private var wantsActiveTap: Bool { AXIsProcessTrusted() }
 
     @ObservationIgnored private let monitor = EventTapMonitor()
     @ObservationIgnored private var tapDetector = ModifierTapDetector(key: .rightCommand)
-    @ObservationIgnored private var holdSession = ModifierHoldSession(key: .rightCommand)
     @ObservationIgnored private var permissionPoll: Task<Void, Never>?
 
     var needsPermission: Bool { !hasPermission }
@@ -67,11 +42,9 @@ final class TriggerManager {
         }
     }
 
-    func configure(mode: TriggerMode, key: ModifierKey, launcherOnDoubleTap: Bool = false) {
-        self.mode = mode
+    func configure(key: ModifierKey, launcherOnDoubleTap: Bool = false) {
         tapDetector = ModifierTapDetector(key: key)
         tapDetector.reportsDoubleTap = launcherOnDoubleTap
-        holdSession = ModifierHoldSession(key: key)
         hasPermission = checkPermission()
         if !hasPermission { promptForPermission() }
         restartTap()
@@ -80,38 +53,18 @@ final class TriggerManager {
     // MARK: Events
 
     private func handle(_ event: KeyEvent) -> Bool {
-        switch mode {
-        case .modifierTap:
-            let detectorEvent: ModifierTapDetector.Event? = switch event {
-            case let .flagsChanged(keyCode, flags, time): .flagsChanged(keyCode: keyCode, flags: flags, time: time)
-            case let .keyDown(_, _, _, time): .keyDown(time: time)
-            case let .mouseDown(time): .mouseDown(time: time)
-            case .keyUp: nil
-            }
-            switch detectorEvent.map({ tapDetector.detect($0) }) ?? .none {
-            case .none: break
-            case .tap: onTrigger()
-            case .doubleTap: onDoubleTap()
-            }
-            return handleTapSession(event)
-
-        case .modifierHold:
-            let delegate = holdDelegate
-            let decision = holdSession.handle(event) { delegate?.holdCanHandle($0) ?? false }
-            switch decision.effect {
-            case .none:
-                break
-            case .armed:
-                delegate?.holdArmed()
-            case .key(let press):
-                delegate?.holdKey(press)
-            case .released:
-                delegate?.holdReleased()
-            case .cancel:
-                delegate?.holdCancelled()
-            }
-            return decision.consume
+        let detectorEvent: ModifierTapDetector.Event? = switch event {
+        case let .flagsChanged(keyCode, flags, time): .flagsChanged(keyCode: keyCode, flags: flags, time: time)
+        case let .keyDown(_, _, _, time): .keyDown(time: time)
+        case let .mouseDown(time): .mouseDown(time: time)
+        case .keyUp: nil
         }
+        switch detectorEvent.map({ tapDetector.detect($0) }) ?? .none {
+        case .none: break
+        case .tap: onTrigger()
+        case .doubleTap: onDoubleTap()
+        }
+        return handleTapSession(event)
     }
 
     /// Keys typed while the tap-opened panel is up go to it instead of the app in front.
@@ -141,21 +94,12 @@ final class TriggerManager {
     // MARK: Permissions
 
     private func checkPermission() -> Bool {
-        switch mode {
-        case .modifierTap: CGPreflightListenEventAccess() || AXIsProcessTrusted()
-        case .modifierHold: AXIsProcessTrusted()
-        }
+        CGPreflightListenEventAccess() || AXIsProcessTrusted()
     }
 
     /// Shows the system prompt. macOS only shows it the first time.
     private func promptForPermission() {
-        switch mode {
-        case .modifierTap:
-            CGRequestListenEventAccess()
-        case .modifierHold:
-            let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-            _ = AXIsProcessTrustedWithOptions(options)
-        }
+        CGRequestListenEventAccess()
     }
 
     func requestAccess() {
@@ -172,7 +116,7 @@ final class TriggerManager {
     }
 
     func openPrivacySettings() {
-        openPrivacySettings(pane: mode == .modifierHold ? "Privacy_Accessibility" : "Privacy_ListenEvent")
+        openPrivacySettings(pane: "Privacy_ListenEvent")
     }
 
     private func openPrivacySettings(pane: String) {
