@@ -39,7 +39,7 @@ Prefer not to hold? Tap the leader on its own and type the same keys.
 brew install --cask mzarabi/tap/leadkey
 ```
 
-Then:
+## Getting started
 
 1. Pick your leader in **Settings › Leader Key**: a lone tap or a hold.
 2. Grant the permission it asks for (Tap: Input Monitoring, Hold: Accessibility).
