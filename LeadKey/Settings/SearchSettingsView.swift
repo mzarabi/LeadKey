@@ -15,6 +15,16 @@ struct SearchSettingsView: View {
                     SettingsSwitch(isOn: $preferences.searchEnabled)
                 }
             }
+            SettingsSection(title: "Matching") {
+                SettingsRow(.searchMatching, subtitle: matchingDescription) {
+                    Picker("", selection: $preferences.searchMatching) {
+                        ForEach(SearchMatching.allCases) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
+                }
+            }
+            .settingsEnabled(preferences.searchEnabled)
             SettingsSection(title: "History") {
                 SettingsRow(.searchHistory) {
                     SettingsSwitch(isOn: $preferences.searchHistoryEnabled)
@@ -29,6 +39,14 @@ struct SearchSettingsView: View {
             Button("Forget", role: .destructive) { SearchHistory.shared.clear() }
         } message: {
             Text("Search results go back to their default order. This can't be undone.")
+        }
+    }
+
+    private var matchingDescription: String {
+        switch preferences.searchMatching {
+        case .loose: "Your letters can be anywhere in a name, in order: \"sea\" finds Screen Sharing."
+        case .balanced: "Each run of letters starts a word: \"mt\" finds Microsoft Teams, \"sea\" finds Search."
+        case .strict: "What you type must appear in the name as typed: \"sea\" finds Search and Research."
         }
     }
 

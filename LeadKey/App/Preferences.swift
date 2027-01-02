@@ -8,6 +8,7 @@ final class Preferences {
     var modifierKey: ModifierKey { didSet { defaults.set(modifierKey.rawValue, forKey: Keys.modifierKey) } }
     var panelScreen: PanelScreen { didSet { defaults.set(panelScreen.rawValue, forKey: Keys.panelScreen) } }
     var reactivateBehavior: ReactivateBehavior { didSet { defaults.set(reactivateBehavior.rawValue, forKey: Keys.reactivate) } }
+    var searchMatching: SearchMatching { didSet { defaults.set(searchMatching.rawValue, forKey: Keys.searchMatching) } }
     var searchEnabled: Bool { didSet { defaults.set(searchEnabled, forKey: Keys.searchEnabled) } }
     var sameAppBehavior: SameAppBehavior { didSet { defaults.set(sameAppBehavior.rawValue, forKey: Keys.sameApp) } }
     var instantSpaceSwitch: Bool { didSet { defaults.set(instantSpaceSwitch, forKey: Keys.instantSpaceSwitch) } }
@@ -33,6 +34,7 @@ final class Preferences {
         panelScreen = Self.option(defaults, Keys.panelScreen, default: .mouse)
         reactivateBehavior = Self.option(defaults, Keys.reactivate, default: .hide)
         searchEnabled = defaults.bool(forKey: Keys.searchEnabled)
+        searchMatching = Self.option(defaults, Keys.searchMatching, default: .balanced)
         sameAppBehavior = Self.option(defaults, Keys.sameApp, default: .cycleOrHide)
         instantSpaceSwitch = defaults.bool(forKey: Keys.instantSpaceSwitch)
         panelPosition = Self.option(defaults, Keys.panelPosition, default: .bottomRight)
@@ -58,6 +60,7 @@ final class Preferences {
         static let sameApp = "sameAppBehavior"
         static let instantSpaceSwitch = "instantSpaceSwitch"
         static let searchEnabled = "searchEnabled"
+        static let searchMatching = "searchMatching"
         static let panelPosition = "panelPosition"
         static let appVisibility = "appVisibility"
         static let legacyShowMenuBarIcon = "showMenuBarIcon"

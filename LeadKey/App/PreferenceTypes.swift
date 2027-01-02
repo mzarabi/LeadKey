@@ -74,3 +74,16 @@ nonisolated enum SameAppBehavior: String, PreferenceOption {
         }
     }
 }
+
+/// How closely typed letters must line up with a name for Search to count it as a match.
+nonisolated enum SearchMatching: String, PreferenceOption {
+    case loose, balanced, strict
+
+    var title: String {
+        switch self {
+        case .loose: "Loose"
+        case .balanced: "Balanced"
+        case .strict: "Strict"
+        }
+    }
+}

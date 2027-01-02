@@ -24,7 +24,7 @@ tap ⌘ ⌘ team      return     →  Microsoft Teams   (search on)
 ## Features
 
 - **One leader key.** Pick a key you barely use, like right ⌘, right ⌥ or fn. On its own it opens LeadKey. With another key it does what it always did, so ⌘C and ⌘V keep working.
-- **Search anything.** Turn on search and fuzzy-search your keys, apps and System Settings pages. `mst` finds Microsoft Teams, and LeadKey learns what you pick.
+- **Search anything.** Turn on search and fuzzy-search your keys, apps and System Settings pages. `mt` finds Microsoft Teams, and LeadKey learns what you pick.
 - **Quick answers.** Type `12*4`, `72f` or `10km` to get the result, offline.
 - **Press again to hide.** If the app is already in front, its key hides it or cycles its windows.
 - **Out of the way.** A small glass pill appears in the corner you choose, and goes away when you are done.
@@ -100,6 +100,8 @@ More examples:
 <br>
 
 Turn it on in **Settings › Search**. Tap the leader twice and type. Use ↑↓ to choose a result, then Return to open it. Where Return is used on an answer, it copies it.
+
+Settings › Search › Matching sets how strict matching is. **Balanced** (default) wants each run of letters to start a word, so `mt` finds Microsoft Teams. **Loose** lets letters sit anywhere in order, and also matches through group names. **Strict** wants what you typed to appear in the name as typed.
 
 Unit conversions cover temperature, length, weight, volume and speed.
 

@@ -28,7 +28,8 @@ enum SearchIndex {
         panes: [SettingsPane] = [],
         limit: Int = 6,
         appPath: (String) -> String? = { AppResolver.url(for: $0)?.path },
-        boosts: [String: Int] = [:]
+        boosts: [String: Int] = [:],
+        matching: SearchMatching = .loose
     ) -> [SearchResult] {
         guard !query.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
         var results: [SearchResult] = []
@@ -49,8 +50,9 @@ enum SearchIndex {
                     if action.kind == .url { configURLs.insert(action.value) }
                     let title = node.displayLabel
                     let full = (labels + [title]).joined(separator: " › ")
-                    let byTitle = FuzzyMatcher.score(query, in: title)
-                    let byPath = labels.isEmpty ? nil : FuzzyMatcher.score(query, in: full).map { $0 - 2 }
+                    let byTitle = FuzzyMatcher.score(query, in: title, matching: matching)
+                    // Matching through the group names ("Messages › Slack") is a loose thing to do.
+                    let byPath = labels.isEmpty || matching != .loose ? nil : FuzzyMatcher.score(query, in: full).map { $0 - 2 }
                     guard let score = [byTitle, byPath].compactMap({ $0 }).max() else { continue }
                     results.append(SearchResult(
                         id: "config:" + (keys + [node.key]).joined(separator: "\u{1F}"),
@@ -68,7 +70,7 @@ enum SearchIndex {
         walk(nodes, keys: [], labels: [])
 
         for app in apps {
-            guard let score = FuzzyMatcher.score(query, in: app.name),
+            guard let score = FuzzyMatcher.score(query, in: app.name, matching: matching),
                   !configApps.contains(canonical(app.path)) else { continue }
             let itemKey = "app:" + canonical(app.path)
             results.append(SearchResult(
@@ -82,7 +84,7 @@ enum SearchIndex {
             ))
         }
 
-        results += paneResults(for: query, panes: panes, excluding: configURLs, boosts: boosts)
+        results += paneResults(for: query, panes: panes, excluding: configURLs, boosts: boosts, matching: matching)
 
         return Array(results.sorted {
             if $0.score != $1.score { return $0.score > $1.score }
@@ -92,10 +94,11 @@ enum SearchIndex {
     }
 
     private static func paneResults(
-        for query: String, panes: [SettingsPane], excluding configURLs: Set<String>, boosts: [String: Int]
+        for query: String, panes: [SettingsPane], excluding configURLs: Set<String>, boosts: [String: Int],
+        matching: SearchMatching
     ) -> [SearchResult] {
         panes.compactMap { pane in
-            guard let score = FuzzyMatcher.score(query, in: pane.name), !configURLs.contains(pane.url) else { return nil }
+            guard let score = FuzzyMatcher.score(query, in: pane.name, matching: matching), !configURLs.contains(pane.url) else { return nil }
             let itemKey = "url:" + pane.url
             return SearchResult(
                 id: "pane:" + pane.id,

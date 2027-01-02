@@ -32,8 +32,12 @@ test: generate
 lint:
 	@swiftlint lint --quiet --strict
 
+# The debug build is its own app (LeadKey Dev, bundle ID dev.zarabi.LeadKey.dev) with its own
+# settings. Two copies would both answer the leader key, so an installed LeadKey is quit first
+# (open it again afterwards) and only the debug copy is restarted.
 run: build
-	@pkill -x LeadKey || true
+	@pkill -f "^/Applications/LeadKey.app/Contents/MacOS/" || true
+	@pkill -f "$(CURDIR)/$(APP)/Contents/MacOS/" || true
 	@open $(APP)
 
 # Release build copied to /Applications, replacing (and relaunching) any running copy.

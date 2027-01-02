@@ -75,6 +75,9 @@ extension SettingsItem {
     static let searchEnabled = SettingsItem(
         tab: .search, section: "Search", title: "Enable search",
         keywords: "search fuzzy launch apps without giving them a key team microsoft teams double tap")
+    static let searchMatching = SettingsItem(
+        tab: .search, section: "Matching", title: "How strictly to match",
+        keywords: "fuzzy loose balanced strict exact letters word")
     static let searchHistory = SettingsItem(
         tab: .search, section: "History", title: "Remember what you pick",
         subtitle: "If you pick Teams for \"te\", it ranks higher next time. Stays on this Mac.",
@@ -93,6 +96,6 @@ extension SettingsItem {
         permission, launchAtLogin, appVisibility, sameApp, instantSpaces,
         position, screen, reactivate, urlActions,
         modifier,
-        searchEnabled, searchHistory, forgetHistory,
+        searchEnabled, searchMatching, searchHistory, forgetHistory,
     ]
 }

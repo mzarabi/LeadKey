@@ -5,8 +5,13 @@ import Foundation
 /// The query's characters must appear in the text in order (case-insensitive). Matches at the
 /// start of the text or of a word, and runs of consecutive characters, score higher; gaps and
 /// long names score a little lower. So `mt` and `team` both find "Microsoft Teams".
+///
+/// How strictly the characters must line up depends on `matching`:
+/// - `.loose`: anywhere in order, with gaps.
+/// - `.balanced`: each run of consecutive characters must start at the start of a word.
+/// - `.strict`: the query must appear as one run.
 nonisolated enum FuzzyMatcher {
-    static func score(_ query: String, in text: String) -> Int? {
+    static func score(_ query: String, in text: String, matching: SearchMatching = .loose) -> Int? {
         let q = Array(query.lowercased().filter { !$0.isWhitespace })
         let original = Array(text)
         let t = original.map(fold)
@@ -23,7 +28,7 @@ nonisolated enum FuzzyMatcher {
 
         // best[j]: best score with the current query character matched at text position j.
         var best = [Int?](repeating: nil, count: t.count)
-        for j in t.indices where t[j] == q[0] {
+        for j in t.indices where t[j] == q[0] && (matching != .balanced || bonus[j] > 0) {
             best[j] = 1 + bonus[j] - min(j, 3)
         }
         for i in 1..<q.count {
@@ -38,13 +43,16 @@ nonisolated enum FuzzyMatcher {
             for j in t.indices where t[j] == q[i] {
                 var top: Int?
                 if j > 0, let adjacent = best[j - 1] { top = adjacent + 6 }
-                // Non-adjacent: the gap penalty caps at 3, so anything 4+ back costs the same.
-                for k in max(0, j - 4)..<max(0, j - 1) {
-                    guard let previous = best[k] else { continue }
-                    top = max(top ?? .min, previous - min(j - k - 1, 3))
-                }
-                if j >= 5, let farBest = farthest[j - 5] {
-                    top = max(top ?? .min, farBest - 3)
+                // Non-adjacent: a new run, which balanced allows only at a word start and strict never.
+                // The gap penalty caps at 3, so anything 4+ back costs the same.
+                if matching == .loose || (matching == .balanced && bonus[j] > 0) {
+                    for k in max(0, j - 4)..<max(0, j - 1) {
+                        guard let previous = best[k] else { continue }
+                        top = max(top ?? .min, previous - min(j - k - 1, 3))
+                    }
+                    if j >= 5, let farBest = farthest[j - 5] {
+                        top = max(top ?? .min, farBest - 3)
+                    }
                 }
                 if let top { next[j] = top + 1 + bonus[j] }
             }

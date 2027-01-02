@@ -12,6 +12,7 @@ final class PanelState {
     var rejectCount = 0
     let style = PanelStyle()
     var searchHistoryEnabled = true
+    var searchMatching = SearchMatching.balanced
     /// What's been typed in search.
     var query = "" {
         didSet { if query != oldValue { selectedIndex = 0 } }
@@ -58,7 +59,8 @@ final class PanelState {
             configLoaded: config.lastLoaded,
             appCount: apps.count,
             paneCount: AppCatalog.shared.panes.count,
-            history: searchHistoryEnabled
+            history: searchHistoryEnabled,
+            matching: searchMatching
         )
         if let cached = resultsCache, cached.key == key { return cached.results }
         let results = SearchIndex.results(
@@ -67,7 +69,8 @@ final class PanelState {
             apps: apps,
             panes: AppCatalog.shared.panes,
             limit: 8,
-            boosts: searchHistoryEnabled ? SearchHistory.shared.boosts(for: query) : [:]
+            boosts: searchHistoryEnabled ? SearchHistory.shared.boosts(for: query) : [:],
+            matching: searchMatching
         )
         resultsCache = (key, results)
         return results
@@ -79,6 +82,7 @@ final class PanelState {
         var appCount: Int
         var paneCount: Int
         var history: Bool
+        var matching: SearchMatching
     }
 
     func invalidateResults() { resultsCache = nil }

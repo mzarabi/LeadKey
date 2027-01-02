@@ -99,6 +99,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     private func present() {
         presentation += 1
         state.searchHistoryEnabled = preferences.searchHistoryEnabled
+        state.searchMatching = preferences.searchMatching
         applyMode()
         let wasFading = isFadingOut
         isFadingOut = false

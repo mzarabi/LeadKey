@@ -28,6 +28,32 @@ struct FuzzyMatcherTests {
     @Test func emptyQueryMatchesNothing() {
         #expect(FuzzyMatcher.score("", in: "Safari") == nil)
     }
+
+    @Test func looseMatchesLettersAnywhereInOrder() {
+        #expect(FuzzyMatcher.score("sea", in: "Screen Sharing", matching: .loose) != nil)
+    }
+
+    @Test(arguments: ["mt", "team", "micro", "mteams"])
+    func balancedWantsRunsToStartWords(query: String) {
+        #expect(FuzzyMatcher.score(query, in: "Microsoft Teams", matching: .balanced) != nil)
+    }
+
+    @Test func balancedRejectsRunsThatStartMidWord() {
+        #expect(FuzzyMatcher.score("sea", in: "Screen Sharing", matching: .balanced) == nil)
+        #expect(FuzzyMatcher.score("oft", in: "Microsoft Teams", matching: .balanced) == nil)
+        #expect(FuzzyMatcher.score("mst", in: "Microsoft Teams", matching: .balanced) == nil)
+    }
+
+    @Test func balancedFindsSearch() {
+        #expect(FuzzyMatcher.score("sea", in: "Search", matching: .balanced) != nil)
+    }
+
+    @Test func strictWantsOneRun() {
+        #expect(FuzzyMatcher.score("sea", in: "Research", matching: .strict) != nil)
+        #expect(FuzzyMatcher.score("oft", in: "Microsoft Teams", matching: .strict) != nil)
+        #expect(FuzzyMatcher.score("mt", in: "Microsoft Teams", matching: .strict) == nil)
+        #expect(FuzzyMatcher.score("sea", in: "Screen Sharing", matching: .strict) == nil)
+    }
 }
 
 @MainActor
@@ -75,6 +101,14 @@ struct SearchIndexTests {
         #expect(results.first?.action?.value == "x-apple.systempreferences:com.apple.BluetoothSettings")
     }
 
+    @Test func groupNamesOnlyMatterWhenLoose() {
+        func search(_ matching: SearchMatching) -> [SearchResult] {
+            SearchIndex.results(for: "oh", nodes: nodes, apps: apps, appPath: { $0 }, matching: matching)
+        }
+        #expect(search(.loose).first?.title == "GitHub")
+        #expect(search(.balanced).isEmpty)
+    }
+
     @Test func respectsLimit() {
         #expect(search("e", limit: 1).count == 1)
     }
@@ -94,6 +128,19 @@ struct SearchEnabledTests {
         #expect(!preferences.searchEnabled)
         preferences.searchEnabled = true
         #expect(Preferences(defaults: defaults).searchEnabled)
+    }
+}
+
+@MainActor
+struct SearchMatchingPreferenceTests {
+    @Test func defaultsToBalancedAndPersists() throws {
+        let suite = "LeadKeyTests." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = Preferences(defaults: defaults)
+        #expect(preferences.searchMatching == .balanced)
+        preferences.searchMatching = .strict
+        #expect(Preferences(defaults: defaults).searchMatching == .strict)
     }
 }
 
