@@ -1,8 +1,7 @@
 export DEVELOPER_DIR ?= /Applications/Xcode.app/Contents/Developer
 
-# Ad-hoc signing by default. macOS ties permissions like Input Monitoring to the signature,
-# and an ad-hoc signature changes on every build, so you'd have to grant access again each
-# time. Set SIGN_IDENTITY to a stable certificate in Local.mk (gitignored) to avoid that:
+# Ad-hoc signing by default, so anyone can build. A stable identity keeps macOS permissions across
+# builds, and `make release` requires a Developer ID one. Set it in Local.mk (gitignored):
 #   SIGN_IDENTITY = Developer ID Application: Your Name (TEAMID)
 SIGN_IDENTITY ?= -
 -include Local.mk
