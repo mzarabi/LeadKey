@@ -48,7 +48,7 @@ install: generate
 
 # Publish a GitHub release and update the Homebrew cask. DRY_RUN=1 only builds the zip.
 release: generate
-	@SIGN_IDENTITY="$(SIGN_IDENTITY)" scripts/release.sh LeadKey "arm64 x86_64"
+	@SIGN_IDENTITY="$(SIGN_IDENTITY)" $${TAP_DIR:-../homebrew-tap}/scripts/release.sh LeadKey "arm64 x86_64"
 
 clean:
 	rm -rf build.noindex LeadKey.xcodeproj
