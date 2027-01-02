@@ -9,7 +9,7 @@
   Hold a key, type a letter. Open apps, sites, folders and scripts without the mouse.
 </p>
 
-<p align="center">macOS 26+ · Swift &amp; SwiftUI · MIT</p>
+<p align="center">macOS 26+ · Swift &amp; SwiftUI · MIT<br>Signed and notarized by Apple</p>
 
 ---
 
@@ -40,7 +40,7 @@ brew install --cask mzarabi/tap/leadkey
 open -a LeadKey
 ```
 
-Needs macOS 26+ and [Homebrew](https://brew.sh). Signed with a Developer ID certificate and notarized by Apple.
+Needs macOS 26+ and [Homebrew](https://brew.sh).
 
 Then:
 
