@@ -45,6 +45,8 @@ final class AppCatalog {
             "/Applications/Utilities",
             "/System/Applications",
             "/System/Applications/Utilities",
+            // Keychain Access, Directory Utility, Wireless Diagnostics and a few more.
+            "/System/Library/CoreServices/Applications",
             fm.homeDirectoryForCurrentUser.appending(path: "Applications").path,
         ]
         let extras = ["/System/Library/CoreServices/Finder.app"]
