@@ -73,14 +73,14 @@ extension SettingsItem {
         tab: .general, section: "Panel", title: "Leader key again",
         keywords: "closes leadkey goes back to the top reset hide")
     static let searchEnabled = SettingsItem(
-        tab: .launcher, section: "Launcher", title: "Enable launcher",
+        tab: .search, section: "Search", title: "Enable search",
         keywords: "search fuzzy launch apps without giving them a key team microsoft teams double tap")
     static let searchHistory = SettingsItem(
-        tab: .launcher, section: "History", title: "Remember what you pick",
+        tab: .search, section: "History", title: "Remember what you pick",
         subtitle: "If you pick Teams for \"te\", it ranks higher next time. Stays on this Mac.",
         keywords: "learn rank history")
     static let forgetHistory = SettingsItem(
-        tab: .launcher, section: "History", title: "Forget what you've picked",
+        tab: .search, section: "History", title: "Forget what you've picked",
         keywords: "history clear delete reset")
 
     static let position = SettingsItem(

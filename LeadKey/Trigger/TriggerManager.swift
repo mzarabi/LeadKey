@@ -17,7 +17,7 @@ final class TriggerManager {
     private(set) var isTapRunning = false
 
     @ObservationIgnored var onTrigger: () -> Void = {}
-    /// A second tap soon after the first, when the launcher is on (it follows `onTrigger`).
+    /// A second tap soon after the first, when search is on (it follows `onTrigger`).
     @ObservationIgnored var onDoubleTap: () -> Void = {}
     @ObservationIgnored weak var tapDelegate: TapSessionDelegate?
     /// Keys swallowed on the way down, so their key-ups and repeats don't reach the app either.
@@ -42,9 +42,9 @@ final class TriggerManager {
         }
     }
 
-    func configure(key: ModifierKey, launcherOnDoubleTap: Bool = false) {
+    func configure(key: ModifierKey, searchOnDoubleTap: Bool = false) {
         tapDetector = ModifierTapDetector(key: key)
-        tapDetector.reportsDoubleTap = launcherOnDoubleTap
+        tapDetector.reportsDoubleTap = searchOnDoubleTap
         hasPermission = checkPermission()
         if !hasPermission { promptForPermission() }
         restartTap()

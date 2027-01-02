@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// The launcher: type "team" and Microsoft Teams opens. A double tap of the leader opens it.
-struct LauncherSettingsView: View {
+/// Search: type "team" and Microsoft Teams opens. A double tap of the leader opens it.
+struct SearchSettingsView: View {
     @Bindable var preferences: Preferences
     @State private var confirmingForget = false
 
     var body: some View {
         SettingsPage {
             SettingsSection(
-                title: "Launcher",
+                title: "Search",
                 subtitle: description
             ) {
                 SettingsRow(.searchEnabled) {

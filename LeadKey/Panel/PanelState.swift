@@ -12,7 +12,7 @@ final class PanelState {
     var rejectCount = 0
     let style = PanelStyle()
     var searchHistoryEnabled = true
-    /// What's been typed in the launcher.
+    /// What's been typed in search.
     var query = "" {
         didSet { if query != oldValue { selectedIndex = 0 } }
     }
@@ -20,22 +20,22 @@ final class PanelState {
     var selectedIndex = 0
 
     var isSearching: Bool { !query.isEmpty }
-    /// The launcher is open, even with nothing typed yet: just the empty field.
-    var launcherOpen = false
+    /// Search is open, even with nothing typed yet: just the empty field.
+    var searchOpen = false
 
     /// Drives the content's appear/disappear transition. The window is ordered in before this
     /// turns on and ordered out after it turns off, so both directions are visible.
     var isShown = false
 
-    enum Mode: Hashable { case pill, launcher }
+    enum Mode: Hashable { case pill, search }
 
     var mode: Mode {
-        isSearching || launcherOpen ? .launcher : .pill
+        isSearching || searchOpen ? .search : .pill
     }
 
     /// Shown in place of results when the query is a sum or a unit conversion.
     var answer: QuickAnswer? { QuickAnswer(query) }
-    /// Whether Return can copy the answer: only when the launcher has keyboard input of its own.
+    /// Whether Return can copy the answer: only when search has keyboard input of its own.
     var canCopy = false
 
     var selectedResult: SearchResult? {

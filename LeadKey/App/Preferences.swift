@@ -43,7 +43,7 @@ final class Preferences {
         configPath = defaults.string(forKey: Keys.configPath) ?? Self.defaultConfigPath
         searchHistoryEnabled = defaults.object(forKey: Keys.searchHistoryEnabled) as? Bool ?? true
         allowURLActions = defaults.bool(forKey: Keys.allowURLActions)
-        // Hold mode and its launcher options were removed.
+        // Hold mode and its search options were removed.
         Keys.removed.forEach(defaults.removeObject(forKey:))
     }
 

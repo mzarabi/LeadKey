@@ -18,13 +18,13 @@
 ```
 tap ⌘   t                    →  Terminal
 tap ⌘   o  m                 →  Messages
-tap ⌘ ⌘ team      return     →  Microsoft Teams   (launcher on)
+tap ⌘ ⌘ team      return     →  Microsoft Teams   (search on)
 ```
 
 ## Features
 
 - **One leader key.** Pick a key you barely use, like right ⌘, right ⌥ or fn. On its own it opens LeadKey. With another key it does what it always did, so ⌘C and ⌘V keep working.
-- **Search anything.** Turn on the launcher and fuzzy-search your keys, apps and System Settings pages. `mst` finds Microsoft Teams, and LeadKey learns what you pick.
+- **Search anything.** Turn on search and fuzzy-search your keys, apps and System Settings pages. `mst` finds Microsoft Teams, and LeadKey learns what you pick.
 - **Quick answers.** Type `12*4`, `72f` or `10km` to get the result, offline.
 - **Press again to hide.** If the app is already in front, its key hides it or cycles its windows.
 - **Out of the way.** A small glass pill appears in the corner you choose, and goes away when you are done.
@@ -95,11 +95,11 @@ More examples:
 </details>
 
 <details>
-<summary><strong>Search and the launcher</strong></summary>
+<summary><strong>Search</strong></summary>
 
 <br>
 
-Turn it on in **Settings › Launcher**. Tap the leader twice and type. Use ↑↓ to choose a result, then Return to open it. Where Return is used on an answer, it copies it.
+Turn it on in **Settings › Search**. Tap the leader twice and type. Use ↑↓ to choose a result, then Return to open it. Where Return is used on an answer, it copies it.
 
 Unit conversions cover temperature, length, weight, volume and speed.
 

@@ -31,7 +31,7 @@ final class AppModel {
 
         panel.onOpenSettings = { [weak self] in self?.showSettings() }
         trigger.onTrigger = { [weak self] in self?.panel.toggle() }
-        trigger.onDoubleTap = { [weak self] in self?.panel.openLauncher() }
+        trigger.onDoubleTap = { [weak self] in self?.panel.openSearch() }
         trigger.tapDelegate = panel
         panel.keysArriveViaTap = { [weak self] in self?.trigger.swallowsKeysInTapMode ?? false }
         applyTriggerPreferences()
@@ -107,7 +107,7 @@ final class AppModel {
     private func applyTriggerPreferences() {
         trigger.configure(
             key: preferences.modifierKey,
-            launcherOnDoubleTap: preferences.searchEnabled
+            searchOnDoubleTap: preferences.searchEnabled
         )
     }
 

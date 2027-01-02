@@ -75,16 +75,16 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Tap mode, second tap: the launcher, with keyboard focus. Typing, ↑↓ and Return go through
-    /// `handleLauncherKey`.
-    func openLauncher() {
+    /// Tap mode, second tap: search, with keyboard focus. Typing, ↑↓ and Return go through
+    /// `handleSearchKey`.
+    func openSearch() {
         guard preferences.searchEnabled else { return toggle() }
         AppCatalog.shared.load()
-        // The pill the first tap opened is dropped at once and the launcher presented fresh,
+        // The pill the first tap opened is dropped at once and search presented fresh,
         // so nothing slides over from the pill's corner.
         if panel.isVisible { dismissInstantly() }
         reset()
-        state.launcherOpen = true
+        state.searchOpen = true
         state.canCopy = true
         present()
     }
@@ -147,7 +147,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     private func clearContent() {
         state.isShown = false
         state.pathKeys = []
-        state.launcherOpen = false
+        state.searchOpen = false
         state.query = ""
         state.canCopy = false
         state.invalidateResults()
@@ -158,10 +158,10 @@ final class PanelController: NSObject, NSWindowDelegate {
         state.query = ""
         state.canCopy = false
         state.pathKeys = []
-        state.launcherOpen = false
+        state.searchOpen = false
     }
 
-    /// The launcher always sits in the middle and the pill where you put it, so switching
+    /// Search always sits in the middle and the pill where you put it, so switching
     /// between them while the window is up places it again.
     private var shownMode: PanelState.Mode?
 
@@ -176,7 +176,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     /// Pins the panel window to the chosen corner or edge and aligns the content there, so the
-    /// pill and the launcher grow away from that spot.
+    /// pill and search grow away from that spot.
     private func position() {
         let mouse = NSEvent.mouseLocation
         let screen: NSScreen? = switch preferences.panelScreen {
@@ -185,13 +185,13 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
         guard let visible = (screen ?? NSScreen.main)?.visibleFrame else { return }
         let size = Self.panelSize
-        // The launcher sits in the upper middle with its top pinned, so the search field stays
+        // Search sits in the upper middle with its top pinned, so the search field stays
         // put while results come and go. The pill goes where it was put.
-        let launcher = state.mode == .launcher
+        let isSearch = state.mode == .search
         let corner = preferences.panelPosition
-        let leading = !launcher && corner.isLeft
-        let trailing = !launcher && corner.isRight
-        let atTop = launcher || corner.isTop
+        let leading = !isSearch && corner.isLeft
+        let trailing = !isSearch && corner.isRight
+        let atTop = isSearch || corner.isTop
         // Not animated: the content would otherwise slide over from where it was last shown.
         var instant = Transaction()
         instant.disablesAnimations = true
@@ -202,7 +202,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             )
         }
         let x = leading ? visible.minX : trailing ? visible.maxX - size.width : visible.midX - size.width / 2
-        let top = launcher ? visible.midY + visible.height * 0.18 : visible.maxY
+        let top = isSearch ? visible.midY + visible.height * 0.18 : visible.maxY
         let y = atTop ? max(visible.minY, top - size.height) : visible.minY
         panel.setFrame(NSRect(origin: NSPoint(x: x, y: y), size: size), display: false)
     }
@@ -238,7 +238,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     @discardableResult
     private func handleKey(keyCode: UInt16, characters: String?, modifiers: NSEvent.ModifierFlags) -> Bool {
-        if state.mode == .launcher, let handled = handleLauncherKey(keyCode: keyCode, characters: characters) {
+        if state.mode == .search, let handled = handleSearchKey(keyCode: keyCode, characters: characters) {
             return handled
         }
 
@@ -265,9 +265,9 @@ final class PanelController: NSObject, NSWindowDelegate {
         return true
     }
 
-    /// The launcher with keyboard focus (opened by a double tap): typed text is the query.
+    /// Search with keyboard focus (opened by a double tap): typed text is the query.
     /// - Returns: `nil` to leave the key to the normal handling (Escape).
-    private func handleLauncherKey(keyCode: UInt16, characters: String?) -> Bool? {
+    private func handleSearchKey(keyCode: UInt16, characters: String?) -> Bool? {
         switch keyCode {
         case UInt16(kVK_Escape):
             return nil

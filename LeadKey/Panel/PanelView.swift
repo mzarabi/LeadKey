@@ -9,7 +9,7 @@ struct PanelView: View {
             if state.isShown {
                 Group {
                     switch state.mode {
-                    case .launcher: launcher
+                    case .search: search
                     // Only once you're inside a group: the top level shows nothing.
                     case .pill: if !state.path.isEmpty { pill }
                     }
@@ -39,7 +39,7 @@ struct PanelView: View {
     }
 
     private var swap: AnyTransition {
-        reduceMotion || state.mode == .launcher ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: state.alignment.unitPoint))
+        reduceMotion || state.mode == .search ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: state.alignment.unitPoint))
     }
 
     private var pill: some View {
@@ -55,7 +55,7 @@ struct PanelView: View {
 
     /// Raycast-style: a wide, tall input on its own, and results that drop in below it only
     /// once you've typed something.
-    private var launcher: some View {
+    private var search: some View {
         let results = state.results
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 2) {
@@ -96,7 +96,7 @@ struct PanelView: View {
     }
 }
 
-/// The text cursor of the launcher's field, blinking like a real one. It stays solid with Reduce Motion.
+/// The text cursor of the search field, blinking like a real one. It stays solid with Reduce Motion.
 private struct Caret: View {
     @Environment(\.panelStyle) private var style
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

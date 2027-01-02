@@ -1,6 +1,6 @@
 import Foundation
 
-/// Something typed into the launcher that has an answer to read: a sum such as `12*4`, or a number
+/// Something typed into search that has an answer to read: a sum such as `12*4`, or a number
 /// and a unit such as `72f`, converted to its usual counterpart. Offline only, so no currencies.
 nonisolated struct QuickAnswer: Equatable, Sendable {
     var output: String

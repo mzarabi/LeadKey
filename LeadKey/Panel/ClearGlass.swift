@@ -46,7 +46,7 @@ struct ClearGlass: NSViewRepresentable {
     }
 
     func updateNSView(_ host: Host, context: Context) {
-        // The launcher re-renders on every keystroke; the glass only needs touching when it changed.
+        // Search re-renders on every keystroke; the glass only needs touching when it changed.
         let applied = Host.Applied(cornerRadius: cornerRadius, dim: dim, dark: dark)
         guard host.applied != applied else { return }
         host.applied = applied

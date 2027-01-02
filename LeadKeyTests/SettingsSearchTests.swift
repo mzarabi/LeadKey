@@ -38,7 +38,7 @@ struct SettingsSearchTests {
     }
 
     @Test func pageMatchesRowWords() {
-        #expect(SettingsTab.launcher.matches("microsoft teams"))
+        #expect(SettingsTab.search.matches("microsoft teams"))
         #expect(!SettingsTab.general.matches("microsoft teams"))
         #expect(SettingsTab.keys.matches("yaml"))
     }
@@ -48,7 +48,7 @@ struct SettingsSearchTests {
         #expect(!SettingsItem.searchHistory.matches("space"))
         #expect(SettingsItem.instantSpaces.matches("space"))
         #expect(SettingsItem.instantSpaces.matches("spaces instant"))
-        #expect(!SettingsTab.launcher.matches("space"))
+        #expect(!SettingsTab.search.matches("space"))
         #expect(SettingsTab.general.matches("space"))
     }
 

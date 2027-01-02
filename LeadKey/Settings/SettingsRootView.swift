@@ -1,14 +1,14 @@
 import SwiftUI
 
 enum SettingsTab: Int, CaseIterable, Identifiable {
-    case general, launcher, keys, about
+    case general, search, keys, about
 
     var id: Int { rawValue }
 
     var title: String {
         switch self {
         case .general: "General"
-        case .launcher: "Launcher"
+        case .search: "Search"
         case .keys: "Keys"
         case .about: "About"
         }
@@ -17,7 +17,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .general: "gearshape.fill"
-        case .launcher: "magnifyingglass"
+        case .search: "magnifyingglass"
         case .keys: "keyboard.fill"
         case .about: "info"
         }
@@ -26,7 +26,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
     var tint: Color {
         switch self {
         case .general: .gray
-        case .launcher: .purple
+        case .search: .purple
         case .keys: .orange
         case .about: .teal
         }
@@ -34,7 +34,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
 
     var keywords: String {
         switch self {
-        case .general, .launcher: ""
+        case .general, .search: ""
         case .keys: "editor tree groups apps actions config yaml file reload location issues"
         case .about: "version"
         }
@@ -42,13 +42,13 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
 
     var sectionTitle: String {
         switch self {
-        case .general, .launcher: "Settings"
+        case .general, .search: "Settings"
         case .keys: "Config"
         case .about: "LeadKey"
         }
     }
 
-    static let groups: [[SettingsTab]] = [[.general, .launcher], [.keys], [.about]]
+    static let groups: [[SettingsTab]] = [[.general, .search], [.keys], [.about]]
 }
 
 @Observable
@@ -110,7 +110,7 @@ struct SettingsRootView: View {
     private func page(for tab: SettingsTab) -> some View {
         switch tab {
         case .general: GeneralSettingsView(preferences: model.preferences, trigger: model.trigger)
-        case .launcher: LauncherSettingsView(preferences: model.preferences)
+        case .search: SearchSettingsView(preferences: model.preferences)
         case .keys: KeysSettingsView(model: model)
         case .about: AboutSettingsView()
         }
