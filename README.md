@@ -40,7 +40,7 @@ brew install --cask mzarabi/tap/leadkey
 open -a LeadKey
 ```
 
-Needs macOS 26+ and [Homebrew](https://brew.sh). Update with `brew upgrade --cask`. Signed with a Developer ID certificate and notarized by Apple.
+Needs macOS 26+ and [Homebrew](https://brew.sh). Signed with a Developer ID certificate and notarized by Apple.
 
 Then:
 
