@@ -3,13 +3,11 @@ import Foundation
 /// Something typed into the launcher that has an answer to read: a sum such as `12*4`, or a number
 /// and a unit such as `72f`, converted to its usual counterpart. Offline only, so no currencies.
 nonisolated struct QuickAnswer: Equatable, Sendable {
-    var input: String
     var output: String
     var symbol: String
 
     init?(_ query: String, locale: Locale = .current) {
         if let value = Calculator.evaluate(query.lowercased()) {
-            input = query
             // No grouping, so a copied answer pastes as a number.
             output = value.formatted(FloatingPointFormatStyle<Double>(locale: locale)
                 .grouping(.never).precision(.significantDigits(1...12)))
@@ -20,7 +18,6 @@ nonisolated struct QuickAnswer: Equatable, Sendable {
         let number = text.prefix { "0123456789.-".contains($0) }
         guard let value = Double(number), let pair = Self.pairs[String(text.dropFirst(number.count))] else { return nil }
         let converted = Measurement(value: value, unit: pair.from.unit).converted(to: pair.to.unit).value
-        input = Self.format(value, pair.from.symbol, locale)
         output = Self.format(converted, pair.to.symbol, locale)
         symbol = "arrow.left.arrow.right"
     }

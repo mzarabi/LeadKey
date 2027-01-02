@@ -145,14 +145,9 @@ private struct AnswerRow: View {
             Image(systemName: answer.symbol)
                 .font(style.font(18))
                 .frame(width: 36, height: 36)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(answer.output)
-                    .font(style.font(22, weight: .semibold))
-                Text(answer.input)
-                    .font(style.font(12))
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
+            Text(answer.output)
+                .font(style.font(22, weight: .semibold))
+                .lineLimit(1)
             Spacer(minLength: 4)
             if canCopy {
                 Label("Copy", systemImage: "return")
