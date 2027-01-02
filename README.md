@@ -37,7 +37,6 @@ Prefer not to hold? Tap the leader on its own and type the same keys.
 
 ```sh
 brew install --cask mzarabi/tap/leadkey
-open -a LeadKey
 ```
 
 Then:
