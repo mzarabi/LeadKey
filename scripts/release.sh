@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build, sign and publish a release, then point the Homebrew cask at it.
+# Build, sign, notarize and publish a release, then point the Homebrew cask at it.
 # Run through `make release`. `make release DRY_RUN=1` stops after the zip and publishes nothing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,7 +15,11 @@ die() { echo "release: $*" >&2; exit 1; }
 
 VERSION=$(sed -n 's/^ *MARKETING_VERSION: *"\(.*\)"/\1/p' project.yml)
 [ -n "$VERSION" ] || die "no MARKETING_VERSION in project.yml"
-[ "${SIGN_IDENTITY:--}" != "-" ] || die "set SIGN_IDENTITY in Local.mk; ad-hoc builds lose permissions on every update"
+[[ "${SIGN_IDENTITY:-}" == "Developer ID Application:"* ]] ||
+    die "set SIGN_IDENTITY = Developer ID Application: <Name> (<TEAMID>) in Local.mk; only Developer ID builds can be notarized"
+NOTARY_PROFILE=${NOTARY_PROFILE:-zarabi-notary}
+xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 ||
+    die "no notarytool keychain profile '$NOTARY_PROFILE'; run: xcrun notarytool store-credentials $NOTARY_PROFILE --apple-id <id> --team-id <TEAMID> --password <app-specific-password>"
 
 if [ -z "$DRY_RUN" ]; then
     command -v gh >/dev/null || die "install gh: brew install gh && gh auth login"
@@ -36,7 +40,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 xcodebuild -scheme "$APP" -configuration Release -destination 'generic/platform=macOS' \
     -derivedDataPath "$OUT/derived" \
-    CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$SIGN_IDENTITY" CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+    CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$SIGN_IDENTITY" CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO OTHER_CODE_SIGN_FLAGS=--timestamp \
     ARCHS="$ARCHS_WANTED" ONLY_ACTIVE_ARCH=NO build >"$OUT/build.log" 2>&1 || {
     grep -E "error:|\*\* BUILD" "$OUT/build.log" >&2
     die "build failed, see $OUT/build.log"
@@ -53,6 +57,20 @@ for arch in $ARCHS_WANTED; do
 done
 
 ZIP="$OUT/$APP-$VERSION.zip"
+
+# Notarize with Apple, then staple the ticket so the app also opens offline. The zip we publish
+# (and hash for the cask) must be made from the stapled bundle, so it is built after this.
+ditto -c -k --keepParent "$BUNDLE" "$OUT/notarize.zip"
+NOTARY=$(xcrun notarytool submit "$OUT/notarize.zip" --keychain-profile "$NOTARY_PROFILE" --wait --output-format json) ||
+    die "notarization failed: $NOTARY"
+[ "$(echo "$NOTARY" | plutil -extract status raw -o - -)" = Accepted ] || {
+    xcrun notarytool log "$(echo "$NOTARY" | plutil -extract id raw -o - -)" --keychain-profile "$NOTARY_PROFILE" >&2 || true
+    die "notarization was not accepted"
+}
+xcrun stapler staple "$BUNDLE" >/dev/null
+xcrun stapler validate "$BUNDLE" >/dev/null
+spctl -a -vvv -t exec "$BUNDLE" 2>&1 | grep -q "Notarized Developer ID" || die "Gatekeeper does not see $APP as notarized"
+
 ditto -c -k --keepParent "$BUNDLE" "$ZIP"
 SHA=$(shasum -a 256 "$ZIP" | cut -d' ' -f1)
 echo "$ZIP ($BUILT)"
